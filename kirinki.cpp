@@ -12,12 +12,13 @@ extern "C" int open_asr(const char *path, bool multilingual) {
     return kirinki_global_open(path, &cfg, &global_model);
   return kirinki_110m_open(path, &cfg, &english);
 }
-extern "C" const char *recognize(const float *audio, size_t length, bool pt) {
+extern "C" const char *recognize(const float *audio, size_t length,
+                                 const char *language) {
   kirinki_result_t res{};
   kirinki_status_t rc;
   if (global_model) {
     auto opts = kirinki_global_options_default();
-    opts.language = pt ? KIRINKI_LANG_PT : KIRINKI_LANG_EN;
+    opts.language = kirinki_language_from_code(language);
     opts.mode = KIRINKI_MODE_VERBATIM;
     rc =
         kirinki_global_transcribe_f32(global_model, audio, length, &opts, &res);

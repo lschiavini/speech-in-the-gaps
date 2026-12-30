@@ -16,6 +16,10 @@ benchmark:
 	$(PY) verify.py
 	bash suite.sh $(MODELS)
 	$(PY) stock.py
+languages:
+	bash language_setup.sh
+	bash language_suite.sh $(MODELS)
+	$(PY) language_report.py
 profile:
 	test ! -e results/timing.jsonl
 	bash profile.sh
@@ -24,11 +28,13 @@ reproduce:
 	$(MAKE) test
 	$(MAKE) hallucinations
 	$(MAKE) benchmark
+	$(MAKE) languages
 	$(MAKE) profile
 	$(MAKE) report
 report:
 	$(PY) analysis.py
 	$(PY) charts.py
+	$(PY) language_report.py
 test:
 	$(PY) -m unittest
 smoke:

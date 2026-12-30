@@ -240,7 +240,7 @@ class Kirinki:
         # One model per worker. The native shim stores one resident handle.
         self.lib = c.CDLL(str(W / "kirinki.dylib"))
         self.lib.open_asr.argtypes = [c.c_char_p, c.c_bool]
-        self.lib.recognize.argtypes = [c.c_void_p, c.c_size_t, c.c_bool]
+        self.lib.recognize.argtypes = [c.c_void_p, c.c_size_t, c.c_char_p]
         self.lib.recognize.restype = c.c_char_p
         self.lib.kirinki_last_error.restype = c.c_char_p
         if self.lib.open_asr(os.fsencode(W / kirinki_files[name]), name == "global"):
@@ -249,7 +249,7 @@ class Kirinki:
     def run(self, x, seed, greedy=False, lang="en"):
         self.trace = []
         y = np.ascontiguousarray(x, dtype=np.float32)
-        text = self.lib.recognize(y.ctypes.data, len(y), lang == "pt")
+        text = self.lib.recognize(y.ctypes.data, len(y), lang.encode())
         if text is None:
             raise RuntimeError(self.lib.kirinki_last_error())
         return [(0, text.decode())]

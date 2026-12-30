@@ -37,3 +37,23 @@ Each LibriSpeech subset and TED sample contains one observed speaker. AMI has fo
 ## Prior work
 
 [Barański et al.](https://arxiv.org/abs/2501.11378) investigate non-speech sounds that induce hallucinated transcripts. The [Open ASR Leaderboard](https://arxiv.org/abs/2510.06961) motivates publishing speed alongside accuracy. This small local experiment uses different inputs and hardware. Its numbers are not leaderboard submissions.
+
+## All TinyASR languages
+
+The pinned library returned 94 unique recognition settings from 38 packs. The inventory comes from the runtime C API. Some packs repeat English, Persian or Bengali. The experiment uses en-ru-uk for English and the standalone Persian and Bengali packs. The inventory groups into 73 base-code prefixes. We separate Kurmanji from Sorani and Nynorsk from Bokmål because they have distinct reference sets. That yields **75 evaluation panels**, without claiming that 94 settings represent 94 languages.
+
+Each panel contains 12 distinct test recordings, 900 total. We read the first eligible files in archive order, not a random sample. Eligibility requires a matching, nonempty transcript and a duration of 1–29 seconds after mono conversion. This is a separate selection from the 84-clip panel and can overlap it. Do not pool the two panels. No external VAD was applied to this extension.
+
+- 68 panels use [Google FLEURS](https://huggingface.co/datasets/google/fleurs) test archives. We took the original orthographic text, before the dataset's normalization.
+- Albanian, Bashkir, Kurmanji, Nynorsk, Tatar and Turkmen use the first test archive in [Common Voice 17](https://huggingface.co/datasets/fsicoli/common_voice_17_0).
+- Sinhala uses [SinhalaASR-test](https://huggingface.co/datasets/Ransaka/SinhalaASR-test), first test shard. These corpora differ in difficulty and recording conditions.
+
+All 94 TinyASR modes process 12 clips each. We score only one matching mode per panel. The 19 additional settings are operational checks, including Arabic regional settings on the same formal Arabic recordings. A working setting establishes neither dialect accuracy nor correct transliteration. We do not treat a Japanese kana transcription as an error against a kanji reference. We chose the standard Japanese, simplified Mandarin, Latin Uzbek, Cyrillic Serbian, unqualified Hindi and Marathi, and generic Arabic settings for the main scores.
+
+Forced language codes follow the model interface. Global has 12 panels. Parakeet v3 auto-detects its language on 24 overlapping panels. Whisper Large and Turbo have 71 each and Small has 70. The overlap is defined by supported codes, not a quality guarantee. The remaining English engines each have one. No model is sent an unsupported forced code. Blank cells mean untested. No off-language guesses are silently replaced with a better transcription.
+
+### How to compare across scripts
+
+For each reference and hypothesis, case-fold, normalize to NFC, then retain Unicode letters, marks and numbers. We count Unicode code points, including vowel marks, not bytes or rendered grapheme clusters. Divide the summed character edits by the summed reference characters for a panel. A value over 100% is possible due to insertions. We remove spaces for every language. Digits and their written forms still differ. This protocol avoids requiring a word tokenizer for Thai, Khmer or Japanese. It also makes spacing errors invisible.
+
+Compare systems **within a row**. A point of character error has different consequences in different writing systems. Two different scripts for the same words can score badly. Twelve clips per row do not license population-level rankings. The per-row intervals are 5,000 paired-index bootstrap resamples of clips with seed 1729. Intervals do not correct for repeated speakers or multiple comparisons.

@@ -33,3 +33,7 @@ This runs setup, checks, warm replays, the extra Turbo controls, the speech pane
 ## Independent challenge
 
 A separate AI reviewer checked the implementation and partial evidence. It flagged the repeated random stream, cache contamination of timing, the faint clip rejected by the gate, the small speaker sample, and the risk of a fresh clone skipping inference. The study separates those experimental arms, profiles uncached calls, records gate losses, documents sampling limits, and separates published evidence from working files. This was code review, not external peer review.
+
+## Language expansion
+
+Run `make setup` then `make languages` for the additional panel. The setup fetches the pinned TinyASR pack collection, asks its C API for an inventory and compares against the frozen list. It streams just enough of each speech archive to get 12 eligible clips. The audio and reference hashes are verified against `evidence/languages-manifest.json`. Language scores use character edits. See `names.json`, `locales.json` and `languages.py` for the mapping, mode selection and model eligibility. The comparison requires 4,152 model-clip calls. The CPU and GPU runs can be resumed by model with `bash language_suite.sh tiny` or another key from `analysis.order`. Rebuild the tables with `.venv/bin/python language_report.py`.
