@@ -46,3 +46,20 @@ class Languages(unittest.TestCase):
         self.assertEqual(chars("Café!"), chars("cafe\u0301"))
         self.assertNotEqual(chars("क"), chars("कि"))
         self.assertEqual(chars("空 白"), chars("空白。"))
+
+
+class Gating(unittest.TestCase):
+    def test_generated_timestamps_can_overrun_their_chunk(self):
+        from analysis import gate_replay
+
+        text, burst = gate_replay(
+            [
+                (329, "before"),
+                (332.46, "repeat"),
+                (345, "repeat"),
+                (337.64, "My second story"),
+                (342.82, "after"),
+            ]
+        )
+        self.assertEqual(text, "before My second story after")
+        self.assertEqual(burst, "repeat repeat")

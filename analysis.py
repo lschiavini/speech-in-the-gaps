@@ -145,6 +145,27 @@ def delivery(s):
     )
 
 
+def gate_replay(pieces):
+    # An ASR timestamp can exceed the duration of the waveform it decoded.
+    # This recorded stream always has a unique first segment of the next chunk.
+    boundary = [
+        i
+        for i, (t, s) in enumerate(pieces)
+        if t == 337.64 and s.lower().startswith("my second story")
+    ]
+    if len(boundary) != 1:
+        raise ValueError("Check next-chunk boundary before replaying the Stanford mask")
+    end = boundary[0]
+    start = next((i for i, (t, s) in enumerate(pieces[:end]) if t >= 332.46), end)
+    return joined(
+        [
+            (t, s)
+            for i, (t, s) in enumerate(pieces)
+            if 23 <= t < 885 and not start <= i < end
+        ]
+    ), joined(pieces[start:end])
+
+
 def summarize(stock=True):
     g = json.loads((R / "gate.json").read_text())
     meta = {a["file"]: a for a in json.loads((R / "manifest.json").read_text())}
@@ -222,14 +243,17 @@ def summarize(stock=True):
         for x, b in zip(raw, local):
             assert x["digest"] == sha(b["hyp"].encode())
             # Gate comparison only applies to pipelines with the common chunk boundaries.
-            gated = " ".join(
-                s for t, s in b["pieces"] if 23 <= t < 885 and not 332.46 <= t < 337.64
-            )
+            gated, burst = gate_replay(b["pieces"]) if name != "tiny" else ("", "")
+            if stock and name == "turbo" and x["seed"] == 17:
+                isolated = rows(R / "turbo-process-pause.jsonl")[17]
+                if stats(burst)["digest"] != isolated["digest"]:
+                    print("Seed 17 differs from isolated replay on this runtime.")
             batch.append(
                 dict(
                     model=name,
                     seed=x["seed"],
                     reused=x["reused"],
+                    pause_words=stats(burst)["words"] if name != "tiny" else "",
                     wer=wer(x),
                     cer=pct(x["ced"], x["chars"]),
                     sub=x["sub"],
