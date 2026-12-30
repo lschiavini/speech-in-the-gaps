@@ -28,7 +28,10 @@ def validate(root):
         )
         scores = [x for x in table("jobs") if x["model"] == n]
         assert len(scores) == 30
-        for a, b in zip(scores, raw(n + "-jobs")):
+        selected = raw(n + ("-stock" if n not in names[:3] else "-jobs"))
+        assert [x["seed"] for x in selected] == list(range(30))
+        assert all(x["reused"] == 0 for x in selected)
+        for a, b in zip(scores, selected):
             assert round(100 * (b["ins"] + b["sub"] + b["delete"]) / 2305, 3) == float(
                 a["wer"]
             )

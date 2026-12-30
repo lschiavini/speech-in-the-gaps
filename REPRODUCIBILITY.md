@@ -25,7 +25,7 @@ This runs setup, checks, warm replays, the extra Turbo controls, the speech pane
 
 - `pause.csv` counts nonempty retained transcripts and distinct digests. A trace counts temperature, token length, no-speech probability, mean log probability and compression ratio at each decoding attempt. Non-MLX traces are empty. Their trace count is not an entropy estimate.
 - `controls.csv` gives each sound condition. Context and the positive speech control have words by design.
-- `jobs.csv` reports the three edit counts, WER, CER, gated WER where defined, alternate reference sensitivity, names and numbers. The seed sweep uses a modified MLX sampler. The value 0 for reused chunks marks a full decode.
+- `jobs.csv` reports the three edit counts, WER, CER, gated WER where defined, alternate reference sensitivity, names and numbers. Each primary score uses a complete pass. The separate diagnostic-jobs.csv uses a modified MLX sampler for the four Whisper models and repeats the primary rows for the other three. The value 0 for reused chunks marks a full decode.
 - `corpus.csv` gives pooled English and per-group scores, a descriptive 95% bootstrap interval and simulated gate outcome. Do not sum the English pooled row with its components.
 - `profile.csv` is based on `timing.jsonl`. Compare hosted pipelines, including their different startup behavior.
 - Local `work/*-jobs.jsonl` contains the segment lists. Recomputing with `analysis.py` checks the corresponding hypothesis digests. A digest can identify a match but cannot reproduce a copyrighted text.

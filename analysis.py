@@ -134,7 +134,7 @@ def delivery(s):
     )
 
 
-def summarize():
+def summarize(stock=True):
     g = json.loads((R / "gate.json").read_text())
     meta = {a["file"]: a for a in json.loads((R / "manifest.json").read_text())}
     pauses = []
@@ -201,8 +201,9 @@ def summarize():
                     gated_wer=pct(gated, total),
                 )
             )
-        raw = rows(R / (name + "-jobs.jsonl"))
-        local = rows(W / (name + "-jobs.jsonl"))
+        suffix = "-stock.jsonl" if stock and name in models else "-jobs.jsonl"
+        raw = rows(R / (name + suffix))
+        local = rows(W / (name + suffix))
         if not raw:
             continue
         assert len(local) >= len(raw)
@@ -251,8 +252,10 @@ def summarize():
         ("jobs", jobs),
         ("summary", summary),
     ]:
-        table(tag, items)
+        if stock or tag in ("jobs", "summary"):
+            table(tag if stock else "diagnostic-" + tag, items)
 
 
 if __name__ == "__main__":
-    summarize()
+    summarize(False)
+    summarize(True)

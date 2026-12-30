@@ -11,9 +11,11 @@ hallucinations:
 	for n in $(MODELS); do $(PY) pause.py $$n || exit 1; done
 	$(PY) pause.py turbo stream
 	$(PY) independent.py
+	bash followup.sh
 benchmark:
 	$(PY) verify.py
 	bash suite.sh $(MODELS)
+	$(PY) stock.py
 profile:
 	test ! -e results/timing.jsonl
 	bash profile.sh
