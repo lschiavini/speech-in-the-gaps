@@ -46,7 +46,11 @@ def validate_call(name, row):
         for field in ("n", "length", "edits", "ins", "delete", "ged", "gn"):
             assert x[field] >= 0
         if "wn" in x:
-            assert x["we"] >= x["wi"] + x["wd"] and x["wn"] >= x["wd"] >= 0
+            assert 0 <= x["wd"] <= x["we"] - x["wi"] <= x["wn"]
+            assert x["wi"] >= 0
+            assert x["words"] == x["wn"] + x["wi"] - x["wd"]
+    if a["digest"] == b["digest"]:
+        assert a == b
     if name in WHISPER:
         assert row["attempts"] >= 1 and math.isfinite(row["final_cr"])
         decisions = []
@@ -76,9 +80,11 @@ def assess(root):
     assert not a.intersection(x["audio"] for x in old) and not a.intersection(
         x["sha"] for x in fixture
     )
-    assert not {x["ref"] for x in manifest if x["panel"] not in SOUNDS}.intersection(
-        {x["ref"] for x in old} | {x["ref_sha"] for x in fixture}
-    )
+    refs = {x["ref"] for x in manifest if x["panel"] not in SOUNDS}
+    assert len(refs) == 1981
+    assert refs.isdisjoint({x["ref"] for x in old} | {x["ref_sha"] for x in fixture})
+    assert all(1 <= x["seconds"] <= 29 for x in manifest)
+    assert all(r["block"] is not None for r in manifest if r["panel"] in ("cv", "ted"))
     original = read(root, "languages")
     panels = {x["panel"] for x in original}
     eligible = {n: {x["panel"] for x in original if x[n]} for n in NAMES}
@@ -87,9 +93,8 @@ def assess(root):
         for split in ("primary", "reserve"):
             assert counts[q, split] == (36 if q in ("en", "it", "pt") else 12)
     assert all(counts[q, "primary"] == 10 for q in SOUNDS)
-    assert (
-        len({x["origin"].split("-")[1] for x in manifest if x["panel"] in SOUNDS}) == 30
-    )
+    sources = {x["origin"].split("-")[1] for x in manifest if x["panel"] in SOUNDS}
+    assert len(sources) == 30 and sources.isdisjoint({"104089", "137", "18631"})
     for q, n in [("ted", 13), ("cv", 24)]:
         assert (
             counts[q, "primary"]
@@ -114,6 +119,7 @@ def assess(root):
             f = row["file"]
             assert info[f]["audio"] == row["audio"]
             q = info[f]["panel"]
+            assert (row["kept"]["n"] == 0) == (q in SOUNDS)
             if q not in panels:
                 q = "en"
             mode = (
@@ -129,10 +135,25 @@ def assess(root):
                 assert row["kept"] == row["returned"] and not row["attempts"]
             for arm in ("kept", "returned"):
                 t = row[arm]
-                assert lengths.setdefault(f, (t["n"], t["gn"], t.get("wn"))) == (
+                ref = (
                     t["n"],
                     t["gn"],
                     t.get("wn"),
+                    t.get("compat_n"),
+                    t["latin_n"],
+                    t["reference_letters"],
+                )
+                assert lengths.setdefault(f, ref) == ref
+                assert ("wn" in t) == (q in ("en", "pt"))
+                assert ("compat_n" in t) == (q == "en")
+                if "wn" in t:
+                    assert (t["wn"] == 0) == (info[f]["panel"] in SOUNDS)
+                assert t["mismatch"] == int(
+                    bool(
+                        t["reference_letters"]
+                        and t["output_letters"]
+                        and t["reference_letters"] != t["output_letters"]
+                    )
                 )
                 assert (
                     abs(t["n"] - t["length"]) <= t["edits"] <= max(t["n"], t["length"])
@@ -466,6 +487,16 @@ def run(root, output):
     tables["replication-summary"] = summarize(tables["contrasts"])
     tables["word-contrasts"] = word_contrasts(info, data)
     tables["gate-effects"] = gate_effects(root, info, data)
+    import sensitivity
+
+    tables.update(
+        sensitivity.tables(
+            read(root, "languages"),
+            tables["replication"],
+            tables["contrasts"],
+            tables["new-speech"],
+        )
+    )
     for name, x in tables.items():
         out(output, name, x)
     print(

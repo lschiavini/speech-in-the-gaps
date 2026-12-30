@@ -16,10 +16,28 @@ def timing(root, folder):
     assert len(raw) == len(names) * 37
     baseline = {(x["file"], x["run"]): x for x in raw if x["model"] == "tiny"}
     assert len(baseline) == 37
+    order = [x["file"] for x in raw if x["model"] == "tiny" and x["run"] == 1]
+    assert len(set(order)) == 12
+    import json
+    from collections import Counter
+
+    fixture = {x["file"]: x for x in json.loads((root / "manifest.json").read_text())}
+    assert Counter(fixture[k]["dataset"] for k in order) == Counter(
+        {
+            x["dataset"]: 2
+            for x in fixture.values()
+            if x["dataset"] not in ("typing", "clapping", "breathing", "pt_br")
+        }
+    )
+    assert all(
+        abs(fixture[f]["seconds"] - x["seconds"]) < 0.001
+        for (f, _), x in baseline.items()
+    )
     for n in names:
         b = [x for x in raw if x["model"] == n]
         assert [x["run"] for x in b] == [0] + [j for j in (1, 2, 3) for _ in range(12)]
         assert {(x["file"], x["run"]) for x in b} == set(baseline)
+        assert [x["file"] for x in b] == order[:1] + order * 3
         first = b[0]
         steady = b[1:]
         assert all(

@@ -7,7 +7,7 @@ from datasets import pack
 
 F = "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/"
 CV = "https://huggingface.co/datasets/fsicoli/common_voice_17_0/resolve/8262c16bf297c87a9cd88c51997c4758ed7a8ba2/"
-mapping = json.load(open("locales.json")) | {"kmr": None, "nn-NO": None}
+mapping = json.loads(Path("locales.json").read_text()) | {"kmr": None, "nn-NO": None}
 
 
 def request(url, **kw):

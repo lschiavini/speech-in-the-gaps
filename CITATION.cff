@@ -4,7 +4,7 @@ title: "Speech in the Gaps"
 authors:
   - family-names: Schiavini
     given-names: Lucas
-version: 1.0.0
+version: 2.0.0
 date-released: 2026-12-30
 repository-code: "https://github.com/lschiavini/speech-in-the-gaps"
 type: software

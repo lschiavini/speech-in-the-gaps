@@ -1,6 +1,6 @@
 # Corrections to the first release
 
-The [original report](https://github.com/lschiavini/speech-in-the-gaps/tree/79b3639) described 29 silent runs. That wording was wrong. Twenty-nine transcripts were empty **after an extra filter in this project**.
+The [original report](https://github.com/lschiavini/speech-in-the-gaps/tree/79b3639) described 29 silent runs. That wording was wrong. Two library returns had zero scoring words after normalization, even though each had a nonempty string. The project’s additional filter removed all scoring words from another 27. Only one retained words.
 
 ## Where the words went
 
@@ -23,6 +23,10 @@ The English study used the defaults of [whisper-normalizer 1.1.1](https://pypi.o
 - Parakeet v3 had the lowest English word error after removing [each source group in turn](evidence/source-influence.csv). A single quiet Common Voice clip produced [127 of Large v3’s 185 edits](evidence/error-concentration.csv). That outlier is part of the test.
 - The first Portuguese sample had only 12 clips. Kirinki Global minus Large v3 was +0.96 percentage points, with a [paired 95% resampling interval](evidence/discovery-pairs.csv) from −1.37 to +2.89. The data leave room for either ordering.
 - The 84-clip speech sample and 900-clip language sample share 24 FLEURS files. Their union has 960 distinct recordings. Each English or Portuguese FLEURS recording appears in both analyses, with different metrics. They cannot provide independent confirmation.
+
+## Portuguese word counts
+
+During the follow-up we found two inconsistent length fields for the same Large v3 output on one Portuguese clip. A separate counter skipped the fraction symbols ½ and ¾. Both views now report 35 words using the scoring tokenizer. The original aligner already counted the symbols, so the four word edits on this clip and every aggregate error rate stayed the same. The new validator checks that output word count equals reference count plus insertions minus deletions on every word-scored call.
 
 ## Verification failure
 

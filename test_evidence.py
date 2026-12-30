@@ -92,7 +92,7 @@ class PairedEvidence(unittest.TestCase):
         root = Path("evidence")
         verify_release.validate_design(root)
         with tempfile.TemporaryDirectory() as folder:
-            dest = Path(folder) / "copy"
+            dest = Path(folder) / "evidence"
             shutil.copytree(root, dest)
             file = dest / "common.jsonl"
             data = list(map(json.loads, file.read_text().splitlines()))
@@ -100,3 +100,65 @@ class PairedEvidence(unittest.TestCase):
             file.write_text("".join(json.dumps(x) + "\n" for x in data))
             with self.assertRaises(AssertionError):
                 verify_release.validate_design(dest)
+
+    def test_followup_tamper(self):
+        import report2
+        import verify_release
+        from latency_report import timing
+
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "evidence"
+            shutil.copytree("evidence", dest)
+            report2.assess(dest)
+            timing(dest, Path(folder))
+            verify_release.validate_design(dest)
+            for tag, key, value, check in [
+                ("pool-turbo-out", "audio", "0" * 64, report2.assess),
+                ("pool-tiny-out", "mode", "wrong", report2.assess),
+                ("common", "sub", 0, verify_release.validate_design),
+                ("latency", "run", 2, lambda p: timing(p, Path(folder))),
+            ]:
+                with self.subTest(tag=tag):
+                    file = dest / (tag + ".jsonl")
+                    rows = report2.records(dest, tag)
+                    rows[0][key] = value
+                    file.write_text("".join(json.dumps(x) + "\n" for x in rows))
+                    with self.assertRaises(AssertionError):
+                        check(dest)
+                    shutil.copy(Path("evidence") / file.name, file)
+            file = dest / "state-probe.json"
+            data = json.loads(file.read_text())
+            data["stock"][1][0] += 1
+            file.write_text(json.dumps(data))
+            with self.assertRaises(AssertionError):
+                verify_release.validate_design(dest)
+
+    def test_resident_matches(self):
+        import report2
+        from latency_report import timing
+
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder)
+            shutil.copy("evidence/manifest.json", dest)
+            rows = report2.records(Path("evidence"), "latency")
+            first = next(x for x in rows if x["model"] == "resident")
+            first["digest"] = "0" * 64
+            (dest / "latency.jsonl").write_text(
+                "".join(json.dumps(x) + "\n" for x in rows)
+            )
+            with self.assertRaisesRegex(AssertionError, "Resident output differs"):
+                timing(dest, dest)
+
+    def test_pt_fraction_count(self):
+        from second import counts
+        from report2 import validate_call
+
+        row = counts("pt", "uma meia", "½ e ¾")
+        self.assertEqual(row["words"], 3)
+        call = dict(
+            kept=row, returned=row, confidence=[], final_cr=None, library_diff=False
+        )
+        validate_call("tiny", call)
+        row["words"] = 1
+        with self.assertRaises(AssertionError):
+            validate_call("tiny", call)

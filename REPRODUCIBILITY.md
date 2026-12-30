@@ -27,12 +27,12 @@ This runs setup, checks, warm replays, the extra Turbo controls, the speech pane
 - `controls.csv` gives each sound condition. Context and the positive speech control have words by design.
 - `jobs.csv` reports the three edit counts, WER, CER, gated WER where defined, alternate reference sensitivity, names and numbers. Each primary score uses a complete pass. The separate diagnostic-jobs.csv uses a modified MLX sampler for the four Whisper models and repeats the primary rows for the other six. The value 0 for reused chunks marks a full decode.
 - `corpus.csv` gives pooled English and per-group scores, a descriptive 95% bootstrap interval and simulated gate outcome. Do not sum the English pooled row with its components.
-- `profile.csv` is based on `timing.jsonl`. Compare hosted pipelines, including their different startup behavior.
+- `profile.csv` is based on `timing.jsonl`. Compare local pipelines, including their different startup behavior.
 - Local `work/*-jobs.jsonl` contains the segment lists. Recomputing with `analysis.py` checks the corresponding hypothesis digests. A digest can identify a match but cannot reproduce a copyrighted text.
 
 ## Independent challenge
 
-A separate AI reviewer checked the implementation and partial evidence. It flagged the repeated random stream, cache contamination of timing, the faint clip rejected by the gate, the small speaker sample, and the risk of a fresh clone skipping inference. The study separates those experimental arms, profiles uncached calls, records gate losses, documents sampling limits, and separates published evidence from working files. This was code review, not external peer review.
+An independent AI reviewer checked the implementation and the completed follow-up. It flagged the repeated random stream, cache contamination of timing, the faint clip rejected by the gate, the small speaker sample, and the risk of a fresh clone skipping inference. The study separates those experimental arms, profiles uncached calls, records gate losses, documents sampling limits, and separates published evidence from working files. The reviewer independently reconstructed the exact signed-sum probabilities, effect sizes and Holm adjustments for 756 character comparisons and 60 word comparisons. All agreed. Three separate read-only AI agents examined production practice, public benchmarks and statistical methods. No human peer review or independent human transcription took place.
 
 ## Language expansion
 
@@ -63,3 +63,12 @@ For arithmetic checks without inference, use `python3 checks.py` on the discover
 Undefined MLX confidence statistics are JSON `null`. The additional confidence rule rejects segments with undefined average log probability. Their returned text still contributes to the before-filter endpoint. Seven non-standard NaN literals in discovery decoder statistics were converted to null. No transcript, score, or seed changed. In the follow-up, the Large v3 worker finished all 1,915 inferences but its first export encountered a non-finite value. The corrected exporter used the saved predictions for every clip. Re-exporting after inference uses `.venv/bin/python second.py large --rescore`, which refuses to decode missing calls.
 
 `secondary-settings.csv` reports the 19 extra options on the expanded set. A length of zero means there were no letters, marks or numbers after normalization. There is no accuracy column. `control-filter.jsonl` repeats the original Whisper sound probes and tracks both views. The options are kept out of the family of 252 accuracy comparisons.
+
+### Final checks
+
+- `make test` includes corruptions of copied evidence, an enumerated check of the paired test, fraction and script cases, plus a test that a changed output digest invalidates the resident speed comparison. The audio integration test skips in an empty checkout.
+- `make new-report` runs `audit_followup.py` on the private outputs. It compares decoded PCM across the two rounds, checks normalized reference separation, and uses a separate Wagner–Fischer implementation for both output views. The character and word normalization functions are shared. This catches alignment and export discrepancies. A shared normalization mistake could still survive.
+- `expanded-languages.csv` is the wide view of the 75 expanded rows with the filter applied. `stability.csv` follows the same 252 pairs across samples and scorers. `source-weighting.csv` reports English word error rates after changing the mixture. The column `omit_en` removes English FLEURS. The other two omit Common Voice or TED.
+- `filter-cost.csv` gives character edits, even for English and Portuguese. Use `new-speech.csv` for word edits. `lost_clips` counts a nonempty normalized character string becoming empty. `undefined_confidence` counts calls with at least one null confidence field.
+
+The file `SHA256SUMS` covers the checked-in evidence and reader PDF. Run `shasum -a 256 -c SHA256SUMS` at the repository root to check a download. The separate numerical audit recomputes results from counts.

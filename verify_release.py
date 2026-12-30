@@ -64,6 +64,15 @@ def validate_design(root):
     assert controls["seeds"] == [11, 12, 13, 14, 11]
     for k in ("stock", "uncompiled", "explicit_state"):
         assert len(controls[k]) == 5 and all(len(v) == 16 for v in controls[k])
+    if root.name == "evidence":
+        assert len(set(map(tuple, controls["stock"]))) == 1
+        assert controls["uncompiled"] == controls["explicit_state"]
+        draws = controls["explicit_state"]
+        assert len(set(map(tuple, draws[:4]))) == 4 and draws[-1] == draws[0]
+        assert [
+            (x["seed"], x["raw"], x["filtered"]) for x in replay if x["filtered"]
+        ] == [(17, 157, 157)]
+        assert [x["seed"] for x in replay if not x["raw"]] == [18, 23]
     common = records(root, "common")
     assert [(r["model"], r["condition"]) for r in common] == [
         (n, tag)
@@ -71,7 +80,13 @@ def validate_design(root):
         for tag in (("common", "native") if n == "tiny" else ("common",))
     ]
     for r in common:
+        assert r["seed"] == 0 and r["n"] == 2305
+        assert len(bytes.fromhex(r["digest"])) == 32
+        assert r["words"] == r["n"] + r["ins"] - r["delete"]
         if r["model"] == "tiny" and r["condition"] == "common":
+            if root.name == "evidence":
+                assert (r["sub"], r["ins"], r["delete"], r["ced"]) == (27, 6, 7, 101)
+                assert r["digest"] != common[1]["digest"]
             continue
         n = r["model"]
         x = records(root, n + ("-stock" if n in checks.WHISPER else "-jobs"))[0]
@@ -125,8 +140,14 @@ def validate_controls(root):
         k = (row["model"], row["test"], row["greedy"])
         orig = old.pop(k)
         assert row["digest_match"] == (row["kept"]["digest"] == orig["digest"])
+        if root.name == "evidence":
+            assert row["trace_match"] and row["digest_match"]
         if row["digest_match"]:
-            assert row["kept"]["words"] == orig["words"]
+            assert all(row["kept"][key] == orig[key] for key in ("words", "repeats"))
+        for arm in ("kept", "returned"):
+            assert (
+                row[arm]["words"] >= 0 and len(bytes.fromhex(row[arm]["digest"])) == 32
+            )
     assert not old
     checks_by_mode = {
         x["setting"]: x["panel"]

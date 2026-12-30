@@ -1,36 +1,32 @@
 # Speech in the Gaps
 
-What can a speech recognizer hear in 5.18 seconds without speech? This is an Apple Silicon study of ten local pipelines. It follows [a first comparison](https://github.com/lschiavini/tinyasr-vs-whisper) on the 2005 Stanford commencement address.
+What does a speech recognizer hear when the speaker stops? This study began with a [five-second pause in Steve Jobs’s Stanford address](https://github.com/lschiavini/tinyasr-vs-whisper). It now covers ten local speech recognition pipelines, 75 language panels and two rounds of evaluation on one M3 Max.
 
-**Correction.** MLX Whisper Turbo returned at least one normalized word in 28 of 30 fresh processes on the same pause. Our extra confidence filter retained words in just one. The earlier headline confused filtered output with what the library returned. [See the paired replay](evidence/filter-replay.jsonl). All 30 filtered digests and traces matched the original run.
+**Correction.** We previously described 29 of 30 Whisper Turbo replays as silent. MLX actually returned normalized words in 28. An extra confidence filter in our code removed every scoring word in 27 of those 28 returns. [All 30 paired replays](evidence/filter-replay.jsonl) matched the original filtered text digests and decoder traces. This was a deliberately selected pause. It cannot estimate a failure rate on other recordings.
 
-Seed 17 produced 141 whitespace-separated words. Expanding 16 contractions turned them into 157 scoring words. Seed 12 produced 100 scoring words and the filter dropped all of them. Each process used a different seed. This deliberately selected failure illustrates what can happen on one recording. It cannot tell us how often a random pause triggers a failure.
+[Read the revised 32-page paper](edition/Speech-in-the-Gaps.pdf) · [Results and limitations](FINDINGS.md) · [Corrections](CORRECTIONS.md) · [Frozen plan](PLAN.md) · [Methods](METHODOLOGY.md) · [Reproduction](REPRODUCIBILITY.md)
 
-The earlier 179-word pilot had no saved seed. The [follow-up protocol](PLAN.md) separates discovery and replication. The original paper is under revision.
+## What changed on new recordings
 
-[Corrections](CORRECTIONS.md) · [Methods](METHODOLOGY.md) · [Reproduction notes](REPRODUCIBILITY.md) · [Pause evidence](evidence/pause.csv) · [Speech sample](evidence/corpus.csv)
+We excluded the first round’s audio and normalized sentences. The follow-up contains 1,981 speech clips and 30 sound controls. We ran 9,574 model calls and 456 additional TinyASR setting checks locally. The same call supplied both sides of the filter comparison.
 
-## Language coverage
+- **English.** Whisper Turbo made 128 word errors and Large v3 made 129 in 2,084 words. Parakeet v3 had the fewest errors on the original English tests. It also led on the new sample when we gave each source equal weight. [Word scores](evidence/new-speech.csv) · [Source weighting](evidence/source-weighting.csv)
+- **Brazilian Portuguese and Italian.** Two of 252 primary character comparisons passed Holm correction. Turbo made fewer errors than TinyASR in Portuguese and Large v3 made fewer in Italian. Only the Portuguese difference kept its direction on the reserve. Neither reserve comparison passed correction. [Paired tests](evidence/contrasts.csv)
+- **Across languages.** TinyASR had lower character error than Large v3 on 43 of 71 shared primary panels. Across both halves it led on 46, tied on two and trailed on 23. Twelve panels reversed direction from the original sample. Repeated speakers, shared translated prompts and script mismatches limit these counts. [All 75 panels](evidence/expanded-languages.csv) · [What changed](evidence/stability.csv)
+- **Sound controls.** On 30 recordings of typing, clapping and breathing, Turbo returned 242 scoring words. The filter retained 23. It also emptied two real English transcripts. The category labels alone cannot exclude background voices. [Sound controls](evidence/new-sounds.csv) · [Speech cost](evidence/filter-cost.csv)
+- **Speed.** Keeping TinyASR loaded raised throughput from 41× to 98× real time. All 37 output digests matched. Kirinki 110M v2 was fastest on this Mac at 146×. [Multi-clip timing](evidence/latency-summary.csv)
 
-All 94 TinyASR settings ran on 12 clips each. The [settings inventory](evidence/tiny-settings.csv) separates 75 scored panels from 19 script and dialect checks. The [complete table](evidence/languages.csv) compares character error within each panel. [Counts and bootstrap intervals](evidence/language-scores.csv) accompany the scores.
+## What was tested
 
-Across 900 recordings, the suite made 4,152 model calls. TinyASR had lower character error than Whisper Large v3 on 47 of 71 shared panels, tied on one and had higher error on 23. Kirinki Global had lower error than TinyASR on eight of their twelve panels. Parakeet v3 split its 24 panels evenly with TinyASR.
+We ran all [94 TinyASR settings](evidence/tiny-settings.csv) from the pinned build. We scored 75 language panels and used the other 19 settings as [operational checks](evidence/secondary-settings.csv). The other models ran on supported overlapping panels. Empty cells mean untested. The first round used 12 files per panel. The new primary and reserve halves each have 12 files per panel, rising to 36 each for English, Italian and Brazilian Portuguese. The expanded analysis pools the halves.
 
-Serbian highlights a scoring problem. Converting both sides to Latin script reduced Large v3 character error from 90.88% to 6.65% on these clips. The table measures orthographic agreement.
+Read character errors within each language. For example, Large v3 scored 95.07% on the new Serbian recordings. With both texts converted to Latin script the score was 4.14%. The original score measures script agreement too. [Before and after normalization](evidence/replication.csv)
 
-The first twelve eligible recordings in archive order give a small sample. A setting that runs on formal Arabic audio tells us little about a regional dialect. Blank cells mean untested. Compare within rows because scripts and recording conditions differ.
+The discovery tables remain available for [Stanford](evidence/summary.csv), [other speech](evidence/corpus.csv), [language panels](evidence/languages.csv), [the pause](evidence/pause.csv), [sound controls](evidence/controls.csv) and [eight-second timings](evidence/profile.csv). The first speech and language tables share 24 clips.
 
-## English, Portuguese and speed
+## Verify without running a model
 
-Parakeet v3 had the lowest median [Stanford word error](evidence/summary.csv) at 0.91% over 30 runs and the lowest pooled error on 72 other English clips at 4.23%. Whisper Large v3 made ten edits in 314 words of Brazilian Portuguese. Kirinki Global and Turbo each made thirteen. All 12 English and 12 Portuguese FLEURS clips in the [speech sample](evidence/corpus.csv) also appear in the language table. They provide two metrics on the same audio.
-
-![Word counts on non-speech controls](evidence/noise.svg)
-
-[Kirinki 110M v2 was fastest](evidence/profile.csv) on an M3 Max, taking 49 ms for eight seconds of speech after initialization. TinyASR had the smallest English package at 38.6 MiB including its speech detector. It reloads weights on each call here. These are pipeline measurements on a Mac.
-
-![Speed of the ten pipelines](evidence/rtfx.svg)
-
-[Weight sizes](evidence/mib.svg) · [Repeated address scores](evidence/spread.svg) · [Individual control results](evidence/controls.csv)
+From a checkout, run `python3 checks.py` for the original tables using only the standard library. With NumPy installed, run `python3 verify_release.py` for the full numerical audit. It rebuilds summaries, resampling intervals, exact tests and timing tables from the shared records offline. A clean environment can use `uv run --no-project --python 3.14 --with numpy==2.5.5 verify_release.py`. Verification of transcripts against audio requires the original media and local inference.
 
 ## Try the exact pause
 
@@ -47,7 +43,7 @@ This downloads the Stanford video and Turbo weights. Seed 17 gave 157 normalized
 
 ## Full suite
 
-Run `python3 checks.py` to validate the published tables without downloading models. The setup downloads the audio and reference from their publishers. No speech recordings or complete transcripts are distributed.
+Setup downloads the audio and reference from their publishers. No speech recordings or complete transcripts are distributed.
 
 ### Installation
 
@@ -63,10 +59,10 @@ make test smoke
 
 Allow at least 20 GB free for dependencies, model caches and datasets. Use a fresh checkout. The suite writes local transcripts to `work/` and metrics to `results/`. The published evidence lives separately in `evidence/`.
 
-Run `make reproduce` for the complete experiment in a fresh clone. Allow several hours. To run only the language comparison after setup, use `make languages`. See the [runbook](REPRODUCIBILITY.md) for stage ordering, environment, review findings and rerun limitations.
+Run `make reproduce` for the complete experiment in a fresh clone. Allow several hours. Use `make languages` for the discovery language comparison after setup. The new study runs with `make followup` after all discovery stages. See the [runbook](REPRODUCIBILITY.md) for stage ordering, environment, review findings and rerun limitations.
 
 ## Reader edition
 
 With Typst 0.15.1, Baskerville, Big Caslon and Hoefler Text Ornaments installed, run `typst compile --root . edition/book.typ reader.pdf`. The two vector illustrations are included. After setup, `.venv/bin/python edition/plates.py` regenerates them from the recorded pause.
 
-The study is exploratory. A separate AI reviewer challenged the implementation and partial evidence. The alternate Stanford reference had one AI listener with access to predictions. See the [rights and third-party notices](LICENSE).
+The study is exploratory. An independent AI reviewer checked the implementation and recomputed all 816 paired comparisons. There has been no human peer review. The alternate Stanford reference had one AI listener with access to predictions. See the [rights and third-party notices](LICENSE).

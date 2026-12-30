@@ -60,6 +60,7 @@ new-profile:
 new-report:
 	for n in $(MODELS); do $(PY) second.py $$n --rescore || exit 1; done
 	$(PY) audit.py
+	$(PY) audit_followup.py
 	$(PY) crosscheck.py
 	$(PY) report2.py
 	$(PY) verify_release.py results

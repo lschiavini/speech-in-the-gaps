@@ -42,3 +42,14 @@ class Script(unittest.TestCase):
         self.assertEqual(orthography("sr", "реч", "reč!")["latin_edits"], 0)
         self.assertEqual(orthography("sr", "реч", "rec")["latin_edits"], 1)
         self.assertEqual(orthography("ru", "реч", "reč")["latin_n"], 0)
+
+
+class IndependentDistance(unittest.TestCase):
+    def test_trimmed_dp(self):
+        from audit_followup import distance
+        from rapidfuzz.distance import Levenshtein
+
+        values = ["".join(seq) for n in range(5) for seq in product("ab", repeat=n)]
+        for a, b in product(values, repeat=2):
+            self.assertEqual(distance(a, b), Levenshtein.distance(a, b))
+        self.assertEqual(distance(["a", "b", "c"], ["a", "c"]), 1)

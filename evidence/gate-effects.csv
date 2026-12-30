@@ -1,0 +1,73 @@
+model,group,output,unit,clips,rejected,reference,rejected_reference,before,after
+tiny,speech,kept,characters,1981,0,202915,0,9308,9308
+tiny,speech,returned,characters,1981,0,202915,0,9308,9308
+tiny,English,kept,word edits,109,0,2084,0,194,194
+tiny,English,returned,word edits,109,0,2084,0,194,194
+tiny,pt,kept,word edits,72,0,1771,0,128,128
+tiny,pt,returned,word edits,72,0,1771,0,128,128
+tiny,noise,kept,normalized words,30,29,0,0,0,0
+tiny,noise,returned,normalized words,30,29,0,0,0,0
+parakeet,speech,kept,characters,109,0,9882,0,605,605
+parakeet,speech,returned,characters,109,0,9882,0,605,605
+parakeet,English,kept,word edits,109,0,2084,0,171,171
+parakeet,English,returned,word edits,109,0,2084,0,171,171
+parakeet,noise,kept,normalized words,30,29,0,0,0,0
+parakeet,noise,returned,normalized words,30,29,0,0,0,0
+moonshine,speech,kept,characters,109,0,9882,0,1009,1009
+moonshine,speech,returned,characters,109,0,9882,0,1009,1009
+moonshine,English,kept,word edits,109,0,2084,0,331,331
+moonshine,English,returned,word edits,109,0,2084,0,331,331
+moonshine,noise,kept,normalized words,30,29,0,0,0,0
+moonshine,noise,returned,normalized words,30,29,0,0,0,0
+k110,speech,kept,characters,109,0,9882,0,625,625
+k110,speech,returned,characters,109,0,9882,0,625,625
+k110,English,kept,word edits,109,0,2084,0,174,174
+k110,English,returned,word edits,109,0,2084,0,174,174
+k110,noise,kept,normalized words,30,29,0,0,0,0
+k110,noise,returned,normalized words,30,29,0,0,0,0
+global,speech,kept,characters,469,0,46765,0,1326,1326
+global,speech,returned,characters,469,0,46765,0,1326,1326
+global,English,kept,word edits,109,0,2084,0,133,133
+global,English,returned,word edits,109,0,2084,0,133,133
+global,pt,kept,word edits,72,0,1771,0,98,98
+global,pt,returned,word edits,72,0,1771,0,98,98
+global,noise,kept,normalized words,30,29,0,0,15,0
+global,noise,returned,normalized words,30,29,0,0,15,0
+v3,speech,kept,characters,757,0,86124,0,3591,3591
+v3,speech,returned,characters,757,0,86124,0,3591,3591
+v3,English,kept,word edits,109,0,2084,0,136,136
+v3,English,returned,word edits,109,0,2084,0,136,136
+v3,pt,kept,word edits,72,0,1771,0,92,92
+v3,pt,returned,word edits,72,0,1771,0,92,92
+v3,noise,kept,normalized words,30,29,0,0,0,0
+v3,noise,returned,normalized words,30,29,0,0,0,0
+small,speech,kept,characters,1861,0,193683,0,76786,76786
+small,speech,returned,characters,1861,0,193683,0,79033,79033
+small,English,kept,word edits,109,0,2084,0,158,158
+small,English,returned,word edits,109,0,2084,0,158,158
+small,pt,kept,word edits,72,0,1771,0,152,152
+small,pt,returned,word edits,72,0,1771,0,152,152
+small,noise,kept,normalized words,30,29,0,0,10,0
+small,noise,returned,normalized words,30,29,0,0,481,0
+distil,speech,kept,characters,109,0,9882,0,369,369
+distil,speech,returned,characters,109,0,9882,0,361,361
+distil,English,kept,word edits,109,0,2084,0,164,164
+distil,English,returned,word edits,109,0,2084,0,168,168
+distil,noise,kept,normalized words,30,29,0,0,37,0
+distil,noise,returned,normalized words,30,29,0,0,63,1
+turbo,speech,kept,characters,1885,0,194461,0,46534,46534
+turbo,speech,returned,characters,1885,0,194461,0,48236,48236
+turbo,English,kept,word edits,109,0,2084,0,128,128
+turbo,English,returned,word edits,109,0,2084,0,127,127
+turbo,pt,kept,word edits,72,0,1771,0,77,77
+turbo,pt,returned,word edits,72,0,1771,0,77,77
+turbo,noise,kept,normalized words,30,29,0,0,23,1
+turbo,noise,returned,normalized words,30,29,0,0,242,1
+large,speech,kept,characters,1885,0,194461,0,39475,39475
+large,speech,returned,characters,1885,0,194461,0,39115,39115
+large,English,kept,word edits,109,0,2084,0,129,129
+large,English,returned,word edits,109,0,2084,0,128,128
+large,pt,kept,word edits,72,0,1771,0,79,79
+large,pt,returned,word edits,72,0,1771,0,79,79
+large,noise,kept,normalized words,30,29,0,0,7,0
+large,noise,returned,normalized words,30,29,0,0,256,0

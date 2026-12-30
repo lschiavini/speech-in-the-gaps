@@ -12,7 +12,7 @@ from engine import R, W, joined, load, make, models, rows, save, score, sha, sta
 from languages import chars, packs, panel, panels, plan, primary
 from orthography import compat, edit, orthography
 from sample2 import GROUPS, selected
-from speech import pt_score
+from speech import local, pt_score
 
 tiny_codes = {panel(c): c for c in packs if primary(c)}
 
@@ -67,7 +67,7 @@ def counts(q, ref, s):
     if q in ("en", "pt"):
         r = (score if q == "en" else pt_score)(ref, s)
         out.update(
-            words=stats(s)["words"] if q == "en" else len(regex.findall(r"\w+", s)),
+            words=stats(s)["words"] if q == "en" else len(local(s).split()),
             wn=r["n"],
             we=r["ins"] + r["delete"] + r["sub"],
             wi=r["ins"],

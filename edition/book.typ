@@ -6,7 +6,7 @@
 #let folio() = context counter(page).get().first()
 #set page(width:432pt,height:576pt,margin:(x:35pt,top:49pt,bottom:46pt),fill:white,
  header:context {let i=counter(page).get().first()
- if i>1 {set par(leading:4pt); small("Speech in the Gaps") ; h(1fr);small(if i>=14 and i<=18 {"Language atlas"} else {"A field study"});line(length:100%,stroke:.65pt)}},
+ if i>1 {set par(leading:4pt); small("Speech in the Gaps") ; h(1fr);small(if (i>=14 and i<=18) or (i>=24 and i<=28) {"Language atlas"} else if i>=19 {"Follow-up"} else {"Discovery"});line(length:100%,stroke:.65pt)}},
  footer:context {let i=counter(page).get().first()
  if i>1 {align(center)[#ornament("0",z:14pt) #h(6pt) #text(size:12pt,str(i)) #h(6pt) #ornament("0",z:14pt)]}})
 #set text(font:"Baskerville",size:14.3pt,fill:ink,lang:"en",number-type:"lining",ligatures:true)
@@ -62,21 +62,21 @@
 #v(3pt)
 #small("Lucas Schiavini",size:12pt)
 #v(7pt)
-#text(size:13pt,style:"italic")[Reader’s edition  ·  December 2026]
+#text(size:13pt,style:"italic")[Revised reader’s edition  ·  December 2026]
 #v(1fr)
 #rule()
 #v(-4pt)
 #rule(w:1.6pt)
 ]
 #section("The argument","An invitation to listen")
-#display[The speaker stopped. One transcript kept going for another 157 words.]
-Three things changed the result. The recognizer mattered. So did where the recording was cut, and whether the software started afresh.
+#display[The speaker paused. A transcript kept going for another 141 words.]
+We counted words twice on each replay. Before our filter, 28 of 30 replays had words. After it, only one did.
 
 The first part follows a single piece of sound through ten local transcription systems. The second asks how much of the result survives a change of speaker or language.
 
 #v(3pt)
-#for (t,n) in (("The pause and its afterlife",3),("What a seed controls",5),("The cost of a speech gate",7),("Thirty readings of one address",8),("Other speakers, other errors",10),("Size, speed and memory",11),("Seventy-five language panels",13),("A reader’s verdict",19),("Sources and reproduction",20)){
- block(above:8pt,below:8pt)[#link((page:n,x:0pt,y:0pt))[#text(size:14pt,t) #h(1fr) #text(size:14pt,str(n))]]
+#for (t,n) in (("The pause and its afterlife",3),("What a seed controls",5),("The cost of a speech gate",7),("Thirty readings of one address",8),("Other speakers, other errors",10),("Size, speed and memory",11),("Seventy-five language panels",13),("A new sample and paired results",19),("The expanded language atlas",24),("Sound controls and timing",29),("A reader’s verdict",31),("Sources and reproduction",32)){
+ block(above:6pt,below:6pt)[#link((page:n,x:0pt,y:0pt))[#text(size:14pt,t) #h(1fr) #text(size:14pt,str(n))]]
 }
 #endline[The ornament on the cover traces the sound of the pause around its inner ring. Taller strokes mark louder moments.]
 #section("What happened at 5:32","I   /   The recording")
@@ -87,32 +87,32 @@ At Stanford in 2005, Steve Jobs finished the first of three stories. He paused b
 #text(size:11pt)[5:32.46 #h(1fr) 5.18 seconds #h(1fr) 5:37.64]
 #note[The strokes show the peak amplitude on a logarithmic scale in each slice of the recording. The quiet interval still has structure.]
 
-The first experiment produced a strange result. Whisper Turbo filled the gap with 179 words. A second run skipped the gap. No one had logged which random choices the decoder made.
+The first experiment produced a strange result. Our pipeline retained 179 normalized words from Whisper Turbo. A second run retained none. No one had logged which random choices the decoder made.
 
 This study returns to those same 82,880 audio samples. It records every attempt, changes one condition at a time where possible, and checks whether a failure can be repeated.
 #mark()
 #section("Seed seventeen","II   /   Reproduction")
-#display[Twenty-nine transcripts were empty. The other one had 157 words.]
-Turbo received exactly the same audio in 30 fresh Python processes. Each process began with a different random seed, numbered 0 through 29. Only the one assigned seed 17 produced words.
+#display[Our filter erased the words in 27 of the 30 replays.]
+Thirty fresh processes received the same recording. Each started with a different random seed, numbered 0 to 29. The library returned scoring words 28 times. Two outputs had none after normalization. Our extra filter kept words in a single replay.
 
-#sub[Checking an unlikely result]
-The same seed produced the same text on a second attempt. A clean checkout of the public code produced it again. The three outputs had identical digital fingerprints.
+#sub[Counting what survived]
+Seed 17 repeated a phrase until the transcript held 141 words. Our scoring software expanded “I’m” to “I am” sixteen times. That explains the published count of 157.
 
-The error also survived a full reading of the address. Concatenating the 16 segments Turbo assigned to the gap gave the same fingerprint as the isolated clip.
+A fresh checkout reproduced the result. So did a full pass through the address. The text from the pause matched the isolated clip exactly.
 
 #gridtable(("Turbo on the full speech","Edits","Word error"),(("Other 29 runs","24","1.04%"),("Seed 17","181","7.85%")),sz:13pt,pad:5pt)
-#endline[The earlier 179 words and the later 157 words are separate observations. Only the second has a verified replay.]
+#endline[The added filter drops segments with a no-speech probability above 0.6 or an average log probability below −1. Seed 12 lost all 100 of its normalized words.]
 #section("A hundred identical answers","III   /   Sampling")
-It looked reassuring. In one running copy of Turbo, the clip came back empty 100 times. Even the decoder’s intermediate numbers were identical.
+It looked reassuring. In one running copy of Turbo, the filter kept no words in 100 calls. Even the decoder’s intermediate numbers were identical.
 
 #sub[A smaller experiment]
 Give the sampler 64 equally likely choices. Ask for 16 draws. Change the seed and try again. In the installed MLX Whisper build, the compiled function returned the same sequence for four different seeds.
 
-The uncompiled function returned four different sequences. Repeating the first seed brought back the first sequence.
+The uncompiled function gave four sequences. Explicitly tracking random state in the compiler gave the same four. The first seed reproduced its own sequence.
 
 #gridtable(("Turbo condition","Calls","With words","Longest"),(("One warm process","100","0","0"),("Fresh processes","30","1","157"),("Uncompiled sampler","100","2","29")),sz:12pt,pad:4pt)
-#note[The last column counts normalized words in the longest burst. The uncompiled sampler changes the implementation.]
-Four other systems filled the gap on every warm replay. Kirinki 110M gave three words, Whisper Small nine, Distil four and Large v3 two. The remaining six stayed quiet. Repetition within one process tells us little about a new process.
+#note[Counts follow the project filter. The last column counts normalized words in the longest retained burst.]
+Four systems filled the gap on every warm replay. Kirinki 110M gave three words, Whisper Small nine, Distil four and Large v3 two. Six retained no words. Repetition within one process tells us little about a new process.
 #mark()
 #section("Where the cut falls","IV   /   The seam")
 The software split the recording into chunks. The quiet interval became a chunk of its own. It gave Turbo a difficult little assignment. There was room noise and no surrounding sentence to explain it.
@@ -152,7 +152,7 @@ The English set has 1,349 words across 72 recordings. The Brazilian Portuguese s
  (name(x),x.wer,x.low+"–"+x.high,if pt==none{"—"}else{pt.wer})
 }),sz:12pt,pad:4pt)
 Parakeet v3 made 57 edits in English. Large v3 made ten in Portuguese. Small samples make close finishes hard to call.
-#endline[The English intervals resample clips. Speakers can recur. A dash means we did not run that model in Portuguese. The language atlas uses a separate selection and metric.]
+#endline[The English intervals resample clips. Speakers can recur. A dash means we did not run that model in Portuguese. The language atlas shares 24 clips with this sample.]
 #section("Eight seconds, thirty times","IX   /   A Mac with an M3 Max")
 Each system transcribed the same eight seconds after an initial call. Speed is audio duration divided by median elapsed time. A speed of 10× means the call took eight tenths of a second.
 #gridtable(("System","Weights","Peak RSS","Time, ms","Speed"),data("profile").map(x=>(name(x),x.mib,x.peak_mib,num(float(x.warm_s)*1000,d:1),num(x.rtfx,d:1)+"×")),sz:11.8pt,pad:4pt)
@@ -179,7 +179,7 @@ TinyASR lists 94 settings in 38 packs. We ran each setting on twelve clips. We s
 Each row counts panels with a lower character error rate. Global tied TinyASR in English. It did worse in Italian, Mandarin and Vietnamese. Each comparison uses the panels shared by that pair.
 
 #note[For English the four additional systems scored 5.81% for Parakeet 110M, 5.33% for Moonshine Base, 5.17% for Kirinki 110M and 3.18% for Distil Large v3.]
-#endline[The atlas uses 900 clips in archive order. Some may also appear in the earlier sample. Never add the two sample sizes.]
+#endline[The atlas uses 900 clips in archive order. The 12 English and 12 Portuguese clips also appear in the earlier speech sample. Together the sets contain 960 distinct recordings.]
 #let notes=(
  [The test includes 68 panels from FLEURS, six from Common Voice 17 and one from SinhalaASR-test. Different sources can change the difficulty of the task.],
  [We count character edits after case folding and Unicode normalization. Spaces and punctuation drop out. This makes spacing mistakes invisible.],
@@ -188,26 +188,109 @@ Each row counts panels with a lower character error rate. Global tied TinyASR in
  [The archive contains clip-level counts and intervals. Script and dialect checks reuse recordings and give no independent evidence of dialect accuracy.])
 #for i in range(5){
  let rows=data("languages").slice(i*15,i*15+15)
- section(rows.first().language+" to "+rows.last().language,"Character error, %    /    "+roman(i+1)+" of V")
+ section(rows.first().language+" to "+rows.last().language,"Discovery error, %    /    "+roman(i+1)+" of V")
  text(size:12.4pt)[Read across each row. Lower is better. A dash means untested.]
  gridtable(("Language","Tiny","K.G.","P.3","Sm.","Turbo","L.3"),rows.map(x=>(x.language,num(x.tiny,d:1),num(x.global,d:1),num(x.v3,d:1),num(x.small,d:1),num(x.turbo,d:1),num(x.large,d:1))),sz:12.1pt,pad:4.2pt)
- note[TinyASR · Kirinki Global · Parakeet v3 · Whisper Small, Turbo and Large v3. Each row pools twelve recordings.]
+ note[TinyASR · Kirinki Global · Parakeet v3 · Whisper Small, Turbo and Large v3. Each row pools twelve recordings. These are character errors.]
  endline(notes.at(i))
 }
-#section("A reader’s verdict","XII   /   Choosing a recognizer")
-#display[For an English transcript, I would start with Parakeet v3.]
-It had the lowest word error on both English tests. It also left all twelve non-speech probes blank in the default control run. A speaker with a different accent or microphone deserves a fresh test.
+#section("A second set of ears","XII   /   The follow-up")
+#display[How much of the result would survive a change of recording?]
+The original word and character tables shared 24 recordings. Recounting one sentence in smaller units can be revealing, but it gives the speaker no chance to say something new.
 
-#sub[When storage matters]
-TinyASR’s English weights and speech detector occupied 38.6 MiB. That figure covers one pack. Keeping every language on disk would change the calculation.
+This time we excluded the original audio and sentences. We fixed the selection rule before hearing any new prediction. Each language contributed a pool of 24 clips, rising to 72 for English, Italian and Brazilian Portuguese.
 
-#sub[When the language changes]
-For Brazilian Portuguese, Large v3 made three fewer edits than Kirinki Global or Turbo. I would try all three on the intended recording before choosing.
+#sub[Two halves of the same draw]
+We put the candidates in a reproducible shuffled order. The first half tests the original pattern. The second half is a reserve. The expanded analysis uses both halves. Its answer depends in part on the first.
 
-#sub[When a mistake matters]
-Keep the audio. Check a surprising name, a number or a suspiciously fluent passage against it. Listen at the cuts, especially where the transcript seems to have nothing to say.
+Two English sources added 37 clips, one per speaker within each source. In all, the new study has 1,981 speech recordings and 30 sound controls.
+#endline[These are early files from the same archives. More recordings help, but they need not represent new speakers or unfamiliar training material.]
+#section("Which results held up?","XIII   /   Counting panels")
+Each row compares the same two systems on shared language panels. Count a panel for TinyASR when it needs fewer character edits than its rival.
+#let report=data("replication-summary")
+#let rivalnames=("global","v3","small","turbo","large")
+#let result(q,k)=report.find(x=>x.rival==q and x.scope==k)
+#gridtable(("Other system","Panels","First half","Reserve","Both"),rivalnames.map(q=>(names.at(q),result(q,"primary").panels,result(q,"primary").tiny_lower,result(q,"reserve").tiny_lower,result(q,"expanded").tiny_lower)),sz:12pt,pad:4pt)
+#note[The three right columns count panels where TinyASR had lower error. A tie counts for neither system. The last column pools edits across clips before comparing the pair.]
+#sub[A change of direction]
+#let versus=result("large","expanded")
+On the original recordings TinyASR needed fewer edits than Large v3 in 47 panels. On the expanded sample that count was #versus.tiny_lower. In #versus.reversed panels the two systems traded places outright.
+
+Of the 252 pairs, 199 favored the same system in both halves. The order reversed for 52 pairs. One pair tied on the first half.
+#endline[Shared translations create connections between panels. The counts describe these particular samples. They are a poor basis for a global ranking.]
+#section("New voices","XIV   /   Word error rates")
+#let speech=data("new-speech")
+#let group(q,m,k)=speech.find(x=>x.panel==q and x.model==m and x.arm==k)
+#let err(q,m,k)=if group(q,m,k)==none{[—]}else{num(group(q,m,k).wer)}
+English now includes 72 FLEURS clips, 24 from Common Voice and 13 from TED. Portuguese has 72 clips. The English columns show the same calls on either side of our confidence filter.
+#gridtable(("System","Before %","After %","Brazil, after %"),data("summary").map(x=>(name(x),err("English",x.model,"returned"),err("English",x.model,"kept"),err("pt",x.model,"kept"))),sz:11.9pt,pad:4pt)
+#note[The added filter applies only to Whisper and Distil. We still count every dropped reference word. A dash marks an untested language.]
+Turbo made one fewer edit than Large v3 in English and two fewer in Portuguese. Both paired 95% intervals include zero.
+#endline[FLEURS supplied 72% of the English words. Giving each source equal weight put Parakeet v3 first at 7.45%, ahead of Large v3 at 7.67% and Turbo at 7.71%.]
+#section("Two alphabets, one voice","XV   /   Serbian")
+The original Serbian table shows 90.9% for Whisper Large v3. That number looked like a failure to recognize the speaker. Many words had simply arrived in the Latin alphabet while the reference used Cyrillic.
+
+#sub[Convert both strings to Latin script]
+#let serb=data("replication").filter(x=>x.panel=="sr" and x.scope=="expanded" and x.arm=="kept")
+#let discovery=data("discovery-scripts")
+#gridtable(("Serbian","Old %","Latin %","New %","Latin %"),serb.map(x=>{
+let a=discovery.find(y=>y.model==x.model and y.panel=="sr")
+(name(x),num(a.raw),num(a.latin),num(x.cer),num(x.latin_cer))}),sz:12pt,pad:4pt)
+#note[Each pair of columns starts with the original spelling. The second column in each pair measures character error after the same conversion on both sides.]
+If an application requires Cyrillic text, the original penalty matters. A reader comfortable with either alphabet might care more about the second score.
+#endline[This conversion can erase distinctions. It is a sensitivity check. No native speaker independently adjudicated the readings.]
+#section("How much can twelve tell us?","XVI   /   Paired comparisons")
+Count the difference in character edits on each recording. Swap the two systems’ labels independently for each clip. How often would this give a gap at least as large in either direction?
+
+#display[Twelve clips allow only 4,096 ways to swap the labels.]
+Even a unanimous result has two equally extreme arrangements. For 233 of 252 tests the primary sample was too small to pass Holm’s correction at the 5% level.
+
+#sub[Two differences passed]
+Large v3 made 41 fewer errors than TinyASR in the first 36 Italian clips. On the reserve it made one more. Turbo made 83 fewer errors than TinyASR in Brazilian Portuguese and 42 fewer on the reserve.
+
+Neither reserve difference passed the same correction. Pooling both halves kept the Portuguese result below the threshold. The pooled analysis is exploratory.
+#endline[Each swap assumes exchangeable labels under the null. The 24 Bashkir clips, for example, came from only two speakers. Treating each clip as independent exaggerates certainty.]
+#let rep=data("replication").filter(x=>x.scope=="expanded" and x.arm=="kept")
+#let value(q,n)={
+let r=rep.find(x=>x.panel==q and x.model==n)
+if r==none{[—]}else{num(r.cer,d:1)}}
+#for i in range(5){
+ let rows=data("languages").slice(i*15,i*15+15)
+ section(rows.first().language+" to "+rows.last().language,"Expanded character error, %    /    "+roman(i+1)+" of V")
+ text(size:12.4pt)[Read across each row. Lower is better. A dash means untested.]
+ gridtable(("Language","Tiny","K.G.","P.3","Sm.","Turbo","L.3"),rows.map(x=>(x.language,value(x.panel,"tiny"),value(x.panel,"global"),value(x.panel,"v3"),value(x.panel,"small"),value(x.panel,"turbo"),value(x.panel,"large"))),sz:12.1pt,pad:4.2pt)
+ note[TinyASR · Kirinki Global · Parakeet v3 · Whisper Small, Turbo and Large v3. The Whisper columns include the project filter.]
+ endline[Each row uses 24 new clips, or 72 for English, Italian and Portuguese. Character errors include script differences and can exceed 100% through insertions.]
+}
+#section("A breath in the room","XVII   /   New sound controls")
+We selected ten recordings each of typing, applause and breathing from distinct sources. A positive means the English normalizer found at least one word. The labels do not rule out voices in the background.
+#let sounds=data("new-sounds").filter(x=>x.group=="all")
+#gridtable(("System","Before","Kept","Longest kept"),sounds.filter(x=>x.arm=="kept").map(x=>(name(x),sounds.find(y=>y.model==x.model and y.arm=="returned").positive,x.positive,x.max_words)),sz:12.4pt,pad:4pt)
+#note[The first two counts give positive clips out of 30. The last gives words in the longest retained output. Turbo went from 242 words in total to 23. The same filter erased two English speech transcripts.]
+The external speech detector rejected all the typing and applause, and nine breaths out of ten. It accepted all 1,981 new speech clips. The earlier quiet recording on page 7 still cautions against treating it as infallible.
 #mark()
-#section("How to hear it again","XIII   /   Sources and colophon")
+#section("A fairer clock","XVIII   /   Repeated calls")
+This time each pipeline received twelve English clips of different lengths, three times each after initialization. Speed divides total audio time by total elapsed time. A larger multiple means faster transcription.
+#let profile=data("latency-summary")
+#gridtable(("System","Median ms","95th %ile","Speed"),profile.map(x=>(if x.model=="resident"{"TinyASR resident"}else{name(x)},num(x.median_ms,d:1),num(x.p95_ms,d:1),num(x.rtfx,d:1)+"×")),sz:12pt,pad:3.8pt)
+#note[The median and 95th percentile summarize 36 warm calls. The first call is excluded from both and recorded separately.]
+A second TinyASR worker kept its weights in memory and opened a fresh session per file. All 37 outputs, including the first, matched the original worker.
+#endline[These are software timings on one Mac. Different decoders and memory lifetimes affect how much work each call does.]
+
+#section("A reader’s verdict","XIX   /   Choosing a recognizer")
+#display[One edit separated two systems across 2,084 English words.]
+Parakeet v3 made the fewest errors on the original English tests. On the new recordings Turbo edged Large v3 by one word. On the new Common Voice clips alone Parakeet v3 led again.
+
+#sub[Start with the intended use]
+For English dictation, compare those three on a few minutes from your own microphone. Include a quiet passage. For a multilingual application, check whether the writing system matches what the reader expects.
+
+#sub[Measure the whole application]
+Keeping TinyASR in memory more than doubled its speed here. Filtering changed which words reached the page. The same recognizer can behave differently inside two applications.
+
+#sub[Keep the recording]
+Check an unfamiliar name, a number or a suspiciously fluent passage against the sound. Listen at the cuts, especially where the transcript seems to have nothing to say.
+#mark()
+#section("How to hear it again","XX   /   Sources and colophon")
 #link(repo)[#text(size:14pt,weight:"bold")[github.com/lschiavini/speech-in-the-gaps]]
 
 Clone the repository on Apple Silicon. With uv and FFmpeg installed, run each line in its own process from the project directory.
@@ -220,9 +303,9 @@ uv run --frozen quick.py 18
 ```
 ]
 #sub[What to check]
-The first replay gave 157 words and the next gave zero. Compare the saved digests. Changes to the software or machine may change either answer.
+After filtering, the first replay kept 157 normalized words and the next kept zero. Compare the saved digests. Changes to the software or machine may change either answer.
 #sub[What to read]
-#link("https://archive.org/details/SteveJobsStanfordCollegeSpeech")[The Stanford recording] and the #link("https://book.stevejobsarchive.com/#sid-1136")[Steve Jobs Archive] supply the opening test. The repository’s #link(repo+"/blob/main/METHODOLOGY.md")[methods] trace each corpus and model. Its #link(repo+"/blob/main/REPRODUCIBILITY.md")[reproduction notes] record the independent AI code review and its findings.
+#link("https://archive.org/details/SteveJobsStanfordCollegeSpeech")[The Stanford recording] and the #link("https://book.stevejobsarchive.com/#sid-1136")[Steve Jobs Archive] supply the opening test. The #link(repo+"/blob/main/FINDINGS.md")[results] and #link(repo+"/blob/main/METHODOLOGY.md")[methods] give the data behind each comparison. The #link(repo+"/blob/main/REPRODUCIBILITY.md")[reproduction notes] record the independent AI code review and its findings.
 
-This exploratory study began with a known failure. The review covered code and partial results. Independent human transcription and a new sample would strengthen the evidence.
+This exploratory study began with a known failure. The review covered code and results. An independent human transcription would strengthen the evidence.
 #endline[Set in Baskerville and Big Caslon, with Hoefler ornaments. The cover and waveform were drawn from the recorded pause.]
