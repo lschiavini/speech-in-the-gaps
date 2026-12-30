@@ -50,5 +50,14 @@ if (
     raise ValueError("Unexpected PCM")
 model = Whisper("turbo")
 s = joined(model.run(pause(), seed))
-print("Seed", seed, stats(s))
+returned = joined(model.returned)
+print(
+    "Seed",
+    seed,
+    "before extra filter",
+    stats(returned),
+    "whitespace count",
+    len(returned.split()),
+)
+print("After extra filter", stats(s))
 print(s or "(No words)")

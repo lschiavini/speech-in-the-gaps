@@ -136,6 +136,18 @@ class Whisper:
             condition_on_previous_text=False,
             **({"temperature": 0.0} if greedy else {}),
         )
+        # "returned" is after the library’s own internal suppression.
+        self.returned = [
+            (float(s["start"]), s["text"].strip())
+            for s in out["segments"]
+            if s["text"].strip()
+        ]
+        self.library_text = out["text"]
+        self.confidence = [
+            [float(s["no_speech_prob"]), float(s["avg_logprob"])]
+            for s in out["segments"]
+            if s["text"].strip()
+        ]
         return [
             (float(s["start"]), s["text"].strip())
             for s in out["segments"]

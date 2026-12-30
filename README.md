@@ -2,9 +2,13 @@
 
 What can a speech recognizer hear in 5.18 seconds without speech? This is an Apple Silicon study of ten local pipelines. It follows [a first comparison](https://github.com/lschiavini/tinyasr-vs-whisper) on the 2005 Stanford commencement address.
 
-**One fresh Turbo process wrote 157 words during the pause. The other 29 wrote none.** A second process with seed 17 reproduced the same text, as did a clean checkout. In contrast, all 100 calls inside one warm process returned empty text and identical decoding traces. The counts describe this recording and stack. The 179-word episode from the first study had no saved seed. These are separate events.
+**Correction.** MLX Whisper Turbo returned at least one normalized word in 28 of 30 fresh processes on the same pause. Our extra confidence filter retained words in just one. The earlier headline confused filtered output with what the library returned. [See the paired replay](evidence/filter-replay.jsonl). All 30 filtered digests and traces matched the original run.
 
-[**Read the 20-page monochrome edition**](edition/Speech-in-the-Gaps.pdf) · [Methods](METHODOLOGY.md) · [Reproduction notes](REPRODUCIBILITY.md) · [Pause evidence](evidence/pause.csv) · [Speech sample](evidence/corpus.csv)
+Seed 17 produced 141 whitespace-separated words. Expanding 16 contractions turned them into 157 scoring words. Seed 12 produced 100 scoring words and the filter dropped all of them. Each process used a different seed. This deliberately selected failure illustrates what can happen on one recording. It cannot tell us how often a random pause triggers a failure.
+
+The earlier 179-word pilot had no saved seed. The [follow-up protocol](PLAN.md) separates discovery and replication. The original paper is under revision.
+
+[Methods](METHODOLOGY.md) · [Reproduction notes](REPRODUCIBILITY.md) · [Pause evidence](evidence/pause.csv) · [Speech sample](evidence/corpus.csv)
 
 ## Language coverage
 
@@ -12,11 +16,13 @@ All 94 TinyASR settings ran on 12 clips each. The [settings inventory](evidence/
 
 Across 900 recordings, the suite made 4,152 model calls. TinyASR had lower character error than Whisper Large v3 on 47 of 71 shared panels, tied on one and had higher error on 23. Kirinki Global had lower error than TinyASR on eight of their twelve panels. Parakeet v3 split its 24 panels evenly with TinyASR.
 
+Serbian highlights a scoring problem. Converting both sides to Latin script reduced Large v3 character error from 90.88% to 6.65% on these clips. The table measures orthographic agreement.
+
 The first twelve eligible recordings in archive order give a small sample. A setting that runs on formal Arabic audio tells us little about a regional dialect. Blank cells mean untested. Compare within rows because scripts and recording conditions differ.
 
 ## English, Portuguese and speed
 
-Parakeet v3 had the lowest median [Stanford word error](evidence/summary.csv) at 0.91% over 30 runs and the lowest pooled error on 72 other English clips at 4.23%. Whisper Large v3 made ten edits in 314 words of Brazilian Portuguese. Kirinki Global and Turbo each made thirteen. The [speech sample](evidence/corpus.csv) uses a different metric and selection from the language table.
+Parakeet v3 had the lowest median [Stanford word error](evidence/summary.csv) at 0.91% over 30 runs and the lowest pooled error on 72 other English clips at 4.23%. Whisper Large v3 made ten edits in 314 words of Brazilian Portuguese. Kirinki Global and Turbo each made thirteen. All 12 English and 12 Portuguese FLEURS clips in the [speech sample](evidence/corpus.csv) also appear in the language table. They provide two metrics on the same audio.
 
 ![Word counts on non-speech controls](evidence/noise.svg)
 
