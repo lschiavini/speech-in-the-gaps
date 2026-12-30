@@ -85,6 +85,8 @@ def decode(n):
     done = rows(W / name)
     if len(done) > len(batch):
         raise ValueError("stale outputs")
+    if "--rescore" in sys.argv and len(done) != len(batch):
+        raise ValueError("Cannot rescore incomplete model " + n)
     if n in models and 0 < len(done) < len(batch):
         raise RuntimeError(
             "Interrupted MLX run. Archive the incomplete private file and rerun from seed zero to preserve process state."
@@ -125,6 +127,11 @@ def decode(n):
             result = dict(
                 file=x["file"],
                 audio=x["audio"],
+                mode=tiny_codes[q]
+                if n == "tiny"
+                else ("nn" if q == "nn-NO" else q)
+                if n in models or n == "global"
+                else "implicit",
                 attempts=len(x["trace"]),
                 final_cr=x["trace"][-1]["cr"] if x["trace"] else None,
                 confidence=x["confidence"],

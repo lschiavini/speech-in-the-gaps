@@ -115,10 +115,59 @@ def validate_design(root):
         assert [r["split"] for r in batch] == sorted(r["split"] for r in batch)
 
 
+def validate_controls(root):
+    old = {
+        (n, r["test"], r["greedy"]): r
+        for n in checks.WHISPER
+        for r in records(root, n + "-controls")
+    }
+    for row in records(root, "control-filter"):
+        k = (row["model"], row["test"], row["greedy"])
+        orig = old.pop(k)
+        assert row["digest_match"] == (row["kept"]["digest"] == orig["digest"])
+        if row["digest_match"]:
+            assert row["kept"]["words"] == orig["words"]
+    assert not old
+    checks_by_mode = {
+        x["setting"]: x["panel"]
+        for x in read(root, "tiny-settings")
+        if x["primary"] == "False"
+    }
+    expected = {
+        (c, x["file"]): x["audio"]
+        for c, q in checks_by_mode.items()
+        for x in json.loads((root / "pool-manifest.json").read_text())
+        if x["panel"] == q
+    }
+    for x in read(root, "secondary-settings"):
+        assert checks_by_mode[x["setting"]] == x["panel"] and int(x["length"]) >= 0
+        assert expected.pop((x["setting"], x["file"])) == x["audio"]
+    assert not expected
+    interventions = records(root, "interventions")
+    assert [x["name"] for x in interventions] == [
+        "greedy",
+        "stream",
+        "gate",
+        "context2",
+        "context5",
+        "context10",
+    ]
+    assert interventions[2]["trace"] == [] and interventions[2]["words"] == 0
+    assert all(x["words"] > 0 for x in interventions[3:])
+    rechecks = records(root, "recheck")
+    assert [x["seed"] for x in rechecks] == [17, 18]
+    for x in rechecks:
+        b = records(root, "turbo-process-pause")[x["seed"]]
+        assert x["match"] == (x["digest"] == b["digest"])
+        if x["match"]:
+            assert x["words"] == b["words"]
+
+
 def validate(root):
     checks.validate(root)
     bootstrap(root)
     validate_design(root)
+    validate_controls(root)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         crosscheck.run(root, folder)

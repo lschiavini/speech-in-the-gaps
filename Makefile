@@ -58,6 +58,7 @@ new-profile:
 	$(PY) profile2.py
 	$(PY) latency_report.py
 new-report:
+	for n in $(MODELS); do $(PY) second.py $$n --rescore || exit 1; done
 	$(PY) audit.py
 	$(PY) crosscheck.py
 	$(PY) report2.py

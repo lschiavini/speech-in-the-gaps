@@ -45,3 +45,52 @@ class NegativeControls(unittest.TestCase):
             wrong.write_text("\n".join(records) + "\n")
             with self.assertRaises((AssertionError, ValueError)):
                 checks.validate(dest)
+
+
+class PairedEvidence(unittest.TestCase):
+    def test_filter_flags(self):
+        from report2 import validate_call
+        from hashlib import sha256
+
+        def output(text):
+            return dict(
+                length=len(text),
+                n=0,
+                edits=len(text),
+                ins=len(text),
+                delete=0,
+                ged=len(text),
+                gn=0,
+                digest=sha256(text.encode()).hexdigest(),
+            )
+
+        one = dict(
+            returned=output("after"),
+            kept=output(""),
+            confidence=[[0.01, -1.1]],
+            attempts=6,
+            final_cr=1.2,
+        )
+        validate_call("turbo", one)
+        with self.assertRaises(AssertionError):
+            validate_call("turbo", dict(one, confidence=[[0.1, -0.7]]))
+        with self.assertRaises(AssertionError):
+            validate_call("turbo", dict(one, kept=one["returned"]))
+        with self.assertRaises(AssertionError):
+            validate_call("turbo", dict(one, confidence=[]))
+        validate_call("turbo", dict(one, confidence=[[0.6, -1]], kept=one["returned"]))
+
+    def test_published_design(self):
+        import verify_release
+
+        root = Path("evidence")
+        verify_release.validate_design(root)
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "copy"
+            shutil.copytree(root, dest)
+            file = dest / "common.jsonl"
+            data = list(map(json.loads, file.read_text().splitlines()))
+            data[1]["digest"] = "0" * 64
+            file.write_text("".join(json.dumps(x) + "\n" for x in data))
+            with self.assertRaises(AssertionError):
+                verify_release.validate_design(dest)

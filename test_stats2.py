@@ -30,3 +30,15 @@ class Inference(unittest.TestCase):
         self.assertEqual((d["lo"], d["hi"]), (0, 50))
         with self.assertRaises(ValueError):
             paired([1, 2], [3])
+
+
+class Script(unittest.TestCase):
+    def test_shared_spelling(self):
+        from orthography import orthography
+
+        r = orthography("sr", "Љиљана, Његош и Џез!", "Ljiljana, Njegoš i Džez!")
+        self.assertEqual(r["latin_edits"], 0)
+        self.assertEqual(r["mismatch"], 1)
+        self.assertEqual(orthography("sr", "реч", "reč!")["latin_edits"], 0)
+        self.assertEqual(orthography("sr", "реч", "rec")["latin_edits"], 1)
+        self.assertEqual(orthography("ru", "реч", "reč")["latin_n"], 0)

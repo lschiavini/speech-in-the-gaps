@@ -34,6 +34,36 @@ def out(folder, tag, items):
         w.writerows(items)
 
 
+def validate_call(name, row):
+    import hashlib, math
+
+    a, b = row["kept"], row["returned"]
+    empty = hashlib.sha256(b"").hexdigest()
+    for x in (a, b):
+        assert len(bytes.fromhex(x["digest"])) == 32
+        if x["digest"] == empty:
+            assert x["length"] == 0
+        for field in ("n", "length", "edits", "ins", "delete", "ged", "gn"):
+            assert x[field] >= 0
+        if "wn" in x:
+            assert x["we"] >= x["wi"] + x["wd"] and x["wn"] >= x["wd"] >= 0
+    if name in WHISPER:
+        assert row["attempts"] >= 1 and math.isfinite(row["final_cr"])
+        decisions = []
+        for ns, lp in row["confidence"]:
+            assert 0 <= ns <= 1 and math.isfinite(lp)
+            decisions.append(ns <= 0.6 and lp >= -1)
+        assert (b["digest"] != empty) == bool(decisions)
+        assert (a["digest"] != empty) == any(decisions)
+        assert (a["digest"] == b["digest"]) == all(decisions)
+    else:
+        assert (
+            row["confidence"] == []
+            and row["final_cr"] is None
+            and not row["library_diff"]
+        )
+
+
 def assess(root):
     manifest = json.loads((root / "pool-manifest.json").read_text())
     info = {r["file"]: r for r in manifest}
@@ -64,6 +94,11 @@ def assess(root):
             == n
             == len({r["block"] for r in manifest if r["panel"] == q})
         )
+    tiny_codes = {
+        r["panel"]: r["setting"]
+        for r in read(root, "tiny-settings")
+        if r["primary"] == "True"
+    }
     data = defaultdict(dict)
     lengths = {}
     for name in NAMES:
@@ -76,6 +111,18 @@ def assess(root):
         for row in raw:
             f = row["file"]
             assert info[f]["audio"] == row["audio"]
+            q = info[f]["panel"]
+            if q not in panels:
+                q = "en"
+            mode = (
+                tiny_codes[q]
+                if name == "tiny"
+                else ("nn" if q == "nn-NO" else q)
+                if name in WHISPER or name == "global"
+                else "implicit"
+            )
+            assert row["mode"] == mode
+            validate_call(name, row)
             if name not in WHISPER:
                 assert row["kept"] == row["returned"] and not row["attempts"]
             for arm in ("kept", "returned"):
