@@ -1,12 +1,17 @@
 """Decode the frozen follow-up. One worker per system. Keep text private."""
 
-from engine import W, R, make, models, save, load, joined, sha, stats, score, rows
-from speech import pt_score
-from languages import chars, panels, packs, panel, plan, primary
-from sample2 import GROUPS, selected, OTHER
+import json
+import subprocess
+import sys
+
+import regex
 from rapidfuzz.distance import Levenshtein
-import json, sys, subprocess, regex
-from pathlib import Path
+
+from engine import R, W, joined, load, make, models, rows, save, score, sha, stats
+from languages import chars, packs, panel, panels, plan, primary
+from orthography import compat, edit, orthography
+from sample2 import GROUPS, selected
+from speech import pt_score
 
 tiny_codes = {panel(c): c for c in packs if primary(c)}
 
@@ -55,6 +60,9 @@ def counts(q, ref, s):
         gn=len(g),
         ged=Levenshtein.distance(g, h),
     )
+    out.update(orthography(q, ref, s))
+    if q == "en":
+        out["compat_n"], out["compat_edits"] = edit(ref, s, compat)
     if q in ("en", "pt"):
         r = (score if q == "en" else pt_score)(ref, s)
         out.update(
@@ -77,6 +85,10 @@ def decode(n):
     done = rows(W / name)
     if len(done) > len(batch):
         raise ValueError("stale outputs")
+    if n in models and 0 < len(done) < len(batch):
+        raise RuntimeError(
+            "Interrupted MLX run. Archive the incomplete private file and rerun from seed zero to preserve process state."
+        )
     model = None
     for i, a in enumerate(batch):
         f = a["file"]
@@ -119,6 +131,9 @@ def decode(n):
                 kept=counts(q, a["ref"], x["kept"]),
                 returned=counts(q, a["ref"], x["returned"]),
                 library_diff=chars(x["library"]) != chars(x["returned"]),
+                library_wer=counts(q, a["ref"], x["library"])["we"]
+                if q in ("en", "pt")
+                else None,
             )
             print(json.dumps(result, allow_nan=False), file=w)
     tmp.replace(R / name)

@@ -8,7 +8,7 @@ Seed 17 produced 141 whitespace-separated words. Expanding 16 contractions turne
 
 The earlier 179-word pilot had no saved seed. The [follow-up protocol](PLAN.md) separates discovery and replication. The original paper is under revision.
 
-[Methods](METHODOLOGY.md) · [Reproduction notes](REPRODUCIBILITY.md) · [Pause evidence](evidence/pause.csv) · [Speech sample](evidence/corpus.csv)
+[Corrections](CORRECTIONS.md) · [Methods](METHODOLOGY.md) · [Reproduction notes](REPRODUCIBILITY.md) · [Pause evidence](evidence/pause.csv) · [Speech sample](evidence/corpus.csv)
 
 ## Language coverage
 

@@ -1,0 +1,11 @@
+model,largest,edits,pct_total,compression_flags
+tiny,cv-10.wav,10,9.2593,0
+parakeet,cv-10.wav,9,10.8434,0
+moonshine,cv-10.wav,9,9.0909,0
+k110,cv-10.wav,10,12.5,0
+global,cv-10.wav,10,13.6986,0
+v3,cv-10.wav,10,17.5439,0
+small,cv-10.wav,9,9.6774,0
+distil,cv-10.wav,9,13.2353,0
+turbo,cv-10.wav,9,10.9756,0
+large,cv-10.wav,127,68.6486,1

@@ -31,6 +31,7 @@ reproduce:
 	$(MAKE) languages
 	$(MAKE) profile
 	$(MAKE) report
+	$(MAKE) followup
 report:
 	$(PY) analysis.py
 	$(PY) charts.py
@@ -40,3 +41,31 @@ test:
 smoke:
 	$(PY) verify.py
 	$(PY) -c 'from engine import *;print(make("tiny").run(load(W/"jobs.wav")[432000:560000],0))'
+
+.PHONY: languages followup new-audio new-decode new-profile new-report verify-release
+new-audio:
+	$(PY) sample2.py
+	$(PY) gate2.py
+new-decode:
+	for n in $(MODELS); do $(PY) second.py $$n || exit 1; done
+	$(PY) options2.py
+	$(PY) common.py
+	$(PY) state_probe.py > results/state-probe.json
+	$(PY) replay_filter.py
+	$(PY) control2.py
+new-profile:
+	clang -dynamiclib -Wl,-force_load,work/tinyasr/target/release/libtinyasr.a -o work/tinyresident.dylib
+	$(PY) profile2.py
+	$(PY) latency_report.py
+new-report:
+	$(PY) audit.py
+	$(PY) crosscheck.py
+	$(PY) report2.py
+	$(PY) verify_release.py results
+followup:
+	$(MAKE) new-audio
+	$(MAKE) new-decode
+	$(MAKE) new-profile
+	$(MAKE) new-report
+verify-release:
+	$(PY) verify_release.py evidence
