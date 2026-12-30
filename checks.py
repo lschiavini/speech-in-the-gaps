@@ -1,0 +1,51 @@
+"""Check the complete release without requiring audio or model weights."""
+
+from pathlib import Path
+import csv, sys, json
+
+
+def validate(root):
+    def raw(tag):
+        return [
+            json.loads(line)
+            for line in (root / (tag + ".jsonl")).read_text().splitlines()
+        ]
+
+    def table(tag):
+        with (root / (tag + ".csv")).open() as f:
+            return list(csv.DictReader(f))
+
+    names = "tiny parakeet moonshine small distil turbo large".split()
+    for n in names:
+        for tag, count in [("jobs", 30), ("pause", 100)]:
+            rows = raw(n + "-" + tag)
+            assert [x["seed"] for x in rows] == list(range(count)), (n, tag)
+        assert len({x["file"] for x in raw(n + "-corpus")}) == (
+            84 if n in ("tiny", "large", "turbo", "small") else 72
+        ), n
+        assert len({(x["test"], x["greedy"]) for x in raw(n + "-controls")}) == (
+            16 if n in names[:3] else 32
+        )
+        scores = [x for x in table("jobs") if x["model"] == n]
+        assert len(scores) == 30
+        for a, b in zip(scores, raw(n + "-jobs")):
+            assert round(100 * (b["ins"] + b["sub"] + b["delete"]) / 2305, 3) == float(
+                a["wer"]
+            )
+        c = [
+            x for x in table("corpus") if x["model"] == n and x["dataset"] == "English"
+        ]
+        assert len(c) == 1 and int(c[0]["clips"]) == 72
+    for tag, count in [("stream", 100), ("process", 30)]:
+        assert [a["seed"] for a in raw("turbo-" + tag + "-pause")] == list(range(count))
+    profiles = raw("timing")
+    assert len(profiles) == 7 and {a["model"] for a in profiles} == set(names)
+    assert all(len(a["warm"]) == 30 for a in profiles)
+    assert len(json.loads((root / "manifest.json").read_text())) == 87
+    print(
+        "Checked seven models, 210 address scores, 830 pause calls, all controls, speech clips and speed trials."
+    )
+
+
+if __name__ == "__main__":
+    validate(Path(sys.argv[1] if len(sys.argv) > 1 else "evidence"))
