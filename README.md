@@ -6,6 +6,10 @@ What can a speech recognizer hear in 5.18 seconds without speech? This is an App
 
 [Methods](METHODOLOGY.md) · [Reproduction notes](REPRODUCIBILITY.md) · [Pause evidence](evidence/pause.csv) · [Speech sample](evidence/corpus.csv)
 
+## Language coverage
+
+All 94 TinyASR settings ran on 12 clips each. The [settings inventory](evidence/tiny-settings.csv) separates 75 scored panels from 19 script and dialect checks. The [first seven completed pipelines](evidence/languages-first-seven.csv) have character error percentages on overlapping language sets. Results for the other three are running.
+
 ## Try the exact pause
 
 On an Apple Silicon Mac with Git, uv and FFmpeg, use separate commands so each invocation starts a new process.
