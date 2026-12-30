@@ -72,6 +72,12 @@ class PairedEvidence(unittest.TestCase):
             final_cr=1.2,
         )
         validate_call("turbo", one)
+        from engine import json_record
+
+        undefined = json_record(dict(one, confidence=[[0.01, float("nan")]]))
+        self.assertIsNone(undefined["confidence"][0][1])
+        json.dumps(undefined, allow_nan=False)
+        validate_call("turbo", undefined)
         with self.assertRaises(AssertionError):
             validate_call("turbo", dict(one, confidence=[[0.1, -0.7]]))
         with self.assertRaises(AssertionError):

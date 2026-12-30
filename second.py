@@ -1,6 +1,7 @@
 """Decode the frozen follow-up. One worker per system. Keep text private."""
 
 import json
+import math
 import subprocess
 import sys
 
@@ -134,7 +135,10 @@ def decode(n):
                 else "implicit",
                 attempts=len(x["trace"]),
                 final_cr=x["trace"][-1]["cr"] if x["trace"] else None,
-                confidence=x["confidence"],
+                confidence=[
+                    [v if v is not None and math.isfinite(v) else None for v in pair]
+                    for pair in x["confidence"]
+                ],
                 kept=counts(q, a["ref"], x["kept"]),
                 returned=counts(q, a["ref"], x["returned"]),
                 library_diff=chars(x["library"]) != chars(x["returned"]),

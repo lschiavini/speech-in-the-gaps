@@ -51,8 +51,10 @@ def validate_call(name, row):
         assert row["attempts"] >= 1 and math.isfinite(row["final_cr"])
         decisions = []
         for ns, lp in row["confidence"]:
-            assert 0 <= ns <= 1 and math.isfinite(lp)
-            decisions.append(ns <= 0.6 and lp >= -1)
+            assert (ns is None or 0 <= ns <= 1) and (lp is None or math.isfinite(lp))
+            decisions.append(
+                ns is not None and lp is not None and ns <= 0.6 and lp >= -1
+            )
         assert (b["digest"] != empty) == bool(decisions)
         assert (a["digest"] != empty) == any(decisions)
         assert (a["digest"] == b["digest"]) == all(decisions)
@@ -308,6 +310,9 @@ def compare(info, data, panels, old):
                     after_edits=sum(x["kept"]["edits"] for x in b),
                     cr_flags=len(flagged),
                     cr_flagged_speech_chars=sum(x["kept"]["n"] for x in flagged),
+                    undefined_confidence=sum(
+                        any(None in pair for pair in x["confidence"]) for x in b
+                    ),
                     library_text_differences=sum(x["library_diff"] for x in b),
                 )
             )

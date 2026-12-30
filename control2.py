@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 from control import probes
-from engine import R, joined, make, models, rows, save, stats
+from engine import json_record, R, joined, make, models, rows, save, stats
 
 
 def one(n, p):
@@ -21,7 +21,7 @@ def one(n, p):
                     model=n,
                     test=q,
                     greedy=g,
-                    trace_match=m.trace == original["trace"],
+                    trace_match=json_record(m.trace) == original["trace"],
                     digest_match=stats(kept)["digest"] == original["digest"],
                     returned=stats(returned),
                     kept=stats(kept),

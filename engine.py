@@ -1,3 +1,4 @@
+import math
 import os, sys, time, json, hashlib, resource, subprocess
 from pathlib import Path
 import numpy as np
@@ -39,9 +40,20 @@ def load(p):
     return a
 
 
+def json_record(x):
+    """Publish undefined decoder statistics as JSON null, never as a numeric zero."""
+    if isinstance(x, dict):
+        return {k: json_record(v) for k, v in x.items()}
+    if isinstance(x, (tuple, list)):
+        return [json_record(v) for v in x]
+    return None if isinstance(x, float) and not math.isfinite(x) else x
+
+
 def save(path, record):
     with open(path, "a") as f:
-        print(json.dumps(record, ensure_ascii=False), file=f)
+        print(
+            json.dumps(json_record(record), ensure_ascii=False, allow_nan=False), file=f
+        )
 
 
 def rows(path):
