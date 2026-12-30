@@ -41,12 +41,31 @@ def validate(root):
         assert len(c) == 1 and int(c[0]["clips"]) == 72
     for tag, count in [("stream", 100), ("process", 30)]:
         assert [a["seed"] for a in raw("turbo-" + tag + "-pause")] == list(range(count))
+    language_rows = table("languages")
+    manifest = json.loads((root / "languages-manifest.json").read_text())
+    assert len(language_rows) == 75 and len({x["audio"] for x in manifest}) == 900
+    assert len(table("tiny-settings")) == 94
+    count = 0
+    for n in names:
+        attempts = raw("lang-" + n)
+        count += len(attempts)
+        assert len({(a["mode"], a["file"]) for a in attempts}) == len(attempts)
+        for row in language_rows:
+            clips = [x for x in attempts if x["primary"] and x["panel"] == row["panel"]]
+            if not clips:
+                assert row[n] == ""
+                continue
+            assert len(clips) == 12
+            assert round(
+                100 * sum(x["edits"] for x in clips) / sum(x["n"] for x in clips), 3
+            ) == float(row[n])
+    assert count == 4152
     profiles = raw("timing")
     assert len(profiles) == 10 and {a["model"] for a in profiles} == set(names)
     assert all(len(a["warm"]) == 30 for a in profiles)
     assert len(json.loads((root / "manifest.json").read_text())) == 87
     print(
-        "Checked ten models, 300 address scores, 1130 pause calls, all controls, speech clips and speed trials."
+        "Checked ten models, 300 address scores, 1130 pause calls, 4,152 multilingual calls, controls, speech clips and speed trials."
     )
 
 

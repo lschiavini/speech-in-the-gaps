@@ -158,7 +158,8 @@ def scatter(d, key, title, unit):
         x = xx(d[n][key])
         y = yy(rates[n])
         z = 93 + i * 30
-        s += dot(x, y, 5) + text(x + 6, y - 8, i + 1, 14, bold=True)
+        dx,dy = ({4:(-16,8),7:(6,14)} if key=="mib" else {6:(-14,0),7:(7,13)}).get(i,(6,-8))
+        s += dot(x,y,5)+text(x+dx,y+dy,i+1,14,bold=True)
         s += text(477, z, f"{i + 1}   {labels[i]}", 15) + text(
             699, z, "%.2f%%" % rates[n], 15, "end"
         )
