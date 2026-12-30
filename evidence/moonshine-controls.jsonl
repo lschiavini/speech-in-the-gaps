@@ -1,0 +1,16 @@
+{"test": "pause", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "zero1", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "room1", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "zero3", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "room3", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "zero5", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "room5", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "zero10", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "room10", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "typing", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "clapping", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "breathing", "greedy": false, "trace": [], "words": 0, "repeats": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"test": "context2", "greedy": false, "trace": [], "words": 10, "repeats": 1, "digest": "65bbcd874f390444392b3ac24f9a624fe51a5f396047744fadbb8874739e886d"}
+{"test": "context5", "greedy": false, "trace": [], "words": 25, "repeats": 1, "digest": "7139f127ea15765a4cb64868014dd64d1d7027e98f6f5e079d0b43e5a7014278"}
+{"test": "context10", "greedy": false, "trace": [], "words": 54, "repeats": 1, "digest": "31154f74af766785a2eb87356b7bb78a27696bbcc6f70056da197a3c44ecffcc"}
+{"test": "short", "greedy": false, "trace": [], "words": 20, "repeats": 1, "digest": "baaaaacd67604e81a2c17f77977aeb4b8f2681814942acdc8bf716012e693f89"}
