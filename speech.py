@@ -26,7 +26,7 @@ def corpus(name, m):
     for a in json.loads((W / "items.json").read_text()):
         f = a["file"]
         pt = a["dataset"] == "pt_br"
-        if pt and name not in ["tiny", "small", "large", "turbo"]:
+        if pt and name not in ["tiny", "global", "v3", "small", "large", "turbo"]:
             continue
         if f in done or not a["ref"]:
             continue

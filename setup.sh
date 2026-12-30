@@ -33,6 +33,8 @@ gzip -dc tinyasr/models/en-es-it-pt.tzf.gz > pt.tzf
 gzip -dc tinyasr/models/silero_vad.onnx.gz > vad.onnx
 cd ..
 bash extra.sh
+bash kirinki.sh
+bash parakeet3.sh
 bash data.sh
 python datasets.py
 python verify.py

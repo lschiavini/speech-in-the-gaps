@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 PY := .venv/bin/python
-MODELS := tiny parakeet moonshine small distil turbo large
+MODELS := tiny parakeet moonshine k110 global v3 small distil turbo large
 export HF_HUB_OFFLINE := 1
 .PHONY: setup benchmark hallucinations reproduce report test profile smoke
 setup:

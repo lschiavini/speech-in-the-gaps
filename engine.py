@@ -157,7 +157,7 @@ class Onnx:
     def __init__(self, name):
         from sherpa_onnx import OfflineRecognizer as ASR
 
-        p = next(p for p in W.glob("sherpa-onnx-*" + name + "*") if p.is_dir())
+        p = onnx_dir(name)
 
         def files(*args):
             return [str(p / f) for f in args]
@@ -211,6 +211,8 @@ class Tiny:
 
 
 def make(name):
+    if name in kirinki_files:
+        return Kirinki(name)
     return Tiny() if name == "tiny" else Whisper(name) if name in models else Onnx(name)
 
 
@@ -226,3 +228,39 @@ def reset_sampler(seed, mode):
         )
     elif mode == "stream":
         d.categorical = lambda logits, temp: mx.random.categorical(logits / temp)
+
+
+kirinki_files = {"k110": "110M.kbin", "global": "Global.kbin"}
+
+
+class Kirinki:
+    def __init__(self, name):
+        import ctypes as c
+
+        # One model per worker. The native shim stores one resident handle.
+        self.lib = c.CDLL(str(W / "kirinki.dylib"))
+        self.lib.open_asr.argtypes = [c.c_char_p, c.c_bool]
+        self.lib.recognize.argtypes = [c.c_void_p, c.c_size_t, c.c_bool]
+        self.lib.recognize.restype = c.c_char_p
+        self.lib.kirinki_last_error.restype = c.c_char_p
+        if self.lib.open_asr(os.fsencode(W / kirinki_files[name]), name == "global"):
+            raise RuntimeError(self.lib.kirinki_last_error())
+
+    def run(self, x, seed, greedy=False, lang="en"):
+        self.trace = []
+        y = np.ascontiguousarray(x, dtype=np.float32)
+        text = self.lib.recognize(y.ctypes.data, len(y), lang == "pt")
+        if text is None:
+            raise RuntimeError(self.lib.kirinki_last_error())
+        return [(0, text.decode())]
+
+
+def onnx_dir(name):
+    return W / (
+        "sherpa-onnx-"
+        + dict(
+            v3="nemo-parakeet-tdt-0.6b-v3-int8",
+            parakeet="nemo-parakeet_tdt_transducer_110m-en-36000-int8",
+            moonshine="moonshine-base-en-int8",
+        )[name]
+    )

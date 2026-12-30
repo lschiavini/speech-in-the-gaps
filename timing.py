@@ -38,10 +38,14 @@ def measure(name):
     th.join()
     if name == "tiny":
         files = [W / "english.tzf", W / "vad.onnx"]
+    elif name in kirinki_files:
+        files = [W / kirinki_files[name]]
     elif name in models:
         files = list(Path(m.path).glob("weights.*"))
     else:
-        files = list(W.glob(f"sherpa-onnx-*{name}*/*.onnx"))
+        files = list(onnx_dir(name).glob("*.onnx")) + list(
+            onnx_dir(name).glob("*.weights")
+        )
     peak = max(peak, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     save(
         R / "timing.jsonl",

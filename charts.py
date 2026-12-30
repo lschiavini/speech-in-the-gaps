@@ -9,7 +9,18 @@ def read(tag):
         return list(csv.DictReader(f))
 
 
-labels = ["TinyASR", "Parakeet", "Moonshine", "Small", "Distil", "Turbo", "Large v3"]
+labels = [
+    "TinyASR",
+    "Parakeet 110",
+    "Moonshine",
+    "Kirinki 110",
+    "K. Global",
+    "Parakeet v3",
+    "Small",
+    "Distil",
+    "Turbo",
+    "Large v3",
+]
 
 
 def text(x, y, s, size=16, align="start", bold=False):
@@ -73,30 +84,32 @@ def noise():
         "Words retained on recordings without speech",
         "One pass per cell. Air means breathing. Room clips repeat or truncate the Stanford pause.",
         s,
-        390,
+        500,
     )
 
 
 def spread():
     d = read("jobs")
+    top = 2 * math.ceil(max(float(a["wer"]) for a in d) / 2)
+    scale = 462 / top
     s = ""
     for i, n in enumerate(order):
         series = [float(x["wer"]) for x in d if x["model"] == n]
-        y = 92 + 40 * i
+        y = 92 + 30 * i
         s += text(15, y + 6, labels[i])
         for val in set(series):
-            x = 125 + val * 77
+            x = 125 + val * scale
             s += dot(x, y, 3 + math.sqrt(series.count(val)) * 1.25)
         s += text(699, y + 6, f"{st.median(series):.2f}%", 16, "end")
-    for tick in range(7):
-        x = 125 + 77 * tick
-        s += line(x, 357, x, 362) + text(x, 384, f"{tick}%", 15, "middle")
+    for tick in range(0, top + 1, 2):
+        x = 125 + scale * tick
+        s += line(x, 384, x, 389) + text(x, 409, f"{tick}%", 15, "middle")
     fig(
         "spread",
         "Stanford word error across 30 passes",
         "Larger dots mean more passes at the same score. The right column gives the median.",
-        s + line(125, 357, 587, 357),
-        400,
+        s + line(125, 384, 587, 384),
+        422,
     )
 
 
@@ -144,7 +157,7 @@ def scatter(d, key, title, unit):
     for i, n in enumerate(order):
         x = xx(d[n][key])
         y = yy(rates[n])
-        z = 110 + i * 36
+        z = 93 + i * 30
         s += dot(x, y, 5) + text(x + 6, y - 8, i + 1, 14, bold=True)
         s += text(477, z, f"{i + 1}   {labels[i]}", 15) + text(
             699, z, "%.2f%%" % rates[n], 15, "end"

@@ -1,0 +1,30 @@
+Rights and third-party notices
+
+This repository does not redistribute the model weights, test recordings,
+or complete transcripts. The original code and report are provided for
+inspection. No additional license to those works has been granted here.
+
+The setup scripts fetch external works directly from their publishers.
+Consult the upstream licenses and dataset terms before use or redistribution.
+
+TinyASR, Telegram and contributors
+https://github.com/dkaraush/tinyasr
+
+MLX Whisper, Apple and contributors. Whisper by OpenAI. Distil-Whisper by
+Hugging Face. Model conversions from MLX Community.
+https://github.com/ml-explore/mlx-examples/tree/main/whisper
+https://huggingface.co/mlx-community
+
+Kirinki by Feanor Labs. SDK and Global under Apache 2.0. 110M ASR weights
+under CC BY 4.0, derived from NVIDIA Parakeet TDT-CTC 110M.
+https://github.com/Feanor-Labs/kirinki
+https://huggingface.co/FeanorLabs/Kirinki-110M
+https://huggingface.co/FeanorLabs/Kirinki-Global
+
+NVIDIA Parakeet, including the 0.6B v3 weights (CC BY 4.0), and Moonshine
+by Useful Sensors. The ONNX exports and quantization are from sherpa-onnx.
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/snakers4/silero-vad
+
+See METHODOLOGY.md for the source recordings, texts, datasets, and papers.

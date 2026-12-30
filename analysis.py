@@ -3,7 +3,18 @@ import csv, statistics as st, math, re
 from collections import defaultdict
 from rapidfuzz.distance import Levenshtein
 
-order = ["tiny", "parakeet", "moonshine", "small", "distil", "turbo", "large"]
+order = [
+    "tiny",
+    "parakeet",
+    "moonshine",
+    "k110",
+    "global",
+    "v3",
+    "small",
+    "distil",
+    "turbo",
+    "large",
+]
 
 
 def table(tag, items):

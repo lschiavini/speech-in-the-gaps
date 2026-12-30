@@ -1,6 +1,6 @@
 # Speech in the Gaps
 
-What can a speech recognizer hear in 5.18 seconds without speech? This is an Apple Silicon study of seven local pipelines. It follows [a first comparison](https://github.com/lschiavini/tinyasr-vs-whisper) on the 2005 Stanford commencement address.
+What can a speech recognizer hear in 5.18 seconds without speech? This is an Apple Silicon study of ten local pipelines. It follows [a first comparison](https://github.com/lschiavini/tinyasr-vs-whisper) on the 2005 Stanford commencement address.
 
 **One fresh Turbo process wrote 157 words during the pause. The other 29 wrote none.** A second process with seed 17 reproduced the same text, as did a clean checkout. In contrast, all 100 calls inside one warm process returned empty text and identical decoding traces. The counts describe this recording and stack. The 179-word episode from the first study had no saved seed. These are separate events.
 
