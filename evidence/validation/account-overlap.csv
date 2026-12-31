@@ -1,0 +1,5 @@
+panel,first,second,metric,distribution,excluded,retained,units,edit_gap,delta
+en,turbo,v3,wer,fsicoli,65,4031,38574,794,2.0583812930989787
+it,large,tiny,cer,fsicoli,104,3666,197627,-1721,-0.8708324267433094
+pt,turbo,tiny,cer,fsicoli,1895,73,3469,-72,-2.075526088209859
+pt,turbo,tiny,cer,fixie-ai,17,1951,71532,-786,-1.0988089246770676

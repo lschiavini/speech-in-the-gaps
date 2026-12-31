@@ -1,10 +1,11 @@
 """Independent checks of the headline numbers with the Python standard library.
 
-Run as python3 validation/recheck.py once the speech evidence is present. This implementation imports no project
-code. It reconstructs the entire signed null distribution, including its centre,
+Run as python3 validation/recheck.py. The optional --intervals recheck uses
+NumPy. This implementation imports no project code. It reconstructs the entire signed null distribution, including its centre,
 from repeated magnitudes. The main implementation counts just one tail.
 """
 
+import argparse
 import csv
 import gzip
 import json
@@ -77,7 +78,44 @@ def same(value, text):
         return Decimal(value.numerator) / Decimal(value.denominator) == Decimal(text)
 
 
-def accounts():
+def interpolate(sorted_values, p):
+    check(bool(sorted_values) and 0 <= p <= 1, "Invalid percentile")
+    position = (len(sorted_values) - 1) * p
+    i, j = math.floor(position), math.ceil(position)
+    return sorted_values[i] + (sorted_values[j] - sorted_values[i]) * (position - i)
+
+
+def resample(row, ids, left, right):
+    """Recheck all interval endpoints with account frequencies and sorted draws."""
+    import numpy as np
+
+    source = np.array(
+        [[left[i][0], left[i][1], right[i][1]] for i in ids], dtype=np.int64
+    ).T
+    generator = np.random.Generator(np.random.PCG64(31012027))
+    draws = []
+    for _ in range(50_000):
+        indices = generator.integers(len(ids), size=len(ids))
+        counts = np.bincount(indices, minlength=len(ids))
+        units, first, second = source @ counts
+        draws.append(100 * (int(first) - int(second)) / int(units))
+    draws.sort()
+    for key, p in (
+        ("lo", 0.025),
+        ("hi", 0.975),
+        ("family_lo", 0.05 / 6),
+        ("family_hi", 1 - 0.05 / 6),
+    ):
+        check(
+            abs(interpolate(draws, p) - float(row[key])) < 1e-12,
+            "Bootstrap mismatch " + key,
+        )
+    print(
+        row["panel"], "50,000 reweighted draws reproduce the four interval endpoints."
+    )
+
+
+def accounts(intervals=False):
     roster = {r["id"]: r for r in read(V / "accounts.jsonl")}
     check(
         len(roster) == len({r["block"] for r in roster.values()}) == 9834,
@@ -118,6 +156,8 @@ def accounts():
             all(left[i][0] == right[i][0] for i in expect),
             "Nonmatching reference lengths",
         )
+        if intervals:
+            resample(row, [i for i in roster if i in expect], left, right)
         diff = [left[i][1] - right[i][1] for i in sorted(expect)]
         units = sum(n for n, _ in left.values())
         num, den = probability(diff)
@@ -266,9 +306,22 @@ def sounds():
 
 
 if __name__ == "__main__":
-    sounds()
-    accounts()
-    panels()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--accounts-only",
+        action="store_true",
+        help="Check only the three prespecified pairs.",
+    )
+    parser.add_argument(
+        "--intervals",
+        action="store_true",
+        help="Also validate all four endpoints per row. Requires NumPy.",
+    )
+    opt = parser.parse_args()
+    accounts(opt.intervals)
+    if not opt.accounts_only:
+        sounds()
+        panels()
     print(
-        "Count-level checks passed. Audio, text, bootstrap intervals and model training remain outside this check."
+        "Count-level checks passed. Audio, text and model training are outside this check."
     )

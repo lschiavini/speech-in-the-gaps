@@ -1,0 +1,24 @@
+{
+  "arm": "accounts",
+  "by_group": {
+    "en": 4096,
+    "it": 3770,
+    "pt": 1968
+  },
+  "by_model": {
+    "distil": 4096,
+    "global": 9834,
+    "k110": 4096,
+    "large": 9834,
+    "moonshine": 4096,
+    "parakeet": 4096,
+    "small": 9834,
+    "tiny": 9834,
+    "turbo": 9834,
+    "v3": 9834
+  },
+  "calls": 75388,
+  "diagnostic_calls": 2104,
+  "files": 9834,
+  "samples": 933493660
+}

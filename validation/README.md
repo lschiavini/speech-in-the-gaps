@@ -4,15 +4,18 @@ The [original follow-up](../PLAN.md) and [the new validation](../VALIDATION_PLAN
 
 The Git history records when choices were made. The [plan](https://github.com/lschiavini/speech-in-the-gaps/commit/be0c1b463fd6a9abe82897948f4f7ec610f2856e) preceded inference on any new input. The [account and sound lists](https://github.com/lschiavini/speech-in-the-gaps/commit/3bafd129451c8b25970e930beecbdb71534ad0fb) and [panel list](https://github.com/lschiavini/speech-in-the-gaps/commit/1f3c01bbc400b25013e7b1bb4c6fbea293b2135d) were committed before their respective decoding runs. These are internal records. No external registry reviewed the design.
 
+The [three account results](ACCOUNTS.md) include both interval widths, exact probabilities, sensitivity checks and a standard-library reproduction.
+
 ## Offline audit
 
-Run from the repository root. The historical checks and the new controls are available while the speech runs finish.
+Run from the repository root. The historical checks, new controls and account comparisons are complete. The 75-panel runs are in progress.
 
 ```sh
 uv run --no-project --python 3.14 --with numpy==2.5.5 python -m unittest test_validation
 uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.retrospective
 uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.robustness history
 uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.results sounds
+python3 validation/recheck.py --accounts-only
 ```
 
 The [field inventory](FIELDS.md) checks 204 FLEURS metadata files. The [archive audit](ARCHIVE.md) checks a discrepancy between two Portuguese distributions. Its first check uses only the Python standard library. Its second also uses PyArrow and Requests.

@@ -177,6 +177,16 @@ class Enumeration(unittest.TestCase):
             recheck.corrected([F(1), F(1, 20), F(1, 50)]), [F(1), F(1, 10), F(3, 50)]
         )
 
+    def test_manual_order_statistics(self):
+        for data in ([0], [-2.0, 3.0, 7.5, 9.1], list(range(98))):
+            for p in (0, 0.05 / 6, 0.025, 0.5, 0.975, 1 - 0.05 / 6, 1):
+                self.assertAlmostEqual(
+                    recheck.interpolate(data, p), float(np.quantile(data, p))
+                )
+        for data, p in (([], 0.5), ([1], 1.1)):
+            with self.assertRaises(ValueError):
+                recheck.interpolate(data, p)
+
     def test_all_sign_flips(self):
         for v in [
             [],
