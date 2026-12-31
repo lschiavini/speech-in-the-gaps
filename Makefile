@@ -91,6 +91,7 @@ validation-scores:
 	$(PY) -m validation.exposure --local
 	$(PY) -m validation.unobserved sounds --local
 	$(PY) -m validation.unobserved accounts --local
+	$(PY) -m validation.grouped --local
 validation-history:
 	$(PY) -m validation.anchors controls
 	$(PY) -m validation.anchors replays
