@@ -25,3 +25,36 @@ For a cap g on accounts per person, the maximum of L over all partitions with th
 To see this, separate any group with mixed signs. Splitting it cannot decrease the sum of squares. Within one sign, take a group with the largest sum. Filling a free place by moving a positive magnitude from a smaller group increases the sum of squares. Exchanging a smaller member of the largest group with a larger member of another group also increases it. Thus some maximizing group has the g largest magnitudes, or all remaining magnitudes if fewer. Repeat on the remainder. Cauchy–Schwarz implies that the maximum is at most sqrt(g) times the singleton scale. With all residuals zero, every scale is zero.
 
 We report the singleton scale and maxima at caps 2, 4, 8, 16, 32, 64 and the full sample size. The residuals use the observed estimates. These are bounds on a **computed scale**. They are neither bounds on true sampling variance nor corrected confidence intervals. A group chosen to maximize the expression after seeing errors cannot identify who spoke. The calculation also cannot validate the within-account swap null or address dependence between different people.
+
+## How far could the signed totals move if accounts belong to the same person?
+
+We added this diagnostic **after** [publishing the three account results](https://github.com/lschiavini/speech-in-the-gaps/blob/50390b882aaa16229580ea9c2c2616f36a1d1745/validation/ACCOUNTS.md). The 24 rows use the same three edit differences, the same kept outputs and the same eight caps per comparison as the scale check. This adds no new point estimates, hypothesis family or rejection decisions. We report all caps. The earlier sign counts, Holm adjustment and intervals remain unchanged.
+
+The residual scale above does not give a bound on the fraction of extreme sign assignments. We can bound this fraction directly. For any fixed partition P of the selected IDs into groups of size at most g, use one independent fair sign per group. Sum the signed group totals of the **raw** edit differences d_i. Call this random sum X(P) and put T = |sum d_i|. Consider the quantity
+
+    H(g) = max over such P of Pr( |X(P)| >= T ).
+
+The probability counts all sign assignments, including ties. The statistic is an algebraic exercise on these observed numbers. For a randomization interpretation, the two systems must be exchangeable under simultaneous swaps within each true group, independently between groups. A cap on IDs alone does not imply that assumption. We have no independent evidence for a particular cap. The partition that maximizes one comparison could be impossible in practice.
+
+### A feasible lower bound
+
+For each sign separately, sort the nonzero d_i in descending absolute value. Take consecutive blocks of g and a final partial block if necessary. Call this partition Q, with zero differences placed in singleton groups. The larger of the exact tail fractions for Q and for singletons is a lower bound on H(g). Any construction feasible at a smaller cap also remains feasible at a larger one. The construction uses the observed differences. It makes no assertion about actual identities.
+
+### A uniform upper bound
+
+The grouping Q maximizes the expectation of **every convex function of the signed sum** over these partitions. Here is a direct proof. Condition on the signed sum z of all other groups. For a convex function f, the average of f(z + a) and f(z − a) is even and convex as a function of a, hence nondecreasing for a ≥ 0.
+
+1. Split a mixed group into its positive and negative parts of magnitudes a and b. The resulting absolute contribution is |a − b| or a + b with equal probabilities. Previously it was always |a − b|. The conditional expectation cannot decrease.
+2. Within a sign, consider two group magnitudes a ≥ b. With independent signs their combined magnitude is either a + b or a − b. Moving mass from the smaller to the larger group while preserving the sum cannot decrease the expectation. Fill a largest group up to g and swap out any smaller members in exchange for larger ones elsewhere. Repeating on the remainder gives Q. Empty groups can be discarded.
+
+The indicator of an extreme signed sum is **not convex**. The tail for Q need not equal the maximum. Instead bound the indicator by a convex function. For each 0 ≤ q < T, write [y]+ = max(y, 0). Then
+
+    H(g) <= min(1, E[ (|X(Q)| − q)+ ] / (T − q)).
+
+We minimize the right side. This positive-part construction is related to the [buffered probability of exceedance](https://doi.org/10.1137/15M1042644). We use a non-strict event and a direct inequality, including when the threshold is an atom. With integer differences it suffices to check zero and the support points of |X(Q)| below T. Between consecutive points the right side before truncation is a ratio of two affine functions, so it is monotone or constant. Beyond the last point below T it is nondecreasing. For T = 0 every assignment qualifies.
+
+### Audit and interpretation
+
+Compute each distribution with integer counts and evaluate the bounds as rational numbers. Compare the singleton result with the planned exact calculation. On small synthetic data, enumerate the partitions and sign assignments and check both bounds. The resulting range concerns the **largest** tail fraction possible under this grouping constraint. The lower endpoint need not bound a particular unobserved partition from below. The upper endpoint applies to every permitted partition, but need not be sharp. With no cap one group may include every ID and its tail fraction equals one.
+
+These checks address a possible dependence within people. They cannot address dependence across people due to source, content or recording conditions. They are separate from the bootstrap and supply no replacement confidence intervals.
