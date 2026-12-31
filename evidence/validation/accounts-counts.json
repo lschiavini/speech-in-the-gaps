@@ -1,0 +1,30 @@
+{
+  "en": {
+    "duration": 2,
+    "eligible_beyond_cap": 7603,
+    "empty_or_seen_text": 3,
+    "excluded_ids": 64,
+    "ids": 11828,
+    "no_eligible_read": 65,
+    "rows": 16393,
+    "selected": 4096,
+    "short_or_markup": 67
+  },
+  "it": {
+    "empty_or_seen_text": 1,
+    "excluded_ids": 18,
+    "ids": 3807,
+    "no_eligible_read": 19,
+    "rows": 15155,
+    "selected": 3770,
+    "short_or_markup": 181
+  },
+  "pt": {
+    "excluded_ids": 19,
+    "ids": 2046,
+    "no_eligible_read": 59,
+    "rows": 9467,
+    "selected": 1968,
+    "short_or_markup": 396
+  }
+}

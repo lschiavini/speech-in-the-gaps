@@ -1,0 +1,20 @@
+{
+  "breathing": {
+    "prior": 11,
+    "rows": 40,
+    "selected": 22,
+    "sources": 33
+  },
+  "clapping": {
+    "prior": 11,
+    "rows": 40,
+    "selected": 22,
+    "sources": 33
+  },
+  "keyboard_typing": {
+    "prior": 11,
+    "rows": 40,
+    "selected": 26,
+    "sources": 37
+  }
+}
