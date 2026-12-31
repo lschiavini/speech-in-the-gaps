@@ -1,0 +1,103 @@
+{
+  "controls": {
+    "distil": {
+      "speech_words": 20,
+      "zero_words": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "global": {
+      "speech_words": 20,
+      "zero_words": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "k110": {
+      "speech_words": 20,
+      "zero_words": [
+        0,
+        2,
+        2,
+        1
+      ]
+    },
+    "large": {
+      "speech_words": 20,
+      "zero_words": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "moonshine": {
+      "speech_words": 20,
+      "zero_words": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "parakeet": {
+      "speech_words": 20,
+      "zero_words": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "small": {
+      "speech_words": 20,
+      "zero_words": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tiny": {
+      "speech_words": 20,
+      "zero_words": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "turbo": {
+      "speech_words": 20,
+      "zero_words": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "v3": {
+      "speech_words": 20,
+      "zero_words": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "pause": {
+    "max_kept": 157,
+    "original_kept_digest_matches": 30,
+    "original_trace_matches": 30,
+    "original_word_matches": 30,
+    "positive_kept": 1,
+    "positive_returned": 28,
+    "runs": 30
+  }
+}

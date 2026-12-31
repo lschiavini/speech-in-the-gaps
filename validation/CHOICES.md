@@ -25,3 +25,24 @@ This construction allows different replays on different files. Some combinations
 ## What the account replays show
 
 [Account replay bounds](../evidence/validation/accounts-replay-bounds.csv) cover 128 English, 120 Italian and 60 Portuguese files for the three planned pairs, respectively. Every repeat on those files produced the original number of edits in the tested unit. Four kept strings changed among the [1,052 reverse-versus-uncompiled comparisons](../evidence/validation/accounts-replays.csv) across all systems and locales. These came from Small on Italian and Portuguese, and Distil and Large v3 on English. None belonged to a planned pair for that locale.
+
+## What the new panel recordings show
+
+The [transfer comparison](../evidence/validation/panel-transfer.csv) gives 225 unchanged directions, 25 reversals across 19 panels and two earlier ties. The [within-sample calculations](../evidence/validation/panels-choices.csv) instead use the same new audio throughout. All 252 baseline gaps on those new files were nonzero.
+
+| One change to the baseline | Applicable pairs | Same | Reversed | Tied in either view |
+|---|---:|---:|---:|---:|
+| Equal weight per file | 252 | 246 | 6 | 0 |
+| Extended grapheme clusters | 252 | 252 | 0 | 0 |
+| Other FLEURS field | 234 | 230 | 4 | 0 |
+| Before application filtering | 213 | 212 | 1 | 0 |
+| Expand Italian dollar signs | 5 | 5 | 0 | 0 |
+| Transliterate Serbian | 3 | 3 | 0 | 0 |
+
+Equal weights reversed the Parakeet v3 comparison in Spanish, Hungarian, Russian and Ukrainian, and the Large v3 comparison in Indonesian and Thai. The reference switch reversed Moonshine in English and all three eligible Whisper comparisons in Serbian. Even a different field on each recording admitted no further reversals. Transliteration preserved all three Serbian directions while changing the error rates substantially.
+
+The filter and weighting counts overlap. In Indonesian, Large v3 made 134 edits before filtering and 112 afterwards. TinyASR made 116 edits against the same 6,079 reference characters. Equal file weights put TinyASR ahead again with the filtered outputs. None of the affected answers became empty.
+
+Only 81 pairs had at least one file with an MLX replay. The [replay ranges](../evidence/validation/panels-replay-bounds.csv) include multiple attainable totals for 14 pairs. None allowed a tie or opposite sign. The other 171 pairs had no replayed files and provide no evidence of repeatability.
+
+Running the account and panel analyses in [the reproduction guide](README.md) generates these tables. The independent count checker additionally reconstructs the two audio samples’ directions from the underlying per-call edits.
