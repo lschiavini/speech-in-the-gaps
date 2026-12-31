@@ -82,6 +82,82 @@ class Unobserved(unittest.TestCase):
             list(unobserved.scale_curve([1, 1], [1, 0]))
 
 
+class BlindPackets(unittest.TestCase):
+    def test_first_pass_lock_and_ambiguity(self):
+        from validation import listening as lab
+        from validation.tables import save_json, write_csv
+
+        # Tiny, artificial forms only. No real study identifiers, words or responses.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            key = {}
+            for topic in ["controls", "en", "it"]:
+                for role in ["A", "B"]:
+                    who = topic + "-" + role
+                    key[who] = {"one": "example1", "two": "example2"}
+                    path = d / "packets" / who / "responses.csv"
+                    write_csv(
+                        path,
+                        [
+                            {
+                                "code": "one",
+                                "speech": "unclear",
+                                "verbatim": "",
+                                "uncertainty": "",
+                            },
+                            {
+                                "code": "two",
+                                "speech": "speech",
+                                "verbatim": "example",
+                                "uncertainty": "",
+                            },
+                        ],
+                    )
+            save_json(d / "private-key.json", key)
+            first = lab.first_pass(d, key)
+            save_json(d / "private-first-pass.json", first)
+            self.assertEqual(
+                lab.require_original_pass(d, key)["decisions"]["en"],
+                {"example1": "adjudication required", "example2": "speech"},
+            )
+            f = d / "packets" / "en-B" / "responses.csv"
+            f.write_text(f.read_text().replace("example", "modified"))
+            with self.assertRaises(ValueError):
+                lab.require_original_pass(d, key)
+            for bad in ["", "no speech", "speech"]:
+                write_csv(
+                    f,
+                    [
+                        {
+                            "code": "one",
+                            "speech": bad,
+                            "verbatim": "x" if bad == "no speech" else "",
+                            "uncertainty": "",
+                        },
+                        {
+                            "code": "two",
+                            "speech": "unclear",
+                            "verbatim": "",
+                            "uncertainty": "",
+                        },
+                    ],
+                )
+                with self.assertRaises(ValueError):
+                    lab.first_pass(d, key)
+
+    def test_second_pass_choice_preserves_blinding(self):
+        from validation.listening import classify, option_hash
+
+        key = {"x": {"first": "other", "options": option_hash("one", "two")}}
+        row = {"code": "x", "A": "one", "B": "two", "closer": "A"}
+        self.assertEqual(classify(row, key), "other")
+        self.assertEqual(classify({**row, "closer": "B"}, key), "raw")
+        self.assertEqual(classify({**row, "closer": "neither"}, key), "neither")
+        for changed in ({"A": "two", "B": "one"}, {"A": "changed"}, {"closer": ""}):
+            with self.assertRaises(ValueError):
+                classify({**row, **changed}, key)
+
+
 class Enumeration(unittest.TestCase):
     def test_signed_convolution_against_exhaustive_signs(self):
         for n in range(6):
