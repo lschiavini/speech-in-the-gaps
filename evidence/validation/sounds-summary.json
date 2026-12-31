@@ -1,0 +1,24 @@
+{
+  "arm": "sounds",
+  "by_group": {
+    "breathing": 22,
+    "clapping": 22,
+    "keyboard_typing": 26
+  },
+  "by_model": {
+    "distil": 70,
+    "global": 70,
+    "k110": 70,
+    "large": 70,
+    "moonshine": 70,
+    "parakeet": 70,
+    "small": 70,
+    "tiny": 70,
+    "turbo": 70,
+    "v3": 70
+  },
+  "calls": 700,
+  "diagnostic_calls": 32,
+  "files": 70,
+  "samples": 5600000
+}

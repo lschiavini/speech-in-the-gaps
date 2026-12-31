@@ -1,0 +1,294 @@
+"""Model-free cross-checks, including deliberately corrupted inputs."""
+
+import copy
+import itertools
+import math
+import tempfile
+import unittest
+from fractions import Fraction as F
+from pathlib import Path
+
+import numpy as np
+
+from validation import ablation, estimates, mixture, robustness
+from validation.results import check_call, manifest
+from validation.tables import (
+    EMPTY,
+    check_edits,
+    decision,
+    errors,
+    keyed,
+    suppressed,
+    totals,
+)
+
+
+class Enumeration(unittest.TestCase):
+    def test_all_sign_flips(self):
+        for v in [
+            [],
+            [0, 0],
+            [3],
+            [-2, 1, 1],
+            [1, 1, 0, -2, 4, 0, 3],
+            [-3, 1, 1, 3, 1, 1],
+        ]:
+            sums = [
+                sum(i * j for i, j in zip(v, sign))
+                for sign in itertools.product([-1, 1], repeat=len(v))
+            ]
+            self.assertEqual(
+                F(*estimates.flip(v)),
+                F(sum(abs(x) >= abs(sum(v)) for x in sums), len(sums)),
+            )
+        n, den = estimates.flip([1] * 1400)
+        self.assertEqual(n, 2)
+        self.assertEqual(den, 2**1400)
+        self.assertGreater(F(estimates.prob(F(n, den))), 0)
+
+    def test_partitions(self):
+        for n in [2, 4, 6, 8, 12]:
+            for v in [
+                [0] * n,
+                [3] * n,
+                [(i % 4) - 1 for i in range(n)],
+                [-1, 1] * (n // 2),
+            ]:
+                products = []
+                for sub in itertools.combinations(range(n), n // 2):
+                    a = sum(v[i] for i in sub)
+                    products.append(a * (sum(v) - a))
+                self.assertEqual(
+                    estimates.split_frequency(v),
+                    (
+                        sum(x < 0 for x in products),
+                        products.count(0),
+                        math.comb(n, n // 2),
+                    ),
+                )
+        for v in ([], [1, 2, 3]):
+            with self.assertRaises(ValueError):
+                estimates.split_frequency(v)
+
+    def test_shared_reference_choices(self):
+        rng = np.random.default_rng(16)
+        for _ in range(40):
+            opts = [
+                [(int(rng.integers(-8, 9)), int(rng.integers(1, 50))) for _ in range(2)]
+                for _ in range(6)
+            ]
+            brute = [
+                F(100 * sum(a for a, b in choices), sum(b for a, b in choices))
+                for choices in itertools.product(*opts)
+            ]
+            self.assertEqual(
+                estimates.gap_range(opts), (float(min(brute)), float(max(brute)))
+            )
+        for opts in [[], [[]], [[(2, 0)]], [[(-1, -2)]]]:
+            with self.assertRaises(ValueError):
+                estimates.gap_range(opts)
+
+    def test_bootstrap_and_holm(self):
+        v = [1, -3, 3, 0]
+        n = [5, 6, 7, 9]
+        rng = np.random.default_rng(45)
+        simulated = []
+        for _ in range(600):
+            ix = rng.integers(0, len(v), size=len(v))
+            simulated.append(100 * sum(v[i] for i in ix) / sum(n[i] for i in ix))
+        q = np.quantile(simulated, [0.025, 0.975, 0.05 / 6, 1 - 0.05 / 6])
+        np.testing.assert_allclose(
+            list(estimates.boot(v, n, draws=600, seed=45).values()), q
+        )
+        with self.assertRaises(ValueError):
+            estimates.tests([({}, v, n)])
+        result = estimates.tests([({}, [1] * k, [5] * k) for k in [6, 9, 8]])
+        self.assertEqual(
+            [F(r["holm"]) for r in result], [F(1, 32), F(3, 256), F(1, 64)]
+        )
+        self.assertEqual([r["reject"] for r in result], [1, 1, 1])
+
+    def test_label_budget(self):
+        rng = np.random.default_rng(12)
+        for _ in range(30):
+            c = rng.integers(0, 8, size=6).tolist()
+            d = [int(rng.integers(-ci, ci + 1)) for ci in c]
+            result = robustness.robustness(d, c)
+            self.assertEqual(result["gap"], sum(d))
+            if not sum(d):
+                self.assertEqual(result["replace_erase"], 0)
+                self.assertIsNone(result["replace_reverse"])
+                continue
+            # Try every subset, and within it both endpoints for every replacement.
+            flips, ties, drops, dropped_ties = [], [], [], []
+            for assignment in itertools.product([-1, 0, 1], repeat=len(d)):
+                k = sum(bool(j) for j in assignment)
+                val = sum(j * y if j else x for j, x, y in zip(assignment, d, c))
+                omit = sum(x for j, x in zip(assignment, d) if j == 0)
+                if val * sum(d) < 0:
+                    flips.append(k)
+                if val * sum(d) <= 0:
+                    ties.append(k)
+                if omit * sum(d) < 0 and k < len(d):
+                    drops.append(k)
+                if omit * sum(d) <= 0 and k < len(d):
+                    dropped_ties.append(k)
+            for code, values in [
+                ("replace_reverse", flips),
+                ("replace_erase", ties),
+                ("remove_reverse", drops),
+                ("remove_erase", dropped_ties),
+            ]:
+                self.assertEqual(result[code], min(values, default=None))
+        with self.assertRaises(ValueError):
+            robustness.robustness([4], [3])
+        self.assertIsNone(robustness.robustness([1] * 6, [1] * 6)["remove_erase"])
+
+    def test_linearization(self):
+        d, n = [3, 0, 1, -2], [5, 4, 3, 2]
+        res = robustness.linearization(d, n, [0, 0, 1, 1])
+        x = np.array(d) - sum(d) / sum(n) * np.array(n)
+        self.assertAlmostEqual(
+            res["se"], 100 * np.std(x, ddof=1) / np.sqrt(len(x)) / np.mean(n)
+        )
+        self.assertAlmostEqual(res["drop_batch_lo"], -20)
+        self.assertAlmostEqual(res["drop_batch_hi"], 100 * 3 / 9)
+
+    def test_source_regions(self):
+        rates = {
+            k: list(map(F, v))
+            for k, v in {
+                "a": [0, 1, 0],
+                "b": [1, 0, 0],
+                "c": [1, 1, 1],
+                "d": [2, 2, 0],
+            }.items()
+        }
+        self.assertEqual(mixture.region(rates, "a")[1], F(1, 2))
+        self.assertEqual(mixture.region(rates, "b")[1], F(1, 2))
+        self.assertEqual(mixture.region(rates, "c"), ([], 0))
+        self.assertEqual(mixture.region(rates, "d"), ([(0, 0, 1)], 0))
+        u = [F(1, 3)] * 3
+        zero = [F(0)] * 3
+        self.assertEqual(mixture.intersect(mixture.SIMPLEX, zero), mixture.SIMPLEX)
+        self.assertEqual(mixture.intersect(mixture.SIMPLEX, u), [])
+
+
+class Integrity(unittest.TestCase):
+    def test_denominators_and_counts(self):
+        for x in (
+            [1, 0, 1, 2, 0],
+            [2, 0, 0, 1, 0],
+            [2, 0, 0, 2, -1],
+            [0, 4, 4, 0, 1],
+            [2, 2, 0, 0, 3],
+            [4, 4, 0.0, 0, 0],
+        ):
+            with self.assertRaises(ValueError):
+                check_edits(x)
+        before = [[4, 4, 0, 0, 3], [12, 12, 0, 0, 12], [2, 6, 4, 0, 0]]
+        after = [[n, 0, 0, n, 0] for n, *_ in before]
+        info = suppressed(before, after)
+        self.assertEqual(
+            (info["blank_worse"], info["blank_tie"], info["blank_better"]), (1, 1, 1)
+        )
+        self.assertEqual(info["hits_emptied"], 3)
+        self.assertEqual(totals(before)["edits"], sum(map(errors, before)))
+        with self.assertRaises(ValueError):
+            suppressed(before, after[:-1])
+        with self.assertRaises(ValueError):
+            suppressed(before, after[::-1])
+        with self.assertRaises(ValueError):
+            keyed([{"id": "x"}, {"id": "x"}], "id")
+
+    def test_boundaries(self):
+        scores = [
+            (0.6, -1),
+            (0.6001, -1),
+            (0.6, -1.01),
+            (0.8, -1.2),
+            (None, -2),
+            (0.7, None),
+        ]
+        self.assertEqual(
+            list(map(decision, scores)),
+            ["keep", "no_speech", "logprob", "both", "undefined", "undefined"],
+        )
+        masks = ablation.masks(scores)
+        self.assertEqual(masks["defined"], (True, True, True, True, False, False))
+        self.assertEqual(masks["logprob"], (True, True, False, False, False, False))
+        self.assertEqual(masks["no_speech"], (True, False, True, False, False, False))
+        self.assertEqual(masks["kept"], (True, False, False, False, False, False))
+        self.assertEqual(ablation.erase_net([5, 0, -3, 2]), 1)
+        self.assertEqual(ablation.erase_net([3, 0, 2, 2]), 3)
+        self.assertEqual(ablation.erase_net([1, 0, -1]), 0)
+
+    def test_corrupt_gate(self):
+        r = {"id": "x", "pcm": "a" * 64, "panel": "keyboard_typing"}
+        a = {
+            "digest": "b" * 64,
+            "wer": [0, 1, 1, 0, 0],
+            "legacy": [0, 1, 1, 0, 0],
+            "cer": [0, 2, 2, 0, 0],
+        }
+        b = {"digest": EMPTY, "wer": [0] * 5, "legacy": [0] * 5, "cer": [0] * 5}
+        v = {
+            "id": "x",
+            "pcm": r["pcm"],
+            "model": "turbo",
+            "language": "en",
+            "run": "main",
+            "batch": 0,
+            "returned": a,
+            "kept": b,
+            "library": a["digest"],
+            "trace": "c" * 64,
+            "attempts": 2,
+            "confidence": [[0.2, -1.02]],
+            "ablation": {
+                k: {"digest": y["digest"], "wer": y["wer"]}
+                for k, y in [("defined", a), ("no_speech", a), ("logprob", b)]
+            },
+        }
+
+        def run(x):
+            check_call("sounds", r, x, "turbo", "main", 0, "en", {})
+
+        run(v)
+        for corrupt in [
+            lambda x: x.update(id="other"),
+            lambda x: x.update(batch=1),
+            lambda x: x.update(text="exposure"),
+            lambda x: x.update(confidence=[[0.1, -1]]),
+            lambda x: x["kept"].update(digest=x["returned"]["digest"]),
+            lambda x: x["ablation"]["logprob"].update(digest=x["returned"]["digest"]),
+            lambda x: x.update(confidence=[[float("nan"), None]]),
+            lambda x: x["returned"].update(wer=[1, 1, 0, 0, 0]),
+        ]:
+            x = copy.deepcopy(v)
+            corrupt(x)
+            with self.assertRaises(ValueError):
+                run(x)
+
+    def test_rejected_manifest(self):
+        base = Path("evidence/validation")
+        self.assertEqual(len(manifest("panels", base)), 3561)
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            name = "accounts.jsonl"
+            s = (base / name).read_text()
+            (dest / "accounts-counts.json").write_bytes(
+                (base / "accounts-counts.json").read_bytes()
+            )
+            for tampered in [
+                s.replace('"block":1,', '"block":2,', 1),
+                s.replace('"panel":', '"client_id":"private","panel":', 1),
+                s + s.splitlines()[0] + "\n",
+            ]:
+                (dest / name).write_text(tampered)
+                with self.assertRaises(ValueError):
+                    manifest("accounts", dest)
+
+
+if __name__ == "__main__":
+    unittest.main()

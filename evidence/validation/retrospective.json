@@ -1,0 +1,90 @@
+{
+  "english": {
+    "choices": 512,
+    "equal": {
+      "v3": 512
+    },
+    "files": [
+      "pool-en-0.wav",
+      "pool-en-19.wav",
+      "pool-en-41.wav",
+      "pool-en-42.wav",
+      "pool-en-43.wav",
+      "pool-en-47.wav",
+      "pool-en-63.wav",
+      "pool-en-68.wav",
+      "pool-en-71.wav"
+    ],
+    "gap": {
+      "-1": 256,
+      "-2": 256
+    },
+    "winners": {
+      "turbo": 512
+    }
+  },
+  "fields": {
+    "discovery": 3,
+    "expanded": 3,
+    "primary": 3,
+    "reserve": 3
+  },
+  "filters": {
+    "logprob": 29,
+    "no_speech": 0,
+    "pause_final_attempts": 30
+  },
+  "source": {
+    "equal": [
+      -0.2588518496516573,
+      -1.1554939981950183,
+      0.6431342462492051
+    ],
+    "pooled": [
+      0.3838771593090211,
+      -0.42473867696792833,
+      1.217241006583952
+    ]
+  },
+  "split": {
+    "both_zero": 33,
+    "count": 52,
+    "earlier": 49,
+    "earlier_ties": 3,
+    "either_zero": 52,
+    "exact_expression": "81702424902533634338432/1880678296176556311617",
+    "exact_mean": 43.44306257409135,
+    "one": 37,
+    "panels": 22,
+    "simulated_mean": 43.4615,
+    "simulated_quantiles": [
+      34.0,
+      43.0,
+      53.0
+    ],
+    "speaker": {
+      "expanded": {
+        "blocked": 15,
+        "blocked_rejected": 13,
+        "blocked_still": 0,
+        "hybrid": 106,
+        "original": 119
+      },
+      "primary": {
+        "blocked": 15,
+        "blocked_rejected": 0,
+        "blocked_still": 0,
+        "hybrid": 2,
+        "original": 2
+      },
+      "reserve": {
+        "blocked": 15,
+        "blocked_rejected": 0,
+        "blocked_still": 0,
+        "hybrid": 0,
+        "original": 0
+      }
+    },
+    "tie": 1
+  }
+}

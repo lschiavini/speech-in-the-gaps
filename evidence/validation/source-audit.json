@@ -1,0 +1,110 @@
+{
+  "account_total": 9834,
+  "accounts": {
+    "en": {
+      "clients": 4096,
+      "found_in_prior": 0,
+      "other_test_locale": 0,
+      "sentence_ids": 4096,
+      "variant_labels": {
+        "unspecified": 4096
+      }
+    },
+    "it": {
+      "clients": 3770,
+      "found_in_prior": 0,
+      "other_test_locale": 0,
+      "sentence_ids": 3770,
+      "variant_labels": {
+        "unspecified": 3770
+      }
+    },
+    "pt": {
+      "clients": 1968,
+      "found_in_prior": 0,
+      "other_test_locale": 0,
+      "sentence_ids": 1968,
+      "variant_labels": {
+        "Portuguese (Brasil)": 188,
+        "Portuguese (Portugal)": 17,
+        "unspecified": 1763
+      }
+    }
+  },
+  "all": {
+    "earlier_distinct_pcm": 2974,
+    "earlier_distinct_strings": 2933,
+    "files": 13465,
+    "matched_strings": 0,
+    "matched_waveforms": 0,
+    "unique_speech_strings": 13395
+  },
+  "cv_panels": {
+    "ba": {
+      "also_in_accounts": 0,
+      "clients": 48,
+      "prior_clients": 0
+    },
+    "kmr": {
+      "also_in_accounts": 0,
+      "clients": 48,
+      "prior_clients": 0
+    },
+    "nn-NO": {
+      "also_in_accounts": 0,
+      "clients": 24,
+      "prior_clients": 1
+    },
+    "sq": {
+      "also_in_accounts": 0,
+      "clients": 37,
+      "prior_clients": 1
+    },
+    "tk": {
+      "also_in_accounts": 0,
+      "clients": 48,
+      "prior_clients": 1
+    },
+    "tt": {
+      "also_in_accounts": 0,
+      "clients": 48,
+      "prior_clients": 2
+    }
+  },
+  "fleurs": {
+    "both_halves": 303,
+    "changed_character_targets": {
+      "as": 2,
+      "bn": 5,
+      "de": 2,
+      "en": 1,
+      "fa": 9,
+      "hi": 10,
+      "ml": 12,
+      "my": 6,
+      "sr": 44,
+      "uz": 35
+    },
+    "english_discovery_fields_agree": 12,
+    "english_followup_fields_agree": 72,
+    "most_panels_per_prompt": 17,
+    "multi_panel_prompts": 349,
+    "old_prompts": 373,
+    "old_within_panel_reuse": 0,
+    "serbian_followup_scripts": {
+      "CYRILLIC-CYRILLIC": 2,
+      "CYRILLIC-LATIN": 22
+    },
+    "serbian_validation_scripts": {
+      "CYRILLIC-CYRILLIC": 4,
+      "CYRILLIC-LATIN": 44
+    },
+    "shared_across_waves": 349,
+    "validation_prompts": 398
+  },
+  "sounds": {
+    "archived_clips": 120,
+    "earlier_sources": 33,
+    "held_sources": 70
+  }
+}

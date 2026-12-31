@@ -1,0 +1,280 @@
+{
+  "discovery-legacy-distil": [
+    [
+      "265/562",
+      "297/562",
+      "0"
+    ],
+    [
+      "0",
+      "1",
+      "0"
+    ],
+    [
+      "0",
+      "297/1135",
+      "838/1135"
+    ]
+  ],
+  "discovery-legacy-global": [
+    [
+      "0",
+      "99/4289",
+      "4190/4289"
+    ],
+    [
+      "0",
+      "0",
+      "1"
+    ],
+    [
+      "265/1103",
+      "0",
+      "838/1103"
+    ]
+  ],
+  "discovery-legacy-k110": [],
+  "discovery-legacy-large": [],
+  "discovery-legacy-moonshine": [],
+  "discovery-legacy-parakeet": [],
+  "discovery-legacy-small": [],
+  "discovery-legacy-tiny": [],
+  "discovery-legacy-turbo": [],
+  "discovery-legacy-v3": [
+    [
+      "1",
+      "0",
+      "0"
+    ],
+    [
+      "265/562",
+      "297/562",
+      "0"
+    ],
+    [
+      "0",
+      "297/1135",
+      "838/1135"
+    ],
+    [
+      "0",
+      "99/4289",
+      "4190/4289"
+    ],
+    [
+      "265/1103",
+      "0",
+      "838/1103"
+    ]
+  ],
+  "discovery-lexical-distil": [
+    [
+      "265/562",
+      "297/562",
+      "0"
+    ],
+    [
+      "0",
+      "1",
+      "0"
+    ],
+    [
+      "0",
+      "33/1709",
+      "1676/1709"
+    ],
+    [
+      "53/2794",
+      "27/1270",
+      "6704/6985"
+    ]
+  ],
+  "discovery-lexical-global": [
+    [
+      "0",
+      "33/1709",
+      "1676/1709"
+    ],
+    [
+      "0",
+      "0",
+      "1"
+    ],
+    [
+      "265/1103",
+      "0",
+      "838/1103"
+    ],
+    [
+      "53/2794",
+      "27/1270",
+      "6704/6985"
+    ]
+  ],
+  "discovery-lexical-k110": [],
+  "discovery-lexical-large": [],
+  "discovery-lexical-moonshine": [],
+  "discovery-lexical-parakeet": [],
+  "discovery-lexical-small": [],
+  "discovery-lexical-tiny": [],
+  "discovery-lexical-turbo": [],
+  "discovery-lexical-v3": [
+    [
+      "1",
+      "0",
+      "0"
+    ],
+    [
+      "265/562",
+      "297/562",
+      "0"
+    ],
+    [
+      "53/2794",
+      "27/1270",
+      "6704/6985"
+    ],
+    [
+      "265/1103",
+      "0",
+      "838/1103"
+    ]
+  ],
+  "followup-legacy-distil": [],
+  "followup-legacy-global": [],
+  "followup-legacy-k110": [],
+  "followup-legacy-large": [
+    [
+      "88/101",
+      "13/101",
+      "0"
+    ],
+    [
+      "352/469",
+      "117/469",
+      "0"
+    ],
+    [
+      "1496/3187",
+      "1547/6374",
+      "1835/6374"
+    ]
+  ],
+  "followup-legacy-moonshine": [],
+  "followup-legacy-parakeet": [],
+  "followup-legacy-small": [
+    [
+      "0",
+      "0",
+      "1"
+    ]
+  ],
+  "followup-legacy-tiny": [],
+  "followup-legacy-turbo": [
+    [
+      "1",
+      "0",
+      "0"
+    ],
+    [
+      "88/101",
+      "13/101",
+      "0"
+    ],
+    [
+      "1496/3187",
+      "1547/6374",
+      "1835/6374"
+    ],
+    [
+      "0",
+      "663/2498",
+      "1835/2498"
+    ],
+    [
+      "0",
+      "0",
+      "1"
+    ]
+  ],
+  "followup-legacy-v3": [
+    [
+      "352/469",
+      "117/469",
+      "0"
+    ],
+    [
+      "0",
+      "1",
+      "0"
+    ],
+    [
+      "0",
+      "663/2498",
+      "1835/2498"
+    ],
+    [
+      "1496/3187",
+      "1547/6374",
+      "1835/6374"
+    ]
+  ],
+  "followup-lexical-distil": [],
+  "followup-lexical-global": [],
+  "followup-lexical-k110": [],
+  "followup-lexical-large": [
+    [
+      "1531/1973",
+      "442/1973",
+      "0"
+    ],
+    [
+      "0",
+      "221/588",
+      "367/588"
+    ]
+  ],
+  "followup-lexical-moonshine": [],
+  "followup-lexical-parakeet": [],
+  "followup-lexical-small": [],
+  "followup-lexical-tiny": [],
+  "followup-lexical-turbo": [
+    [
+      "1",
+      "0",
+      "0"
+    ],
+    [
+      "1531/1973",
+      "442/1973",
+      "0"
+    ],
+    [
+      "0",
+      "221/588",
+      "367/588"
+    ],
+    [
+      "0",
+      "0",
+      "1"
+    ]
+  ],
+  "followup-lexical-v3": [
+    [
+      "1531/1973",
+      "442/1973",
+      "0"
+    ],
+    [
+      "0",
+      "1",
+      "0"
+    ],
+    [
+      "0",
+      "221/588",
+      "367/588"
+    ]
+  ]
+}

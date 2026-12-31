@@ -71,3 +71,23 @@ followup:
 	$(MAKE) new-report
 verify-release:
 	$(PY) verify_release.py evidence
+
+# Additional study. The historical targets and the pinned inference code stay intact.
+.PHONY: validation-inputs validation-decode validation-scores validation-history verify-validation
+validation-inputs:
+	for arm in accounts sounds panels; do $(PY) -m validation.select $$arm || exit 1; done
+	$(PY) -m validation.provenance
+validation-decode:
+	$(PY) -m validation.run cpu sounds accounts panels
+	$(PY) -m validation.run mlx sounds accounts panels
+validation-scores:
+	for arm in sounds accounts panels; do $(PY) -m validation.scoring $$arm && $(PY) -m validation.results $$arm --local || exit 1; done
+	for arm in accounts panels; do $(PY) -m validation.separation $$arm && $(PY) -m validation.robustness $$arm --local || exit 1; done
+validation-history:
+	$(PY) -m validation.rescore
+	$(PY) -m validation.retrospective --local
+	$(PY) -m validation.separation history
+	$(PY) -m validation.robustness history --local
+verify-validation:
+	$(PY) -m unittest test_validation
+	$(PY) -m validation.verify
