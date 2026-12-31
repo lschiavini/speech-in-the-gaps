@@ -18,6 +18,7 @@ from validation import (
     mixture,
     recheck,
     robustness,
+    shared,
     unobserved,
 )
 from validation.results import check_call, manifest
@@ -155,6 +156,82 @@ class MeasurementChoices(unittest.TestCase):
         del diag["a"]["stream", "i"]
         with self.assertRaises(ValueError):
             result()
+
+
+class SharedReference(unittest.TestCase):
+    def test_same_string_for_every_rival(self):
+        # Exhaust the short binary strings, including empty hypotheses and replacements.
+        def edit(a, b):
+            row = list(range(len(b) + 1))
+            for i, x in enumerate(a):
+                out = [i + 1]
+                for j, y in enumerate(b):
+                    out.append(min(row[j] + (x != y), row[j + 1] + 1, out[-1] + 1))
+                row = out
+            return row[-1]
+
+        vocab = [
+            "".join(x) for k in range(4) for x in itertools.product("ab", repeat=k)
+        ]
+        distance = {(a, b): edit(a, b) for a, b in itertools.product(vocab, repeat=2)}
+        for original, tiny in itertools.product(vocab[1:], vocab):
+            for sign in (-1, 1):
+                rows = {
+                    hyp: (
+                        sign * (1 + i % 3) * (-1) ** i,
+                        distance[hyp, original],
+                        distance[tiny, original],
+                        distance[hyp, tiny],
+                    )
+                    for i, hyp in enumerate(vocab)
+                }
+                omit, possible, upper, at_tiny = shared.joint(rows)
+                covered = set()
+                for replacement in vocab:
+                    y = distance[replacement, original] - distance[replacement, tiny]
+                    achieved = set()
+                    for h, (total, e, t, c) in rows.items():
+                        new = (
+                            total
+                            - (e - t)
+                            + distance[h, replacement]
+                            - distance[tiny, replacement]
+                        )
+                        if new * total <= 0:
+                            achieved.add(h)
+                            lo, hi = shared.interval(total, e, t, c)
+                            self.assertLessEqual(lo, y)
+                            self.assertLessEqual(y, hi)
+                    self.assertLessEqual(len(achieved), upper)
+                    covered.update(achieved)
+                    if replacement == tiny:
+                        self.assertEqual(achieved, at_tiny)
+                self.assertEqual(covered, possible)
+                self.assertTrue(omit <= possible)
+
+    def test_interval_overlap_and_incompatible_targets(self):
+        # The Polish historical example. Each can lose its lead, never both at once.
+        a = (13, 12, 16, 21)
+        b = (-31, 2, 16, 18)
+        self.assertEqual(shared.interval(*a), (-16, -5))
+        self.assertEqual(shared.interval(*b), (15, 16))
+        omit, possible, high, witness = shared.joint({"global": a, "large": b})
+        self.assertEqual(
+            (omit, possible, high, witness), (set(), {"global", "large"}, 1, {"large"})
+        )
+        self.assertEqual(shared.overlap([(0, 2), (-1, 0), (0, 0)]), 3)
+        self.assertEqual(shared.overlap([]), 0)
+        with self.assertRaises(ValueError):
+            shared.interval(0, 2, 1, 1)
+        with self.assertRaises(ValueError):
+            shared.interval(1, 1, 4, 1)
+        with self.assertRaises(ValueError):
+            shared.joint({"a": a, "b": (-31, 2, 15, 17)})
+
+    def test_upper_need_not_equal_pivot_witness(self):
+        # Using Tiny as a reference need not be optimal for a positive gap.
+        _, _, upper, lower = shared.joint({"a": (1, 1, 0, 1)})
+        self.assertEqual((upper, len(lower)), (1, 0))
 
 
 class GroupedAssignments(unittest.TestCase):
@@ -328,6 +405,17 @@ class Enumeration(unittest.TestCase):
         self.assertEqual(
             recheck.corrected([F(1), F(1, 20), F(1, 50)]), [F(1), F(1, 10), F(3, 50)]
         )
+
+    def test_reversal_can_survive_omission_but_not_replacement(self):
+        for sign in (1, -1):
+            d = {0: 2 * sign, 1: sign}
+            self.assertEqual(recheck.one_change(d, {0: 2, 1: 1}), (False, True))
+            d[2] = 2 * sign
+            self.assertEqual(recheck.one_change(d, {0: 2, 1: 1, 2: 2}), (False, False))
+            d[2] = -2 * sign
+            self.assertEqual(recheck.one_change(d, {0: 2, 1: 1, 2: 2}), (True, True))
+            with self.assertRaises(ValueError):
+                recheck.one_change(d, {0: 2, 1: 1, 2: 1})
 
     def test_manual_order_statistics(self):
         for data in ([0], [-2.0, 3.0, 7.5, 9.1], list(range(98))):

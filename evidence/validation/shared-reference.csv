@@ -1,0 +1,4 @@
+scope,pairs,panels,median_smaller_abs_points,separate_omission,separate_replacement,common_omission,omit_file,most_individually_possible_on_one_file,common_lower,common_upper,replace_file,affected_at_witness
+pooled,250,71,,30,71,2,pool-bg-8.wav,4,3,3,pool-da-1.wav,large|turbo|v3
+primary-reserve,52,22,61190/103983,37,52,4,pool-el-17.wav,5,5,5,pool-es-19.wav,global|large|small|turbo|v3
+pooled-new,25,19,25/103,16,24,2,panels-es-0038,3,3,3,panels-es-0038,global|small|v3

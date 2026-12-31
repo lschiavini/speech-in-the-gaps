@@ -73,7 +73,7 @@ verify-release:
 	$(PY) verify_release.py evidence
 
 # Additional study. The historical targets and the pinned inference code stay intact.
-.PHONY: validation-inputs validation-decode validation-scores validation-history verify-validation
+.PHONY: validation-inputs validation-decode validation-scores validation-history validation-shared verify-validation
 validation-inputs:
 	$(PY) -m validation.weights --check
 	for arm in accounts sounds panels; do $(PY) -m validation.select $$arm || exit 1; done
@@ -100,6 +100,8 @@ validation-history:
 	$(PY) -m validation.retrospective --local
 	$(PY) -m validation.separation history
 	$(PY) -m validation.robustness history --local
+validation-shared:
+	$(PY) -m validation.shared --local
 verify-validation:
 	$(PY) -m unittest test_validation
 	$(PY) -m validation.verify

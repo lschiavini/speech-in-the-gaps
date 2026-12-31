@@ -8,6 +8,8 @@ The [three account results](ACCOUNTS.md) include both interval widths, exact pro
 
 The [panel results](CHOICES.md) identify 25 reversals in 252 comparisons against the original pooled follow-up. They distinguish switching samples from scoring the same recordings differently. The [pause check](../evidence/validation/anchor-summary.json) records a further 30 fresh processes on one fixed input.
 
+The [common-reference proof](SHARED.md) distinguishes an adversarial choice per comparison from changing one file for every system. This post-review check uses the released counts.
+
 ## Offline audit
 
 Run from the repository root. The first command uses only the Python standard library. It reconstructs the prespecified effects, the full distribution of signed totals, Holm decisions, the new panel directions from per-file edits in both waves and the control totals. The main verifier takes a separate path with integer subset sums. It verifies the historical release first, checks the validation inventory, then rebuilds the new summaries and intervals offline.

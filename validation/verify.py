@@ -15,6 +15,7 @@ from . import (
     results,
     retrospective,
     robustness,
+    shared,
     unobserved,
 )
 from .tables import BASE, groups, json_lines, read_csv, require
@@ -205,6 +206,7 @@ def rebuild(raw, temp, arms=ARMS):
                 "Account robustness mismatch",
             )
     if "panels" in arms:
+        shared.build(raw, temp)
         contrasts = read_csv(temp / "panel-transfer.csv")
         budget = read_csv(temp / "robustness-panels.csv")
         for a, b in zip(contrasts, budget, strict=True):

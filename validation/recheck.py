@@ -14,6 +14,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
+from statistics import median
 
 E = Path(__file__).resolve().parents[1] / "evidence"
 V = E / "validation"
@@ -198,6 +199,76 @@ def accounts(intervals=False):
         )
 
 
+def one_change(observations, distances):
+    """For each old/new pool, examine both attainable endpoints on each file."""
+    d = sum(observations.values())
+    check(
+        d and len(observations) > 1 and observations.keys() == distances.keys(),
+        "Unmatched sensitivity data",
+    )
+    omitted = replaced = False
+    for file, value in observations.items():
+        c = distances[file]
+        check(
+            isinstance(c, int) and c >= abs(value),
+            "Invalid distance between hypotheses",
+        )
+        rest = d - value
+        omitted |= rest * d <= 0
+        replaced |= min((rest - c) * d, (rest + c) * d) <= 0
+    return omitted, replaced
+
+
+def reversals(history, now):
+    """Post-results description of the fragility of the observed direction switches."""
+    checks = []
+    for scope, data in [("history", history), ("panels", now)]:
+        lookup = defaultdict(dict)
+        for s, q, m, b, k, file, _, _, c in read(
+            V / ("separation-" + scope + ".jsonl.gz")
+        ):
+            if s == scope:
+                check(
+                    b == "tiny" and k == "cer" and file not in lookup[q, m],
+                    "Invalid pair distance",
+                )
+                lookup[q, m][file] = c
+        check(
+            lookup.keys() == {(q, m) for q, m in data if m != "tiny"},
+            "Missing pairs for sensitivity",
+        )
+        by = {}
+        for (q, m), dist in lookup.items():
+            a, b = data[q, m], data[q, "tiny"]
+            d = {file: a[file][1] - b[file][1] for file in a}
+            margin = Fraction(100 * sum(d.values()), sum(n for n, _ in a.values()))
+            by[q, m] = margin, one_change(d, dist) if margin else None
+        checks.append(by)
+    before, after = checks
+    check(before.keys() == after.keys(), "Mismatched samples")
+    both = [(before[k], after[k]) for k in before if before[k][0] * after[k][0] < 0]
+    if not both:
+        print("No reversals for sensitivity")
+        return
+    minimum = [min(abs(x[0]), abs(y[0])) for x, y in both]
+    print(
+        len(both),
+        "reversals across",
+        len({k[0] for k in before if before[k][0] * after[k][0] < 0}),
+        "panels. Median smaller absolute gap",
+        format(float(median(minimum)), ".4f"),
+        "points.",
+    )
+    for i, label in enumerate(["omission", "arbitrary shared reference replacement"]):
+        print(
+            "Choosing separately for each comparison, one",
+            label,
+            "could erase",
+            sum(x[1][i] or y[1][i] for x, y in both),
+            "reversals.",
+        )
+
+
 def panels():
     old = json.loads((E / "pool-manifest.json").read_text())
     records = {x["id"]: x for x in read(V / "panels.jsonl")}
@@ -255,6 +326,7 @@ def panels():
         "Missing panel entries",
     )
     print("Old pooled to new panels", dict(changes))
+    reversals(history, now)
 
 
 def sounds():
