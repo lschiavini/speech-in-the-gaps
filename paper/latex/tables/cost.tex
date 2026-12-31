@@ -1,0 +1,26 @@
+\begin{table}[!htb]
+\centering
+\caption{Filtering the account recordings. Of the outputs with scoring units, some became empty. Worse, tied and better compare edits before and after that loss. The final columns sum edits on all files, including partial changes. Units are words for English and characters elsewhere.}
+\label{tab:cost}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Locale & Model & Nonempty & Emptied & Worse & Tied & Better & Before & After \\
+\midrule
+English & Small & 4,080 & 79 & 29 & 23 & 27 & 6,499 & 6,342 \\
+English & Distil & 4,094 & 14 & 7 & 5 & 2 & 4,803 & 4,802 \\
+English & Turbo & 4,095 & 28 & 5 & 13 & 10 & 4,196 & 4,033 \\
+English & Large v3 & 4,088 & 29 & 10 & 15 & 4 & 3,983 & 3,880 \\
+\midrule
+Italian & Small & 3,769 & 68 & 63 & 1 & 4 & 13,199 & 14,157 \\
+Italian & Turbo & 3,770 & 8 & 7 & 0 & 1 & 4,919 & 4,984 \\
+Italian & Large v3 & 3,770 & 9 & 8 & 0 & 1 & 4,566 & 4,538 \\
+\midrule
+Portuguese & Small & 1,968 & 46 & 44 & 0 & 2 & 4,683 & 5,016 \\
+Portuguese & Turbo & 1,968 & 8 & 8 & 0 & 0 & 1,991 & 2,047 \\
+Portuguese & Large v3 & 1,967 & 1 & 1 & 0 & 0 & 1,920 & 1,937 \\
+\bottomrule
+\end{tabular*}
+\end{table}

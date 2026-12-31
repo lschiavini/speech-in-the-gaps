@@ -1,5 +1,7 @@
 # Reproduction notes
 
+> This document describes discovery and the original follow-up. For the later validation see the [revised paper](paper/README.md), [response to review](REVISION.md) and [new runbook](validation/README.md).
+
 Use a fresh checkout with a native Apple Silicon shell. The run used macOS 26.6.2, M3 Max, 64 GiB, Python 3.14.9, uv, MLX 0.33.0, FFmpeg 9.0.2, Rust 1.89.0 and Apple Clang 21.0.0. Typst 0.15.1 builds the reader edition. External versions and macOS fonts may change layout or scores.
 
 ## Before a long run

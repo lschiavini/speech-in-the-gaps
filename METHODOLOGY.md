@@ -1,5 +1,7 @@
 # What a repeat means
 
+> This document describes discovery and the original follow-up. For the later validation see the [revised paper](paper/README.md), [response to review](REVISION.md) and [new runbook](validation/README.md).
+
 This follow-up is exploratory. A surprising result on a famous speech selected the clip, the models and the questions. The exact Stanford failure has only one source recording. The later frozen sample tests other speech and sounds. The protocol evolved during debugging, especially after we found the sampler behavior. No threshold was tuned against the output tables.
 
 ## Units and boundaries

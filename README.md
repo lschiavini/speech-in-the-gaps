@@ -1,34 +1,37 @@
 # Speech in the Gaps
 
-What does a speech recognizer hear when the speaker stops? This study began with a [five-second pause in Steve Jobs’s Stanford address](https://github.com/lschiavini/tinyasr-vs-whisper). It now covers ten local speech recognition pipelines, 75 language panels and two rounds of evaluation on one M3 Max.
+Whisper Turbo returned words in 28 of 30 fresh decodes of [one pause in Steve Jobs’s Stanford address](https://github.com/lschiavini/tinyasr-vs-whisper). A filter in the application left words in just one. We followed that observation through ten local speech recognition pipelines, 75 language panels and three rounds of evaluation on one Apple M3 Max.
 
 **Correction.** We previously described 29 of 30 Whisper Turbo replays as silent. MLX actually returned normalized words in 28. An extra confidence filter in our code removed every scoring word in 27 of those 28 returns. [All 30 paired replays](evidence/filter-replay.jsonl) matched the original filtered text digests and decoder traces. This was a deliberately selected pause. It cannot estimate a failure rate on other recordings.
 
 **Scientific preprint** &nbsp; [LaTeX PDF](paper/Speech-in-the-Gaps.pdf) · [Source](paper/latex) · [Tablet PDF](paper/Speech-in-the-Gaps-tablet.pdf) · [Download HTML](https://github.com/lschiavini/speech-in-the-gaps/raw/refs/heads/main/paper/Speech-in-the-Gaps.html) · [References](paper/references.tsv) · [Build the manuscript](paper/README.md)
 
-[32-page reader edition](edition/Speech-in-the-Gaps.pdf) · [Results and limitations](FINDINGS.md) · [Corrections](CORRECTIONS.md) · [Frozen plan](PLAN.md) · [Methods](METHODOLOGY.md) · [Reproduction](REPRODUCIBILITY.md)
+[Response to review](REVISION.md) · [Validation plan](VALIDATION_PLAN.md) · [Reproduction guide](validation/README.md) · [New evidence](evidence/validation) · [Corrections](CORRECTIONS.md)
 
-## What changed on new recordings
+## What changed after review
 
-We excluded the first round’s audio and normalized sentences. The follow-up contains 1,981 speech clips and 30 sound controls. We ran 9,574 model calls and 456 additional TinyASR setting checks locally. The same call supplied both sides of the filter comparison.
+The validation adds 13,465 recordings, 91,628 primary pipeline calls and 2,784 diagnostic replays. All decoding ran locally. No recording was submitted to a hosted speech recognition service. The plans, result tables and analyses are separate for each stage.
 
-- **English.** Whisper Turbo made 128 word errors and Large v3 made 129 in 2,084 words. Parakeet v3 had the fewest errors on the original English tests. It also led on the new sample when we gave each source equal weight. [Word scores](evidence/new-speech.csv) · [Source weighting](evidence/source-weighting.csv)
-- **Brazilian Portuguese and Italian.** Two of 252 primary character comparisons passed Holm correction. Turbo made fewer errors than TinyASR in Portuguese and Large v3 made fewer in Italian. Only the Portuguese difference kept its direction on the reserve. Neither reserve comparison passed correction. [Paired tests](evidence/contrasts.csv)
-- **Across languages.** TinyASR had lower character error than Large v3 on 43 of 71 shared primary panels. Across both halves it led on 46, tied on two and trailed on 23. Twelve panels reversed direction from the original sample. Repeated speakers, shared translated prompts and script mismatches limit these counts. [All 75 panels](evidence/expanded-languages.csv) · [What changed](evidence/stability.csv)
-- **Sound controls.** On 30 recordings of typing, clapping and breathing, Turbo returned 242 scoring words. The filter retained 23. It also emptied two real English transcripts. The category labels alone cannot exclude background voices. [Sound controls](evidence/new-sounds.csv) · [Speech cost](evidence/filter-cost.csv)
-- **Speed.** Keeping TinyASR loaded raised throughput from 41× to 98× real time. All 37 output digests matched. Kirinki 110M v2 was fastest on this Mac at 146×. [Multi-clip timing](evidence/latency-summary.csv)
+- **Filtering.** On 70 new environmental recordings, the log-probability condition accounted for all 36 changes to Turbo's returned strings. The no-speech condition accounted for all 40 changes to Large v3. Two typing clips supplied 249 of the 319 words Turbo kept. We also count when removing text on speech made the edit score worse. [One threshold at a time](evidence/validation/sounds-ablation.csv) · [Cost on speech](evidence/validation/accounts-filter.csv)
+- **Reference choice.** In the earlier English follow-up, Turbo made 128 errors in 2,084 reference words. Changing only the FLEURS field gave 96 in 2,119. With the revised scorer it made 94. Expanding two Italian dollar signs reversed one comparison. Changing the Serbian script reversed three. [Word policies](evidence/validation/english-policies.csv) · [Field checks](validation/FIELDS.md) · [Italian counts](evidence/validation/italian.csv)
+- **New speech.** We kept one recording per distinct Common Voice client ID and tested three specified pairs on 9,834 recordings. Parakeet v3 had 2.01 percentage points lower English word error than Turbo. Large v3 had 0.88 points lower Italian character error than TinyASR. Turbo had 1.10 points lower Portuguese character error than TinyASR. All three passed Holm correction under the account-swap assumptions. [Paired comparisons](evidence/validation/account-tests.csv) · [All eligible scores](evidence/validation/accounts-scores.csv)
+- **Portuguese.** Two public distributions agree on test filenames, client IDs and sentences. Their training lists differ. The same exclusion rule retained 73 or 1,951 of our 1,968 readings. Both checks are descriptive. [Reproduce the metadata audit](validation/ARCHIVE.md) · [Subset scores](evidence/validation/account-overlap.csv)
+- **Across languages.** On 3,561 new files, 225 of 252 comparisons with TinyASR retained their pooled follow-up direction, 25 reversed and two had been ties. Allowing a different omission for each pair could erase 16 of those 25 reversals. [One common omission could erase at most two.](validation/SHARED.md) With those new files held fixed, equal recording weights reversed six results, the other FLEURS reference field reversed four and the extra filter changed one ordering. These groups overlap. [All recordings and metrics](evidence/validation/panels-scores.csv) · [252 paired comparisons](evidence/validation/panel-transfer.csv)
 
-## What was tested
+These measurements concern the recorded inputs and configured pipelines. Counts of words emitted on environmental sounds cannot establish that the words were invented. We have no independent human adjudication, verified training-set membership or universal ordering of the systems.
 
-We ran all [94 TinyASR settings](evidence/tiny-settings.csv) from the pinned build. We scored 75 language panels and used the other 19 settings as [operational checks](evidence/secondary-settings.csv). The other models ran on supported overlapping panels. Empty cells mean untested. The first round used 12 files per panel. The new primary and reserve halves each have 12 files per panel, rising to 36 each for English, Italian and Brazilian Portuguese. The expanded analysis pools the halves.
+The [common-reference calculation](validation/SHARED.md) makes a similar distinction for changes to the text. Using a different worst-case reference for each pair could erase 24 of 25 reversals. One reference correction applied to all systems could erase at most three. The published example shows the bound can be attained. It makes no claim that the original label was wrong.
 
-Read character errors within each language. For example, Large v3 scored 95.07% on the new Serbian recordings. With both texts converted to Latin script the score was 4.14%. The original score measures script agreement too. [Before and after normalization](evidence/replication.csv)
+## Check the results without a model
 
-The discovery tables remain available for [Stanford](evidence/summary.csv), [other speech](evidence/corpus.csv), [language panels](evidence/languages.csv), [the pause](evidence/pause.csv), [sound controls](evidence/controls.csv) and [eight-second timings](evidence/profile.csv). The first speech and language tables share 24 clips.
+From a checkout, run the following commands. The first requires only Python 3.11 or later. It recomputes the main gaps and all three exact probabilities from a complete distribution of signed sums. The second also reconstructs bootstrap intervals, sensitivity checks, release tables and digests. With Python 3.14 and NumPy 2.5.5 installed, the second command can run as `python -m validation.verify` offline.
 
-## Verify without running a model
+```sh
+python3 validation/recheck.py
+uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.verify
+```
 
-From a checkout, run `python3 checks.py` for the original tables using only the standard library. With NumPy installed, run `python3 verify_release.py` for the full numerical audit. It rebuilds summaries, resampling intervals, exact tests and timing tables from the shared records offline. A clean environment can use `uv run --no-project --python 3.14 --with numpy==2.5.5 verify_release.py`. Verification of transcripts against audio requires the original media and local inference.
+The release provides counts, source identifiers and checksums. To investigate the underlying words or waveforms you need the source data. [The validation guide](validation/README.md) gives separate instructions for scoring the published counts and repeating inference.
 
 ## Try the exact pause
 
@@ -59,12 +62,17 @@ make setup
 make test smoke
 ```
 
-Allow at least 20 GB free for dependencies, model caches and datasets. Use a fresh checkout. The suite writes local transcripts to `work/` and metrics to `results/`. The published evidence lives separately in `evidence/`.
+Use a fresh checkout. The suite writes waveform and transcript files to `work/` and local results to `results/`. Both paths are ignored by Git. Allow several hours and extra disk space for archives and caches. The 63 checked local model and configuration files alone total about 9.6 GB.
 
-Run `make reproduce` for the complete experiment in a fresh clone. Allow several hours. Use `make languages` for the discovery language comparison after setup. The new study runs with `make followup` after all discovery stages. See the [runbook](REPRODUCIBILITY.md) for stage ordering, environment, review findings and rerun limitations.
+- For the new recordings, follow the [validation instructions](validation/README.md#recreate-the-new-calls-on-apple-silicon). They include preparation of the original inputs for deduplication, regeneration of the frozen rosters and per-batch resumption.
+- For discovery and the original follow-up, `make reproduce` runs the historical suite in a fresh checkout. The [historical runbook](REPRODUCIBILITY.md) gives stage order and version information. Modern hardware or a different software environment may change sampled outputs.
 
-## Reader edition
+## Earlier results and editions
 
-With Typst 0.15.1, Baskerville, Big Caslon and Hoefler Text Ornaments installed, run `typst compile --root . edition/book.typ reader.pdf`. The two vector illustrations are included. After setup, `.venv/bin/python edition/plates.py` regenerates them from the recorded pause.
+The pinned TinyASR build exposes [94 settings](evidence/tiny-settings.csv). We scored 75 primary language panels and exercised the [remaining 19 settings](evidence/secondary-settings.csv) in the historical release. A successful call alone cannot establish dialect accuracy. Rival systems ran on supported overlapping panels only. The validation paper reports the complete language table.
 
-The study is exploratory. An independent AI reviewer checked the implementation and recomputed all 816 paired comparisons. There has been no human peer review. The alternate Stanford reference had one AI listener with access to predictions. See the [rights and third-party notices](LICENSE).
+The [first follow-up plan](PLAN.md), [findings](FINDINGS.md) and [methods](METHODOLOGY.md) document the earlier experiment. See the [address comparison](evidence/summary.csv), [speech sources](evidence/corpus.csv), [language results](evidence/expanded-languages.csv), [sound controls](evidence/new-sounds.csv), and [timing experiment](evidence/latency-summary.csv). The timing data come from separate runs on this Mac.
+
+The [previous preprint](https://github.com/lschiavini/speech-in-the-gaps/tree/a2380e57e438accba63c76544460fb27a563b89d/paper) and [32-page illustrated edition](edition/Speech-in-the-Gaps.pdf) predate validation. With Typst 0.15.1, Baskerville, Big Caslon and Hoefler Text Ornaments installed, run `typst compile --root . edition/book.typ reader.pdf` for the illustrated edition.
+
+The work is an independent preprint. It received AI-assisted review. No external human peer review has taken place. See the [rights and third-party notices](LICENSE).

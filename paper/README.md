@@ -1,39 +1,43 @@
 # Scientific manuscript
 
-[11-page LaTeX PDF](Speech-in-the-Gaps.pdf) · [LaTeX source](latex) · [20-page tablet PDF](Speech-in-the-Gaps-tablet.pdf) · [Download the standalone HTML](https://github.com/lschiavini/speech-in-the-gaps/raw/refs/heads/main/paper/Speech-in-the-Gaps.html) · [Bibliography](references.tsv)
+Lucas Schiavini. *Speech in the Gaps. What Speech Recognition Benchmarks Count.* Independent research preprint. The revision uses [the original evidence](https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857) and [the validation record](https://github.com/lschiavini/speech-in-the-gaps/tree/974914e0b4cc7be209d8c639d2baaf3ab8084f8e). [Changes after review](../REVISION.md) distinguish the planned tests from the sensitivity analyses.
 
-Lucas Schiavini. *Speech in the Gaps: How filtering and sample selection affect local speech recognition benchmarks.* Research preprint 1.0, 31 December 2026. The manuscript reports [experiment 2.0.0](https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857). Its review was AI-assisted. It has had no external human peer review.
+[LaTeX PDF](Speech-in-the-Gaps.pdf) · [Tablet PDF](Speech-in-the-Gaps-tablet.pdf) · [Standalone HTML](https://github.com/lschiavini/speech-in-the-gaps/raw/refs/heads/main/paper/Speech-in-the-Gaps.html) · [LaTeX source](latex) · [Bibliography](references.tsv)
 
-All three editions include two vector figures, six main tables, all 75 language panels and 27 linked references. Select a citation to jump to the bibliography. Select a reference title to open its source. The LaTeX bibliography is alphabetical. The tablet PDF and HTML number references by first appearance.
+The print edition follows the [2017 NIPS style](https://nips.cc/Conferences/2017/PaperInformation/StyleFiles) used for [*Attention Is All You Need*](https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf). The 3∶4 edition retains the same text width, type sizes, citations and diagrams with margins reduced for a monochrome e-ink display. The HTML is self-contained with inline SVG and MathML. Use a modern browser and open the downloaded file locally. External references need a connection.
 
-## Rebuild the LaTeX paper
+All editions contain two figures, 22 tables, the full 75-panel appendix and 43 linked references. Click a citation to reach the bibliography. Click a reference title to open its source. The paper has received AI-assisted review. No external human peer review has occurred. The [previous manuscript](https://github.com/lschiavini/speech-in-the-gaps/tree/a2380e57e438accba63c76544460fb27a563b89d/paper) remains available.
 
-The primary PDF uses the [official NIPS 2017 LaTeX style](https://nips.cc/Conferences/2017/PaperInformation/StyleFiles) used for [*Attention Is All You Need*](https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf). The first page identifies this work as an independent research preprint. See [LaTeX setup and source credits](latex/README.md) for dependencies and manual compilation.
+## Edit or compile the PDFs
+
+The [LaTeX directory](latex) is self-contained. It has the style file, body text, BibTeX database, tables and TikZ drawings for both PDFs. Run these commands from the repository root to build in that directory.
 
 ```sh
 make -C paper/latex
-cp paper/latex/main.pdf paper/Speech-in-the-Gaps.pdf
+make -C paper/latex tablet
 ```
 
-The LaTeX and HTML sources are maintained separately. After a revision, check the numbers and references in both editions against the evidence.
+The print and reader files are `paper/latex/main.pdf` and `paper/latex/tablet.pdf`. The [LaTeX instructions](latex/README.md) list packages, manual compilation steps and style credits. Compiling the stand-alone LaTeX files requires no Python, audio or model assets.
 
-## Rebuild the HTML and tablet PDF
+## Rebuild all three editions
 
-The standalone HTML works offline. Its reference numbers link back to the first citation. The Chromium builder writes `Speech-in-the-Gaps-tablet.pdf` and leaves the LaTeX PDF in place.
-
-From the repository root, use Python 3.11 or later. The HTML build and consistency check use the standard library.
+First run the [numerical audit](../validation/README.md). Use Python 3.14, GNU Make, pdfLaTeX, BibTeX and Pandoc. We used TeX Live 2026 and Pandoc 3.15. Then run from the repository root.
 
 ```sh
+python3 paper/build.py
 python3 paper/build.py --check
-python3 paper/build.py --html-only
 ```
 
-To build the tablet PDF as well, use a separate environment with PyMuPDF. The published build used Python 3.14, PyMuPDF 2.3, Chrome 159 and macOS fonts including STIX Two Text, Big Caslon, Arial and Georgia.
+[The asset builder](assets.py) reads the published counts and writes the table and figure sources. [The document builder](build.py) compiles the two PDFs in a temporary folder. It converts the same LaTeX prose to HTML, taking the citation order and section numbers from the printed manuscript. The two views of each drawing share coordinates. BibTeX supplies the linked [reference list](references.tsv) and all bibliography entries. Build the manuscript from the repository root so that the evidence paths resolve.
+
+The first command updates the tracked editions. The second builds in a temporary directory, rejects compilation and reference errors, checks generated table and figure sources and compares the HTML and reference export byte for byte. It deliberately excludes raw PDF byte comparison because the engine can encode time and build paths.
+
+## Check what readers see
+
+To verify the released editions and compare a separate clean LaTeX build, use the following from the repository root.
 
 ```sh
-uv run --no-project --python 3.14 --with pymupdf==2.3 paper/build.py
+uv run --no-project --python 3.14 --with pymupdf==2.3 --with beautifulsoup4==4.15.0 python paper/check.py --against paper/latex
 ```
 
-Set the `CHROME` environment variable to a Chrome or Chromium executable if needed. Printing uses a temporary headless profile. A change in font metrics or print engine can alter pagination. The builder expects the published 20-page layout and checks citation destinations before adding bookmarks. Inspect any new rendering before distributing it. Browser-generated metadata may change the PDF checksum.
-
-The HTML prose lives in [manuscript.html](manuscript.html). The [builder](build.py) resolves citation keys against the [bibliography](references.tsv), fills the result tables and plots from the checked-in evidence and embeds [the stylesheet](style.css). The numerical audit is separate. See [reproduction notes](../REPRODUCIBILITY.md).
+Omit `--against paper/latex` to inspect the tracked documents without TeX. The [checks](check.py) cover the page boxes, embedded fonts, monochrome vector graphics, citation destinations and URLs, data rows in both PDFs, HTML anchors, all 327 eligible panel scores, continuous prose and equation numbering. The optional comparison renders every page of both builds at 144 dpi. It expects the same typesetting environment. These checks do not verify the source audio or the truth of a reference.

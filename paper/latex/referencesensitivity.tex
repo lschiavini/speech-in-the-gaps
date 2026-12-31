@@ -1,0 +1,93 @@
+\section{When the scoring rule chooses the order}
+\label{sec:labels}
+
+\subsection{English parentheses and source weighting}
+
+The English discovery sample used the FLEURS \texttt{transcription} field.
+The follow-up used \texttt{raw\_transcription}. The historical normalizer drops
+text inside round parentheses. On nine of 72 follow-up FLEURS recordings, this
+changed the reference tokens. Replacing only that field added 35 reference
+words and took Turbo from 128 edits in 2,084 words to 96 in 2,119. Keeping
+parenthetical contents and removing punctuation-only tokens on both sides
+took it to 94. With this rule, both FLEURS fields give identical reference
+tokens on all 84 English recordings from the first two waves and all 48 new
+panel recordings.
+
+\input{tables/english}
+
+We held predictions fixed and allowed either historical target on each of
+the nine recordings. Each of the $2^9=512$ assignments used a common target
+for all systems. Under the original word policy Turbo had the fewest pooled
+edits in every assignment, by just one or two edits over Large v3. Giving FLEURS,
+Common Voice and TED-LIUM equal weight put Parakeet v3 first in every assignment.
+These assignments are possibilities with no probability attached.
+
+\input{figures/mixture}
+
+After harmonization, Turbo and Parakeet v3 are the only systems with a region
+of strict optimality. At the observed ratio of FLEURS to TED-LIUM words, the
+boundary occurs when Common Voice receives $663/2561$, about 25.9\% of total
+weight. The observed pooled share was 10.4\%. These boundaries concern the
+109 recordings in Table~\ref{tab:english}. They need not transfer to another
+Common Voice sample.
+
+\printbreak
+\subsection{Italian currency and Serbian script}
+
+On one Italian reserve file, the reference and TinyASR used two dollar signs.
+Each of the five other systems wrote \emph{dollari} twice. The character rule
+drops the signs and retains the fourteen letters. Large v3 incurred fourteen
+insertions there. Across the reserve it accumulated 51 edits to TinyASR's 50
+in 4,709 characters. Expanding every dollar sign to \emph{dollari} in every
+reference and prediction yielded 37 against 50 in 4,723 characters. The
+primary counts stayed at 41 against 82. Either rule defines a possible
+formatting target. The comparison alone cannot resolve what was spoken.
+
+All 24 Serbian follow-up targets in the raw field were predominantly Cyrillic.
+The other field was predominantly Latin in 22. On the raw target, the Large v3
+minus TinyASR gap was $+92.13$ points. Switching fields changed it to $-71.15$.
+Transliterating both sides of the original comparison into Latin script gave
+4.14\% CER for Large v3 and 2.48\% for TinyASR. The latter check changes
+the hypotheses as well as the target.
+
+On 48 new Serbian files the same gap was $+94.54$ points on the raw field,
+$-75.92$ on the other field and $+0.41$ after transliterating both sides
+of the raw comparison. The underlying recognizer calls never changed.
+
+Across the 68 FLEURS locales in this study the two fields differ after character
+normalization in 2,070 of 51,920 test rows. In Serbian, 632 of 700 pairs of
+reference strings differ. In English, 74 of 647 test recordings have different
+word targets under the original rule. Under the revised rule only two differ,
+both readings of one prompt with adjacent numbers. Identical normalized
+fields can still share a transcription error.
+
+\subsection{How many references could erase a lead?}
+\label{sec:bound}
+
+Consider a pair with nonzero total gap $D=\sum_i d_i$ and let $s$ be its sign.
+Let $c_i$ be the edit distance between the two normalized hypotheses. For any
+shared replacement reference, its new edit difference $d_i'$ must lie in
+$[-c_i,c_i]$ by the triangle inequality. Either endpoint is attainable by
+using one hypothesis as the reference. The largest possible reduction in the
+signed margin from changing file $i$ is therefore $b_i=c_i+s d_i$.
+
+Sort these nonnegative quantities in decreasing order. Over all changes to at
+most $k$ reference sequences the smallest possible signed margin is exactly
+\begin{equation}
+M(k)=|D|-\sum_{j=1}^{k} b_{(j)} .
+\label{eq:bound}
+\end{equation}
+Each file can realize its extremum independently. A positive margin preserves
+the order for every such replacement. Zero allows a tie and a negative margin
+permits reversal. The rate comparison requires a positive total reference
+length, guaranteed when at least one original nonempty target remains.
+
+\input{tables/bounds}
+
+Considering each pair separately, one replacement could erase 71 of the
+250 strict original pooled leads. One omission could erase 30. In the three account comparisons at least 58, 64
+and 32 replacements were needed respectively. These are worst cases over all
+normalized strings, including implausible ones. They say nothing about how
+many labels actually contain mistakes.
+
+\printbreak

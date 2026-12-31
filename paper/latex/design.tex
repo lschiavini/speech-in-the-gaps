@@ -1,0 +1,58 @@
+\section{Study design}
+
+We distinguish three waves of data collection. Discovery supplied examples and
+hypotheses. The original follow-up used two disjoint halves called primary and
+reserve~\cite{release}. After examining those results, we fixed three further
+comparisons on new Common Voice recordings~\cite{protocol}. We call this last
+wave validation. The plans are dated Git records. Neither was registered with an
+outside body. We kept the published scores. We identify analyses suggested by review as exploratory.
+
+\input{tables/samples}
+
+\subsection{Validation sample}
+
+The validation lists contained 13,465 recordings totaling 27.62 hours.
+Model eligibility specified 91,628 main calls plus 2,784 diagnostic calls.
+The 9,834 account recordings support the three planned tests. The separate
+language panels assess how often an earlier ordering holds on different files.
+The selection seed was 31012027. The validation targets were fixed after the
+original results and before new recognition.
+
+\subsection{Selection}
+
+The initial English sources included LibriSpeech, AMI, Common Voice 17, TED-LIUM
+and FLEURS~\cite{libri,ami,cv,ted,fleurs}. For language comparisons, 68 panels
+used FLEURS, six used Common Voice and one used SinhalaASR-test~\cite{sinhala}.
+The original follow-up took the first 24 eligible recordings per panel, or 72 in
+English, Italian and Brazilian Portuguese. A fixed hash order split each pool in
+half. Additional Common Voice and TED-LIUM readings came from previously unused
+speaker IDs within each source. The environmental recordings came from ESC-50,
+with selection by source and hash order within class~\cite{esc}.
+
+\paragraph{New accounts.}
+On the Common Voice 17 test split we ranked clients by seeded hash, then ranked
+their recordings. We took one eligible recording per client, up to a computational
+limit of 4,096 per locale. English reached the cap. Italian supplied 3,770 clients
+and Portuguese 1,968. We excluded empty IDs, IDs observed in earlier Common Voice
+samples and IDs shared between the three source locales. We required at least three
+space-delimited fields, rejected text containing a less-than sign and kept durations
+of 1 to 29 seconds. Among Portuguese recordings, 188 listed Brazil, 17 Portugal and
+1,763 no variety. This comparison transfers to a different corpus and language mix.
+
+\paragraph{New language panels.}
+We drew across each archive by seeded hash.
+In FLEURS we excluded earlier prompt IDs within language and selected one reading
+per prompt. Each panel supplied 48 recordings except Icelandic, where only nine new
+prompt IDs remained. The Common Voice panels cycled through clients in ranked
+rounds. Sinhala used shuffled rows from the first test shard. We checked exact
+16-bit waveform and normalized reference equality against the earlier manifests
+and across both new speech samples. Translations can share prompts across
+languages. We report that dependence in Section~\ref{sec:dependence}.
+
+\paragraph{New sound controls.}
+The three sound classes contain 120 segments from 103 source recordings.
+After excluding the 33 earlier sources, we used one segment from each of the
+70 remaining sources. We assigned English settings to all systems. Background
+speech is possible in every class.
+
+\printbreak

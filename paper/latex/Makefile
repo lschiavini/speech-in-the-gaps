@@ -1,8 +1,11 @@
-.PHONY: all
+.PHONY: all tablet
 all: main.pdf
+tablet: tablet.pdf
 
-main.pdf: main.tex appendix.tex references.bib nips_2017.sty $(wildcard figures/*.tex tables/*.tex)
-	pdflatex -interaction=nonstopmode -halt-on-error main.tex
-	bibtex main
-	pdflatex -interaction=nonstopmode -halt-on-error main.tex
-	pdflatex -interaction=nonstopmode -halt-on-error main.tex
+SOURCES := $(wildcard *.tex figures/*.tex tables/*.tex) nips_2017.sty references.bib
+main.pdf tablet.pdf: %.pdf: $(SOURCES)
+	pdflatex -halt-on-error -interaction=nonstopmode $*.tex
+	bibtex $*
+	pdflatex -halt-on-error -interaction=nonstopmode $*.tex
+	pdflatex -halt-on-error -interaction=nonstopmode $*.tex
+	pdflatex -halt-on-error -interaction=nonstopmode $*.tex

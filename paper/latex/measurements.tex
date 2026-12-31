@@ -1,0 +1,54 @@
+\section{Pipelines and estimands}
+
+We ran all models locally on one 64\,GiB Apple M3 Max. Each short recording was
+a common 16\,kHz mono waveform. We used TinyASR~\cite{tiny}, Kirinki~\cite{kirinki},
+Parakeet~\cite{sherpa,parakeet}, Moonshine~\cite{moonshine}, Whisper~\cite{mlx}
+and Distil-Whisper~\cite{distil}. The pipelines differ in weights, quantization,
+language information, segmentation and decoding. Our comparisons concern their
+complete configurations. The pinned TinyASR build exposes 94 settings across 38 packs.
+Its 73 base codes give 75 panels when we separate Kurmanji from Sorani and Bokmål
+from Nynorsk to match the reference sets. We score one setting per panel. The earlier
+release exercised the other 19 in operational checks that cannot establish dialect accuracy.
+
+\input{tables/systems}
+
+\subsection{What reaches the user?}
+
+We forced the language on the MLX pipelines, disabled previous-text conditioning
+and used the library's temperature fallback from 0 to 1 in steps of 0.2. The
+six other pipelines each supply a single observed output. In MLX Whisper 0.4.3,
+let $p$ be the no-speech probability and $\ell$ the mean token log probability.
+For finite scores the library skips a window when $p>0.6$ and $\ell\leq-1$.
+It can therefore remove words before our measurements begin.
+
+We join the nonempty returned segments in order. From the \emph{same call},
+the application keeps a segment only if both scores are defined and
+\begin{equation}
+p\leq 0.6 \quad\text{and}\quad \ell\geq -1 .
+\label{eq:filter}
+\end{equation}
+We also rejoin segments with each requirement applied alone, excluding undefined
+scores in both cases. This intervention fixes the recognizer's output. It says
+what the extra code removed, without attributing the cause of a low score to the audio.
+
+\subsection{What counts as an error?}
+
+Let $E_{mi}$ be the minimum number of unit-cost substitutions, deletions and
+insertions from reference $i$ to system $m$'s output. Let $n_i$ count reference
+units. We score within recordings and pool the counts. For a fixed pair $A,B$,
+we report a gap in percentage points. Negative values favor $A$.
+\begin{equation}
+R_m=100\,\frac{\sum_i E_{mi}}{\sum_i n_i},\qquad
+d_i=E_{Ai}-E_{Bi},\qquad
+\Delta=100\,\frac{\sum_i d_i}{\sum_i n_i}.
+\label{eq:gap}
+\end{equation}
+Word error rate (WER) uses words. The validation English rule retains the contents
+of round parentheses, applies the pinned English normalizer~\cite{normalizer}
+to both strings and drops tokens without any letter or digit. Character error rate
+(CER) counts Unicode code points after case folding, NFC normalization and retention of
+letters, marks and numbers. This convention ignores spacing. Insertions can push
+either rate above 100\%. On environmental controls we report word counts and the
+number of clips with any words. We never divide by an empty reference.
+
+\printbreak

@@ -1,0 +1,24 @@
+\begin{table}[!htb]
+\centering
+\caption{Kept-text rates (\%) on the new Common Voice accounts. Old rule applies the original word scorer to the same English outputs. A dash denotes an ineligible system. Only the three specified pairs enter the testing family.}
+\label{tab:accountmodels}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+System & English WER & Old rule & Italian CER & PT CER & PT WER \\
+\midrule
+TinyASR & 14.70 & 15.38 & 3.10 & 3.95 & 10.11 \\
+Parakeet 110M & 11.74 & 11.76 & --- & --- & --- \\
+Moonshine Base & 22.95 & 22.97 & --- & --- & --- \\
+Kirinki 110M v2 & 11.34 & 11.36 & --- & --- & --- \\
+Kirinki Global & 10.13 & 10.16 & 1.72 & 2.59 & 6.82 \\
+Parakeet v3 & 8.32 & 8.36 & 1.42 & 2.90 & 7.79 \\
+Whisper Small & 16.25 & 16.28 & 6.95 & 6.98 & 16.53 \\
+Distil Large v3 & 12.30 & 12.34 & --- & --- & --- \\
+Whisper Turbo & 10.33 & 10.38 & 2.45 & 2.85 & 6.80 \\
+Whisper Large v3 & 9.94 & 9.98 & 2.23 & 2.69 & 6.65 \\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{table}[!htb]
+\centering
+\caption{Minimum numbers of arbitrary shared reference replacements to erase or strictly reverse a lead. Omit instead deletes whole files until the lead disappears. English uses the revised word policy. Gaps are signed edit counts before division.}
+\label{tab:bounds}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Sample & Comparison & Gap & Erase & Reverse & Omit \\
+\midrule
+English, prior & Turbo vs. Large v3 & $-$2 & 1 & 1 & 1 \\
+English, prior & Turbo vs. Parakeet v3 & $-$10 & 2 & 2 & 5 \\
+Italian, reserve & Large v3 vs. TinyASR & 1 & 1 & 1 & 1 \\
+\midrule
+English, new & Turbo vs. Parakeet v3 & 785 & 58 & 58 & 225 \\
+Italian, new & Large v3 vs. TinyASR & $-$1,782 & 64 & 64 & 313 \\
+Portuguese, new & Turbo vs. TinyASR & $-$790 & 32 & 32 & 130 \\
+\bottomrule
+\end{tabular*}
+\end{table}

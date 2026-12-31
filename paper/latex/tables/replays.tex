@@ -1,0 +1,22 @@
+\begin{table}[!htb]
+\centering
+\caption{Paired MLX diagnostics across four pipelines. Order compares main calls with the reversed subset. Sampler compares the two reversed replays. Columns count changed decoder traces, returned strings, kept strings and kept character edit totals per recording.}
+\label{tab:replays}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Arm & Check & Pairs & Trace & Returned & Kept & Edits \\
+\midrule
+Sounds & Order & 16 & 0 & 0 & 0 & 0 \\
+Sounds & Sampler & 16 & 8 & 8 & 0 & 0 \\
+\midrule
+Accounts & Order & 1,052 & 1 & 1 & 0 & 0 \\
+Accounts & Sampler & 1,052 & 8 & 8 & 4 & 4 \\
+\midrule
+Panels & Order & 324 & 8 & 8 & 6 & 4 \\
+Panels & Sampler & 324 & 57 & 57 & 47 & 32 \\
+\bottomrule
+\end{tabular*}
+\end{table}

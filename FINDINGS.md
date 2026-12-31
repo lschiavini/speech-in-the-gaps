@@ -1,5 +1,7 @@
 # What held up on new recordings?
 
+> This document describes discovery and the original follow-up. For the later validation see the [revised paper](paper/README.md), [response to review](REVISION.md) and [new runbook](validation/README.md).
+
 We fixed the [sampling rule](https://github.com/lschiavini/speech-in-the-gaps/commit/c9112cb) and [expanded analysis](https://github.com/lschiavini/speech-in-the-gaps/commit/f006bcd) before running the new clips. The 75 language panels have 972 recordings in the primary half and 972 in the reserve. The expanded result uses their union. Separately, 24 Common Voice and 13 TED recordings enter the English word analysis. Thirty clips from distinct ESC-50 sources test how much text appears in sounds labeled typing, clapping or breathing.
 
 ## The two primary findings

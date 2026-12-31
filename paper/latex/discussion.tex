@@ -1,0 +1,55 @@
+\section{Discussion}
+
+\subsection{Practical interpretation}
+
+The 70 controls show why it matters where the words disappeared. Relaxing
+only the no-speech threshold in the application would recover none of
+Turbo's rejected text. For Large v3, that threshold accounted for every
+observed change. We did not optimize thresholds on this sample.
+
+Pooling gives each reference word equal weight. Averaging the three English
+archive rates gives each source equal weight. For deployment, specify the
+intended speech mix, the text convention and the cost of withholding an
+answer. The boundary in Figure~\ref{fig:mixture} applies to these recordings.
+It cannot predict performance on a new service.
+
+\subsection{Limits of the evidence}
+
+Models can reproduce benchmark text when the audio leaves room for
+interpretation~\cite{bench}. Our metadata audit cannot tell which recordings,
+translations or speakers occurred during training. One person may use
+several client IDs. In the descriptive panels, 48 Norwegian
+Nynorsk files came from 24 IDs and 48 Albanian files from 37 IDs. Most panels
+lack speaker identifiers altogether.
+
+Read sentences and short environmental recordings do not capture the prevalence
+of spontaneous speech, prolonged silence, competing voices or microphone changes
+in a meeting. We do not know whether every reference matches the spoken words,
+whether every control lacks speech, or how listeners value a partial transcript.
+The estimates describe reference agreement and text emission. A human evaluation
+would need listeners blinded to the systems, separate judgments of speech presence
+and transcript accuracy, and a documented procedure for disagreement. Appendices~\ref{app:unknown} and~\ref{app:swaps}
+bound the effects of uncertain speech labels and hidden account groupings.
+
+\subsection{Reproduction and review}
+
+The original release~\cite{release}, validation plan~\cite{protocol} and new
+evidence~\cite{data} are versioned separately. The public records include
+archive filenames, digests and edit counts. We withhold the audio, full transcripts
+and client identifiers. Filenames and digests still allow linkage to the source data.
+Readers can reproduce the statistics from public counts. Checking a reference
+or a digest requires the original data under the provider's terms.
+
+AI tools assisted with study design, implementation, execution, analysis,
+code review and writing. A separate AI reviewer identified reference and
+inference issues and asked how many comparisons one correction could change
+at once. The reviewer checked the released counts without hearing the audio. No independent human
+annotation or external peer review has taken place.
+
+\section{Conclusion}
+
+Save the text on both sides of an application filter. On speech, measure how
+often discarding text makes the output worse than the answer already available.
+For close comparisons, report which references and speech mixture support the
+order. In this study the application, the choice of script and the weighting of
+sources each changed what a reader could conclude from the same decoder outputs.

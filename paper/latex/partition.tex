@@ -1,0 +1,52 @@
+\section{Which training partition?}
+\label{sec:archive}
+
+A test filename can be new even when its reference is familiar. During validation,
+we decided to compare the selected filenames, normalized references and available
+identifiers with train and development metadata within each locale. A discrepancy
+in Portuguese led us to check a second distribution. These are exploratory checks.
+The three planned tests use the original sample throughout.
+
+\subsection{The same test set, two training lists}
+
+We used the fsicoli distribution of Common Voice 17 for recognition~\cite{mirror}.
+We call it A. Its Portuguese train file contains 143,180 rows. The publisher reports
+21,968~\cite{mozmeta}. All 152,647 validated rows in A occur either in train or in
+test, never in both. We verified this identity on complete lines of metadata.
+Every one of the 9,464 development filenames appears in train.
+
+A second distribution, B, matches the publisher's three split sizes~\cite{fixie}.
+Its train, development and test filenames are disjoint. Comparing A with B, all
+9,467 test records and all 9,464 development records matched on filename, client
+ID and literal sentence. Every training row in B also matched a training row in A
+on those fields. We compared metadata only. Neither file list can certify a model's
+training history.
+
+Of the 1,968 selected Portuguese readings, 1,883 had a literal sentence in A's
+train file. In B the count was zero. Applying the character normalization to both
+sides yielded 15 matches with train in B and two more with development. We also
+checked client IDs, filenames and sentence IDs, linking the last from A by the
+three matching fields. The counts overlap. We removed the union for each check
+in Table~\ref{tab:overlap}.
+
+\input{tables/overlap}
+
+Turbo made fewer errors than TinyASR in both subsets. The gap was 72 edits
+in 3,469 characters for A and 786 in 71,532 for B. The 73 readings left by A
+may differ in content and difficulty from the full set. We cannot attribute
+the difference between the two gaps to training exposure.
+
+\subsection{What else can we establish?}
+
+In English and Italian we found no shared client ID, sentence ID or filename.
+In the new FLEURS panels no filename, prompt ID or normalized reference matched
+within locale. Two Common Voice panel strings matched training text, one each in
+Bashkir and Tatar. We lacked corresponding training and development metadata for
+the Sinhala test shard.
+
+Parakeet v3 lists Common Voice 7.0 among its training sources~\cite{parakeet}.
+Distil Large v3 lists Common Voice 13~\cite{distilcard}. TinyASR reports
+evaluations on FLEURS and Common Voice 17~\cite{tiny}. The version matters
+even within one corpus. We cannot infer which individual recordings a system saw.
+
+\printbreak

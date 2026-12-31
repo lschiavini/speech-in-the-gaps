@@ -1,0 +1,20 @@
+\begin{table}[!htb]
+\centering
+\caption{Execution settings and number of eligible panels. Counts in a row follow the order of the named variants. Parakeet v3 infers its language.}
+\label{tab:systems}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Pipeline & Implementation & Panels \\
+\midrule
+TinyASR & Native, internal voice detection, beam 4 & 75 \\
+Kirinki 110M v2, Global & C++, verbatim output & 1, 12 \\
+Parakeet 110M, 0.6B v3 & ONNX INT8, greedy & 1, 24 \\
+Moonshine Base & ONNX INT8, greedy & 1 \\
+Whisper Small, Turbo, Large v3 & MLX FP16, specified language & 70, 71, 71 \\
+Distil-Whisper Large v3 & MLX FP16, English & 1 \\
+\bottomrule
+\end{tabular*}
+\end{table}

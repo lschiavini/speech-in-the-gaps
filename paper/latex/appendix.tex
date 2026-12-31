@@ -1,135 +1,259 @@
-\section{Character error rates by language}
-\label{sec:panels}
-Tables~\ref{tab:atlas1} and~\ref{tab:atlas2} report the expanded sample after filtering.
-Each row pools primary and reserve recordings. The columns give TinyASR, Kirinki Global,
-Parakeet v3, Whisper Small, Turbo and Large v3. A dash denotes an untested pair.
-We count normalized Unicode code points, including combining marks. Insertions can
-raise error above 100\%. The columns are comparable within a row.
+\section{Language panels on the new recordings}
+\label{app:atlas}
 
-\renewcommand{\thetable}{A\arabic{table}}
-\renewcommand{\theHtable}{A\arabic{table}}
-\setcounter{table}{0}
-\renewcommand{\arraystretch}{1.10}
-\begin{table}[!ht]
-\centering
-\caption{Afrikaans to Khmer. Pooled CER (\%) on $n$ recordings per panel.}
-\label{tab:atlas1}
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\toprule
-Language & $n$ & Tiny & Global & P.~v3 & Small & Turbo & Large \\
-\midrule
-Afrikaans & 24 & 7.4 & --- & --- & 25.9 & 9.2 & 9.3 \\
-Albanian & 24 & 2.4 & --- & --- & 46.9 & 20.1 & 16.5 \\
-Amharic & 24 & 5.6 & --- & --- & 163.2 & 107.7 & 118.3 \\
-Arabic & 24 & 2.9 & 2.3 & --- & 8.0 & 3.7 & 3.4 \\
-Armenian & 24 & 2.3 & --- & --- & 40.4 & 10.9 & 10.2 \\
-\addlinespace[2pt]
-Assamese & 24 & 5.7 & --- & --- & 120.3 & 123.8 & 101.6 \\
-Azerbaijani & 24 & 3.4 & --- & --- & 15.2 & 6.2 & 5.3 \\
-Bashkir & 24 & 2.5 & --- & --- & 106.9 & 68.2 & 91.5 \\
-Belarusian & 24 & 6.2 & --- & --- & 22.7 & 14.1 & 12.1 \\
-Bengali & 24 & 2.6 & --- & --- & 180.1 & 41.8 & 36.9 \\
-\addlinespace[2pt]
-Bosnian & 24 & 1.9 & --- & --- & 13.2 & 2.9 & 2.7 \\
-Bulgarian & 24 & 3.4 & --- & 3.7 & 9.7 & 3.3 & 3.5 \\
-Burmese & 24 & 5.0 & --- & --- & 104.9 & 113.7 & 113.3 \\
-Cantonese & 24 & 9.6 & --- & --- & --- & 31.0 & 10.0 \\
-Croatian & 24 & 2.5 & --- & 3.1 & 7.8 & 2.7 & 2.5 \\
-\addlinespace[2pt]
-Czech & 24 & 3.4 & --- & 4.7 & 11.5 & 3.2 & 3.3 \\
-Danish & 24 & 10.9 & --- & 7.7 & 11.6 & 5.8 & 5.5 \\
-Dutch & 24 & 2.7 & --- & 2.5 & 4.3 & 1.6 & 1.7 \\
-English & 72 & 3.5 & 2.1 & 2.4 & 2.7 & 2.0 & 2.0 \\
-Estonian & 24 & 1.6 & --- & 4.1 & 9.9 & 2.3 & 2.6 \\
-\addlinespace[2pt]
-Finnish & 24 & 2.8 & --- & 3.6 & 6.2 & 1.9 & 2.0 \\
-French & 24 & 3.5 & 2.0 & 2.3 & 5.1 & 2.3 & 1.8 \\
-Georgian & 24 & 2.9 & --- & --- & 128.3 & 100.3 & 41.6 \\
-German & 24 & 2.3 & 1.9 & 2.0 & 3.3 & 1.8 & 1.5 \\
-Greek & 24 & 10.7 & --- & 16.9 & 12.8 & 5.2 & 4.9 \\
-\addlinespace[2pt]
-Gujarati & 24 & 4.5 & --- & --- & 106.0 & 48.1 & 39.7 \\
-Hebrew & 24 & 11.8 & --- & --- & 21.2 & 13.3 & 14.1 \\
-Hindi & 24 & 6.7 & --- & --- & 34.2 & 13.8 & 11.3 \\
-Hungarian & 24 & 4.6 & --- & 4.0 & 15.3 & 4.4 & 4.7 \\
-Icelandic & 24 & 9.4 & --- & --- & 29.9 & 7.7 & 11.4 \\
-\addlinespace[2pt]
-Indonesian & 24 & 1.4 & --- & --- & 4.4 & 1.9 & 1.3 \\
-Italian & 72 & 1.4 & 1.8 & 1.8 & 2.4 & 1.3 & 1.0 \\
-Japanese & 24 & 5.6 & 5.2 & --- & 12.6 & 3.8 & 4.1 \\
-Kannada & 24 & 3.6 & --- & --- & 100.0 & 26.5 & 24.1 \\
-Kazakh & 24 & 1.6 & --- & --- & 24.1 & 4.8 & 7.2 \\
-\addlinespace[2pt]
-Khmer & 24 & 8.9 & --- & --- & 109.0 & 99.2 & 109.8 \\
-\bottomrule
-\end{tabular*}
-\end{table}
+Pooled CER after filtering, with the same inputs for each eligible system. A dash
+means untested. Columns give TinyASR, Kirinki Global, Parakeet v3, Whisper Small,
+Whisper Turbo and Whisper Large v3. English-only systems are listed below.
 
-Four additional systems ran only on the English panel. Parakeet 110M scored 6.0\%,
-Moonshine Base 9.8\%, Kirinki 110M v2 6.1\% and Distil Large v3 2.8\%.
-These rates use the same 72 FLEURS recordings as the English row.
+\input{tables/atlasone}
+
+On the same 48 English files the other character rates were 5.33\% for
+Parakeet 110M, 4.87\% for Moonshine Base, 5.97\% for Kirinki 110M v2 and
+2.93\% for Distil Large v3.
+
 \clearpage
-\begin{table}[!ht]
-\centering
-\caption{Korean to Vietnamese. Pooled CER (\%) on $n$ recordings per panel.}
-\label{tab:atlas2}
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\toprule
-Language & $n$ & Tiny & Global & P.~v3 & Small & Turbo & Large \\
-\midrule
-Korean & 24 & 4.2 & 2.8 & --- & 7.1 & 3.0 & 2.8 \\
-Kurdish, Kurmanji & 24 & 1.5 & --- & --- & --- & --- & --- \\
-Kurdish, Sorani & 24 & 5.0 & --- & --- & --- & --- & --- \\
-Kyrgyz & 24 & 3.5 & --- & --- & --- & --- & --- \\
-Lao & 24 & 13.9 & --- & --- & 101.0 & 99.8 & 99.2 \\
-\addlinespace[2pt]
-Latvian & 24 & 1.2 & --- & 5.5 & 15.5 & 4.4 & 4.4 \\
-Lithuanian & 24 & 9.1 & --- & 7.9 & 28.2 & 9.2 & 8.8 \\
-Macedonian & 24 & 3.6 & --- & --- & 30.8 & 6.1 & 5.0 \\
-Malay & 24 & 2.7 & --- & --- & 10.0 & 2.1 & 2.5 \\
-Malayalam & 24 & 6.4 & --- & --- & 119.3 & 61.8 & 98.1 \\
-\addlinespace[2pt]
-Mandarin & 24 & 12.6 & 13.5 & --- & 22.2 & 11.6 & 10.9 \\
-Marathi & 24 & 7.0 & --- & --- & 77.4 & 23.8 & 23.5 \\
-Mongolian & 24 & 4.4 & --- & --- & 133.7 & 42.6 & 35.5 \\
-Norwegian Bokmål & 24 & 4.3 & --- & --- & 7.3 & 3.6 & 3.3 \\
-Norwegian Nynorsk & 24 & 5.8 & --- & --- & 157.8 & 16.6 & 6.5 \\
-\addlinespace[2pt]
-Odia & 24 & 7.0 & --- & --- & --- & --- & --- \\
-Persian & 24 & 3.1 & --- & --- & 16.0 & 5.4 & 5.8 \\
-Polish & 24 & 3.6 & 4.1 & 3.1 & 5.9 & 2.4 & 2.3 \\
-Portuguese & 72 & 2.8 & 2.6 & 2.0 & 3.0 & 1.4 & 1.5 \\
-Punjabi & 24 & 7.4 & --- & --- & 185.5 & 50.4 & 38.2 \\
-\addlinespace[2pt]
-Romanian & 24 & 3.8 & --- & 4.3 & 9.8 & 3.6 & 3.8 \\
-Russian & 24 & 3.5 & --- & 1.9 & 5.0 & 1.7 & 1.8 \\
-Serbian & 24 & 2.9 & --- & --- & 101.3 & 99.9 & 95.1 \\
-Sinhala & 24 & 4.5 & --- & --- & 387.2 & 400.9 & 129.2 \\
-Slovak & 24 & 1.5 & --- & 3.5 & 10.9 & 3.4 & 3.2 \\
-\addlinespace[2pt]
-Slovenian & 24 & 6.2 & --- & 16.5 & 16.3 & 9.0 & 8.1 \\
-Spanish & 24 & 1.5 & 1.7 & 1.6 & 1.7 & 1.2 & 1.2 \\
-Swedish & 24 & 3.3 & --- & 4.7 & 6.9 & 2.4 & 2.3 \\
-Tajik & 24 & 4.3 & --- & --- & 25.1 & 93.4 & 25.9 \\
-Tamil & 24 & 5.8 & --- & --- & 36.8 & 27.7 & 27.4 \\
-\addlinespace[2pt]
-Tatar & 24 & 1.9 & --- & --- & 111.2 & 62.2 & 42.4 \\
-Telugu & 24 & 2.9 & --- & --- & 123.5 & 39.2 & 40.6 \\
-Thai & 24 & 9.1 & --- & --- & 26.4 & 18.6 & 13.6 \\
-Turkish & 24 & 1.2 & --- & --- & 3.4 & 1.7 & 1.6 \\
-Turkmen & 24 & 4.6 & --- & --- & 122.6 & 68.0 & 55.4 \\
-\addlinespace[2pt]
-Ukrainian & 24 & 1.4 & --- & 2.0 & 5.6 & 1.7 & 1.3 \\
-Urdu & 24 & 6.7 & --- & --- & 16.1 & 8.3 & 8.0 \\
-Uzbek & 24 & 11.9 & --- & --- & 56.2 & 93.7 & 42.9 \\
-Vietnamese & 24 & 4.3 & 3.6 & --- & 11.7 & 5.0 & 3.7 \\
-\bottomrule
-\end{tabular*}
-\end{table}
+\input{tables/atlastwo}
 
-Portuguese denotes Brazilian Portuguese. The Serbian row retains the reference alphabet.
-After transliteration to Latin script on both sides, TinyASR scored 2.48\% and Large v3
-scored 4.14\%. The \href{https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd/evidence/replication.csv}{supplementary results}
-give individual counts, both output views and the separate halves.
+The Portuguese row uses Brazilian Portuguese FLEURS material. The account
+sample in Section~\ref{sec:accounts} uses the broader Common Voice locale.
+Icelandic exhausted the unused FLEURS test prompts. The high Serbian score for
+some systems includes differences in the alphabet used. Read each row separately.
+In particular, a code point has different linguistic content across writing systems.
+
+\clearpage
+\section{Additional account results}
+\label{app:accounts}
+
+\input{tables/accountmodels}
+
+\subsection{Sensitivity to scoring and weighting}
+
+All three point estimates retained their direction with equal file weights and
+before the extra filter. No single batch omission reversed them. In Portuguese,
+the choice of unit changed which system had the smallest observed rate.
+Kirinki Global scored 2.59\% CER and 6.82\% WER. Large v3 scored 2.69\%
+and 6.65\%. These descriptive minima were chosen after seeing the data.
+
+\input{tables/variants}
+
+\readerbreak
+\subsection{Influence of individual accounts and decoding batches}
+
+For the pooled ratio $r=\sum_i d_i/\sum_i n_i$ over $N$ accounts we used a
+first-order approximation as a scale check. Its estimated standard error in
+percentage points is
+\begin{equation}
+\widehat{\mathrm{SE}}(\Delta)=
+\frac{100}{\sum_i n_i}\sqrt{\frac{N}{N-1}\sum_i(d_i-r n_i)^2}.
+\end{equation}
+This calculation treats accounts as independent. We also omitted each decoding
+batch in turn, preserving the paired comparison. These omissions probe influence
+and cannot repair dependence between batches.
+
+\input{tables/influence}
+
+\printbreak
+\section{Decoder diagnostics and the original address}
+\label{app:diagnostics}
+
+\subsection{Execution order and sampler state}
+
+Each pipeline followed manifest order in batches of up to 128 eligible files.
+We used Python 3.14.9, MLX 0.33.0 and MLX Whisper 0.4.3, with one MLX
+worker and seed zero per file. Compiled sampling can retain state. We repeated
+each batch's first four files in reverse order in a fresh MLX process, then
+in that order with uncompiled seeded sampling. The replays probe fixed positions.
+All estimates retain the original calls.
+
+\input{tables/replays}
+
+Reversing the selected inputs changed six kept strings on the multilingual
+panels and none on the accounts. Switching the sampler in the reversed order
+changed 47 and four respectively. All four account changes concerned
+systems outside the planned pair for that locale.
+
+We separately reran the selected pause in 30 additional fresh processes.
+Every seed reproduced the original trace, kept-text digest and both historical
+word counts. The revised English rule also gave 28 returns with words
+and one retained burst of 157 words. These repeated seeds add no new audio.
+
+\readerbreak
+\subsection{The historical long-form comparison}
+
+We scored the published address~\cite{archive} in the original study, keeping
+segment starts from 23 seconds up to but excluding 885 seconds. The reference
+contains 2,305 normalized words. It is an edited text. One AI listener with
+access to predictions suggested 14 changes for a separate sensitivity analysis.
+The scores here retain the published reference and original normalization.
+Nine pipelines used 104 common chunks. TinyASR used its native boundaries.
+Repeating it once on the common chunks gave the same 40 word edits.
+
+\input{tables/address}
+
+In 29 of 30 full passes Turbo made 24 edits. In one it made 181.
+The difference equals the 157-word burst in Figure~\ref{fig:pause}, whose
+digest matched the isolated output. Throughput is from a separate run on
+12 clips in three warm passes. Keeping TinyASR loaded raised its throughput
+from 41.3 to 98.0 times real time, with all 37 output digests unchanged.
+No speed measurement comes from concurrent validation runs.
+
+\clearpage
+\section{Exact sensitivity calculations}
+\label{app:proof}
+
+\subsection{All balanced splits}
+
+For a fixed comparison in a pool of $2h$ recordings, let $A(j,t)$ count the
+subsets of size $j$ with integer edit gap $t$. Initialize $A(0,0)=1$ with all
+other entries zero. On visiting file $i$, update in descending order of $j$,
+\begin{equation}
+ A(j,t)\ \leftarrow\ A(j,t)+A(j-1,t-d_i).
+\end{equation}
+Every labelled balanced partition corresponds to exactly one subset of size $h$.
+With $D=\sum_i d_i$, the opposite signs occur when $t(D-t)<0$. Count ties
+separately when this product is zero. The exact reversal fraction is
+\begin{equation}
+ \frac{\sum_{t\,:\,t(D-t)<0} A(h,t)}{\binom{2h}{h}}.
+\end{equation}
+The denominator includes separate subsets for different files with the same
+edit difference, including zero differences. The expected number of reversals is
+the sum of the fractions by linearity of expectation. For the simulated spread
+we used one independently generated uniform half-split per panel on each of
+10,000 iterations with seed 1729. We reused that split across its rivals.
+
+\subsection{Alternatives that change the denominator}
+
+For multilingual field checks, file $i$ can have multiple pairs $(d,n)$ of edit
+gap and common reference length. A ratio of separate per-file extrema need not
+be feasible. For a candidate ratio $r$, maximizing the residual sum decomposes
+by recording,
+\begin{equation}
+ F(r)=\sum_i \max_{(d,n)\in C_i}(d-rn).
+\end{equation}
+Start at a feasible pooled ratio and choose a maximizing option in each file.
+Replace $r$ with their pooled ratio. The update strictly improves the ratio
+unless $F(r)=0$, when no feasible choice can do better. Positive denominators
+and finitely many choices ensure termination. Reversing the optimization gives
+the minimum~\cite{fractional}. All comparisons inside the algorithm use integers
+or rational numbers. We keep a single reference per file for a given pair.
+Worst cases for different pairs can conflict.
+
+\subsection{Reference edits, omissions and source mixtures}
+
+A unit edit to a reference changes either system's distance by at most one.
+At least $\lceil |D|/2\rceil$ such edits are therefore necessary to erase a lead.
+This lower bound need not be attainable. For $N$ files and an omission budget
+$0\leq k\leq N-1$, the largest reduction is the sum of the $k$ largest positive
+$s d_i$, or all positive terms if fewer exist. At least one file must remain.
+
+For source weights $w_j\geq0$ summing to one and source-specific error rates
+$R_{mj}$, system $m$ can minimize error exactly when
+$\sum_j w_j(R_{mj}-R_{bj})\leq 0$ for every rival $b$. Intersecting those
+half-planes with the triangle of three weights gives Figure~\ref{fig:mixture}.
+A boundary tie alone gives no region of strict preference.
+
+\clearpage
+\section{What could the missing labels change?}
+\label{app:unknown}
+
+\subsection{Environmental recordings}
+
+Suppose that at most $k$ of $N$ controls contain speech, where $k<N$.
+For each recording let $x_i$ equal one if the returned text contains a scoring
+word and zero otherwise, minus the corresponding indicator for the kept text.
+We want the average reduction in emissions on just those files without speech.
+Order the paired differences as $x_{(1)}\leq\cdots\leq x_{(N)}$. For any candidate
+set $S$ of files without speech with $|S|\geq N-k$, we have
+\begin{equation}
+ \frac{\sum_{i=1}^{N-k}x_{(i)}}{N-k}
+ \ \leq\ \frac{\sum_{i\in S}x_i}{|S|}
+ \ \leq\ \frac{\sum_{i=k+1}^{N}x_{(i)}}{N-k}.
+\end{equation}
+Both endpoints are attained by choosing the corresponding $N-k$ files. A
+larger set cannot have a more extreme mean. The same argument works for word
+counts. Sorting paired differences keeps the set of files common to both views.
+
+For illustration, if at most ten of the 70 new controls contained speech,
+the reduction in Turbo's fraction of files with words among the remainder
+would be between $25/60$ and $35/60$. For Large v3 the bounds are $29/60$
+and $39/60$. Each interval is sharp for its own system. We use ten solely to illustrate
+the calculation. The archive provides all values of $k$. Without a restriction
+on $k$ even the presence of a speech-free file is uncertain.
+
+\subsection{Multiple accounts per person}
+
+For a partition $P$ of the accounts into people, let $u_i=d_i-rn_i$ with
+$r=\sum_i d_i/\sum_i n_i$. Consider the uncorrected linearized scale in points
+\begin{equation}
+ L(P)=\frac{100}{\sum_i n_i}
+ \sqrt{\sum_{G\in P}\left(\sum_{i\in G}u_i\right)^2}.
+\end{equation}
+This expression omits the finite-sample factor because the number of groups
+varies. At most $g$ IDs per person implies an upper bound of $\sqrt{g}$ times
+the singleton scale by Cauchy--Schwarz. The actual maximum is computable.
+
+First split any mixed-sign group. The sum of squares cannot decrease. Within
+one sign, fill a group of largest total magnitude by moving members into free
+places from the others. Swapping a smaller member for a larger one from
+another group also increases the sum of squares. Thus we may take the $g$
+largest magnitudes together, then repeat on the remainder. Zeros may stand
+alone. Table~\ref{tab:grouping} applies this calculation to the three pairs.
+
+\input{tables/grouping}
+
+These bounds concern a statistic of the observed residuals. They cannot identify
+speakers, bound the true sampling variance or validate the swap assumption.
+No account was merged for a planned test.
+
+\clearpage
+\section{The effect of grouping on signed totals}
+\label{app:swaps}
+
+We added this sensitivity check after reporting all three tests. It bounds the fraction of extreme
+sign assignments and leaves the planned decisions unchanged.
+
+Let $P$ range over partitions into groups of at most $g$ IDs. Assign an
+independent fair sign $\epsilon_G$ to each group. Use the original edit
+differences, including zeros. Put $T=|\sum_i d_i|$ and define
+\begin{equation}
+ X_P=\sum_{G\in P}\epsilon_G\sum_{i\in G}d_i,\qquad
+ H(g)=\max_P\Pr\{|X_P|\geq T\}.
+\end{equation}
+The count includes ties. A randomization interpretation requires independent swaps
+between groups, with all IDs within a group swapped together. A cap on IDs alone cannot
+justify this assumption.
+
+\subsection{A bound that applies to every grouping}
+
+Form $Q$ by taking the largest magnitudes in blocks of $g$ within each sign,
+as in Appendix~\ref{app:unknown}, using $d_i$ in place of $u_i$. For every convex
+function $f$, this grouping maximizes the expectation of $f(X_P)$. To see this,
+condition on the contribution $z$ from all other groups. The average of
+$f(z+a)$ and $f(z-a)$ is even and convex in $a$, hence nondecreasing for $a\geq0$.
+
+Splitting a mixed group into positive and negative parts of magnitudes $a,b$
+replaces a fixed magnitude $|a-b|$ by an equal mixture of $|a-b|$ and $a+b$.
+For two groups of the same sign and magnitudes $a\geq b$, moving mass from the
+smaller to the larger increases their difference and preserves their sum.
+Neither operation decreases the conditional expectation. Repeatedly filling a
+largest group with the largest remaining members yields $Q$.
+
+The indicator of an extreme sum is not convex. We bound it above with a
+positive part, related to buffered exceedance probabilities~\cite{buffer}.
+Writing $(v)_+=\max(v,0)$, for each $0\leq q<T$ we have
+\begin{equation}
+ \Pr\{|X_Q|\geq T\}\ \leq\ H(g)\ \leq\
+ \min\left(1,\frac{\mathbb{E}\left[(|X_Q|-q)_+\right]}{T-q}\right).
+\end{equation}
+If $T=0$, then $H(g)=1$ for every cap. Otherwise we minimize the right side over
+zero and all attainable magnitudes below $T$. Between those points the ratio
+is monotone or constant. It cannot decrease beyond the last such point.
+We computed the distribution with integer counts and checked small examples
+by enumerating every partition and sign assignment.
+
+\input{tables/signs}
+
+Under a cap of eight, the upper bound is below 0.0122 in every comparison.
+At 32, one feasible Portuguese grouping gives a fraction above 0.165. Neither cap is
+known. With no cap a single group gives a fraction of one. Dependence between people
+and corpus bias remain unresolved.

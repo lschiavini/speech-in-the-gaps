@@ -1,0 +1,62 @@
+\subsection{Holding the new recordings fixed}
+\label{sec:choices}
+
+The preceding comparisons changed the audio sample. Here we hold all
+3,561 new panel recordings fixed and vary one measurement choice at a time.
+The baseline uses each rival's pooled CER minus TinyASR's on the text kept
+by each application. We classified signs with exact arithmetic before
+rounding. These analyses are exploratory. We defined the summary of switches
+and the replay calculation during decoding, after seeing the account results.
+
+\input{tables/choices}
+
+\paragraph{Weight and unit.}
+A four-character reference and a forty-character reference contribute equally
+to the mean of per-file rates. The longer one receives ten times the weight
+under pooling. We also regrouped the normalized strings into extended grapheme
+clusters, keeping the same spacing policy. A base character and a combining
+mark can then count as one unit. Neither representation gives each unit the
+same linguistic value across languages.
+
+Equal recording weights changed six signs. In Thai, Large v3 made 548
+edits and TinyASR 425 in 5,857 characters. The pooled gap of $+2.10$ points
+became $-0.14$ with equal weights. Grapheme scoring preserved every sign,
+but on Bengali the Small minus TinyASR gap went from $+138.68$ to $+210.59$
+points. Insertions count even when a reference is short.
+
+\paragraph{Reference and filter.}
+We switched the FLEURS target field for every recording in a panel.
+A separate check allowed a different field on each file, with a common choice
+for both systems (Appendix~\ref{app:proof}). We also removed the extra filter
+for each MLX rival while retaining the library's own processing.
+The field switch reversed three Serbian comparisons and one English comparison.
+In English, Moonshine went from four fewer character edits than TinyASR to
+ten more. The two fields still agree under the revised English word rule
+(Section~\ref{sec:labels}). Allowing either field on each file admitted no
+additional reversals.
+
+In Indonesian the filter changed two Large v3 outputs without emptying
+either one. It reduced character edits from 134 to 112, crossing TinyASR's
+116. This same pair also reversed under equal recording weights.
+The counts in Table~\ref{tab:choices} therefore overlap.
+
+\subsection{Could the observed decoder variations change an ordering?}
+
+On a recording with replays, take every edit count observed for the first
+system and subtract each observed count for the second. For an unrepeated
+call only the original count is available. Summing one difference per
+recording gives the set of attainable totals, including the original.
+The shared denominator is fixed. This calculation allows different choices
+on different files, even if they could not occur together in one run.
+
+The three planned comparisons had diagnostics on 128 English, 120 Italian
+and 60 Portuguese files. None of those replays changed the scored edit count
+for the tested system in that locale.
+On the multilingual panels, 81 of 252 pairs included at least one repeated
+call. Fourteen of those pairs admitted a different total. None admitted
+a tie or reversal.
+The sampled positions cannot tell us what another seed, device or execution
+order would do elsewhere. Appendix~\ref{app:diagnostics} reports the underlying
+process checks.
+
+\printbreak

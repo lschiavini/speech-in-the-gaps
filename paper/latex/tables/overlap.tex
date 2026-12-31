@@ -1,0 +1,18 @@
+\begin{table}[!htb]
+\centering
+\caption{Excluding files that share any checked field with train or development. The last two columns give the specified gap and the remaining subset gap in points. English and Italian use A. Both Portuguese rows use the same calls.}
+\label{tab:overlap}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Locale & Selected & Flagged & Remaining & Full gap & Subset gap \\
+\midrule
+English & 4,096 & 65 & 4,031 & +2.01 & +2.06 \\
+Italian & 3,770 & 104 & 3,666 & $-$0.88 & $-$0.87 \\
+Portuguese A & 1,968 & 1,895 & 73 & $-$1.10 & $-$2.08 \\
+Portuguese B & 1,968 & 17 & 1,951 & $-$1.10 & $-$1.10 \\
+\bottomrule
+\end{tabular*}
+\end{table}

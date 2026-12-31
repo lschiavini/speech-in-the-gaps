@@ -1,5 +1,4 @@
-% Compile with pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX.
-% The official 2017 style is unchanged. Replace its conference notice below.
+% pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX. The official style is unmodified.
 \documentclass{article}
 \usepackage[final,nonatbib]{nips_2017}
 \usepackage[T1]{fontenc}
@@ -8,416 +7,106 @@
 \usepackage{tikz}
 \usepackage[hidelinks,unicode]{hyperref}
 \hypersetup{
-  pdftitle={Speech in the Gaps: How Filtering and Sample Selection Affect Local Speech Recognition Benchmarks},
+  pdftitle={Speech in the Gaps: What Speech Recognition Benchmarks Count},
   pdfauthor={Lucas Schiavini},
-  pdfsubject={Research preprint, 31 December 2026},
-  pdfkeywords={automatic speech recognition, multilingual evaluation, filtering, paired tests}
+  pdfsubject={Research preprint. Revised 31 December 2026.},
+  pdfkeywords={automatic speech recognition, multilingual evaluation, confidence filtering, measurement sensitivity}
 }
 \makeatletter
-\renewcommand{\@noticestring}{Research preprint. 31 December 2026. Experimental release 2.0.0. Not peer reviewed.}
+\renewcommand{\@noticestring}{Research preprint. Revised 31 December 2026. No external peer review.}
 \makeatother
+\ifdefined\TabletEdition
+  \AtBeginDocument{%
+    \newgeometry{left=0.34in,textwidth=5.5in,textheight=7.44in,top=0.32in,
+      headheight=0pt,headsep=0pt,footskip=18pt,marginparwidth=0pt}%
+    \pdfpagewidth=6.18in\pdfpageheight=8.24in}
+  \newcommand{\printbreak}{}
+  \newcommand{\readerbreak}{\clearpage}
+\else
+  \newcommand{\printbreak}{\clearpage}
+  \newcommand{\readerbreak}{}
+\fi
 
-\title{Speech in the Gaps:\\
-How Filtering and Sample Selection Affect\\
-Local Speech Recognition Benchmarks}
-
+\title{Speech in the Gaps:\\What Speech Recognition Benchmarks Count}
 \author{Lucas Schiavini\\
   \href{https://github.com/lschiavini/speech-in-the-gaps}{\texttt{github.com/lschiavini/speech-in-the-gaps}}}
 
 \begin{document}
 \maketitle
 \raggedbottom
-\setlength{\intextsep}{10pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
 
 \begin{abstract}
-A speech recognizer can return words during a pause even when the application displays an empty
-transcript. We studied suppression and accuracy across ten local speech recognition pipelines
-on one Apple M3 Max. In 30 fresh processes decoding the same selected 5.18-second pause, MLX
-Whisper Turbo returned normalized words in 28 runs. Our additional confidence filter retained
-words in one. On 30 new environmental sounds, it reduced Turbo's total from 242 words to 23 but
-also erased two English speech transcripts. We then tested how model comparisons changed across
-disjoint samples. A planned follow-up used 1,981 speech recordings, including 1,944 across 75
-language panels. Of 252 paired character-error comparisons against TinyASR, two passed Holm
-correction in the primary sample. Neither passed in the reserve. For 233 comparisons, the
-primary sample was too small to pass even with unanimous differences. Across the two halves, 52
-comparisons reversed direction. We recommend reporting text before and after suppression,
-counting speech lost to filtering, and testing whether rankings survive a change of sample.
+Whisper Turbo returned words in 28 of 30 decodes of one pause. An application
+filter kept words in just one. On 70 environmental recordings, low log probability
+accounted for all 36 changes to Turbo's text. High no-speech probability accounted
+for all 40 changes to Large v3. On 4,096 English readings, filtering saved Turbo
+163 word errors but worsened five answers. We evaluated ten local pipelines.
+In three planned comparisons across 9,834 Common Voice accounts, Parakeet v3
+had 2.01 percentage points lower English word error than Turbo. Large v3 had
+0.88 points lower Italian character error than TinyASR, and Turbo 1.10 points
+lower Portuguese character error than TinyASR. Of 75 panels, 71 supported
+comparisons. Among 252 pairs, 49 reversed from discovery to primary and 52
+from primary to reserve. The pooled follow-up versus new recordings gave
+25 reversals in 252 pairs. One arbitrary reference replacement per pair
+could erase 24 of these. One replacement common to all systems could
+erase at most three.
 \end{abstract}
 
 \section{Introduction}
 
-During Steve Jobs's 2005 Stanford commencement address, the speaker pauses between two stories.
-In an early transcription, a Whisper Turbo pipeline filled that gap with 179 normalized words.
-A second run left it blank. Without a seed or decoder trace, we could not attribute the 179
-words to a particular random draw. We therefore replayed the pause under controlled conditions.
-
-The distinction between a recognizer's return value and the words a reader sees matters for
-benchmarking. A system can improve a non-speech score by discarding text. The same decision can
-delete actual speech. A score on spoken sentences alone misses the first effect. Counting empty
-outputs on pauses misses the second.
-
-\subsection{Related work}
-
-Whisper learns from large-scale, weakly supervised audio~\cite{whisper}. Barański et al.
-documented recurring phrases and loops when Whisper received non-speech audio~\cite{noise}.
-Their subsequent HALAS study used human annotations to characterize
-hallucinations~\cite{halas}. Here we count normalized words on nominal sound controls. That
-observable measure does not establish that every word was invented.
-
-Standardized evaluation can put accuracy and throughput on a common footing~\cite{leader}. Yet
-normalizing the text can alter the distinction between a recognition error and a spelling
-difference. Manohar and Pillai showed how removing marks can erase information in Indic writing
-systems~\cite{norm}. We retain such marks and test sensitivity to the alphabet used for
-Serbian.
-
-\subsection{Research questions}
-
-First, how much text does an application-level filter remove from the same decoding call, and
-what does it cost on speech? Second, how often does the ordering of two systems persist when
-the recordings change? We address the first question with paired outputs and the second with
-disjoint samples from the same archives. The code and per-call evidence are archived
-together~\cite{release}.
-
-\section{Materials and methods}
-
-\subsection{Recordings and sampling}
-
-We decoded the Stanford video~\cite{jobs} at 16 kHz in mono and scored it against the published
-address~\cite{archive}. We included segment starts in $[23, 885)$~s to exclude announcements and
-initial thanks. The selected pause ran from 332.46 to 337.64 s. One AI listener reviewed the
-recording with access to predictions. Fourteen alternative reference edits were confined to a
-sensitivity analysis.
-
-The discovery sample combined read speech from LibriSpeech, meetings from AMI, Common Voice 17,
-TED-LIUM and FLEURS~\cite{libri,ami,cv,ted,fleurs}. Its word and character tests shared 24
-recordings. Table~\ref{tab:sample} counts that overlap only once.
-
-\input{tables/sample}
-
-Of the 75 language panels, 68 used FLEURS, six used Common Voice and one used
-SinhalaASR-test~\cite{sinhala}. We excluded discovery audio and normalized sentences, and
-rejected duplicate references. We took the first 24 eligible new clips per panel, or 72 for
-English, Italian and Brazilian Portuguese. Each clip had a reference and lasted 1 to 29
-seconds. We sorted by a hash of seed 1729, panel and source identifier, then split the list in
-half. The archive order still determined eligibility.
-
-We added 24 English Common Voice and 13 TED clips from distinct speakers within each source,
-excluding known discovery speakers there. For sound controls we selected ten examples each of
-keyboard typing, clapping and breathing from ESC-50~\cite{esc}, using 30 distinct sources
-absent from discovery.
-
-\subsection{Recognition pipelines}
-
-We ran ten systems locally on an Apple M3 Max with 64 GiB memory and macOS 26.6.2. Each system
-received identical short clips where supported (Table~\ref{tab:pipelines}).
-
-\input{tables/pipelines}
-
-TinyASR exposed 94 settings in 38 packs. We scored 75 panels, separating Kurmanji from Sorani
-and Bokmål from Nynorsk. The other 19 settings reused audio in 456 operational checks. These
-cannot establish dialect accuracy.
-
-\subsection{Segmentation and filtering}
-
-Nine systems received the same 104 Stanford chunks. TinyASR used its own boundaries and
-repeated one pass with the common chunks. Each MLX address pass started a new process and reset
-the pass seed per chunk. Follow-up clips shared a worker per model except for TinyASR, which
-reloaded per clip. MLX used seed zero on each clip. We forced the MLX language, disabled text
-carryover and used fallback temperatures 0 to 1 in steps of 0.2. The software versions were MLX
-0.33.0 and MLX Whisper 0.4.3.
-
-MLX \emph{returned} segments after internal suppression. From that call we \emph{kept} only
-segments with no-speech probability $\leq 0.6$ and mean log probability $\geq -1$. Undefined
-confidence failed the rule. For the six other systems both views coincide. Separately, we
-simulated empty output when Silero~\cite{vad} detected no speech.
-
-\subsection{Scoring and inference}
-
-For system $m$ and recording $i$, let $E_{mi}$ be the minimum sum of insertions, deletions and
-substitutions, and $N_{i}$ the reference length. We pooled counts before division. The
-difference below is in percentage points. A negative value favors the comparison system $m$
-over TinyASR.
-
-\begin{equation}
-  R_m = 100\,\frac{\sum_i E_{mi}}{\sum_i N_i},
-  \qquad
-  \Delta_m = R_m - R_{\mathrm{TinyASR}} .
-  \label{eq:rates}
-\end{equation}
-
-All comparisons and intervals used kept text unless specified. The primary outcome was
-character error rate (CER) within each panel. We case-folded, applied Unicode NFC normalization
-and retained letters, marks and numbers. This removes spacing errors. Insertions can raise CER
-above 100\%. We also scored grapheme clusters and transliterated both sides of the Serbian
-comparison to Latin script.
-
-Word error rate (WER) used the default English settings of \texttt{whisper-normalizer}
-1.1.1~\cite{normalizer}. Brazilian Portuguese used lowercase NFC text and Unicode word runs. We
-counted all deletions from discarded speech. With no reference words, we reported output counts
-and clips containing at least one normalized word.
-
-\subsection{Paired comparisons}
-
-Within a panel we exchanged the two outputs on each clip under the null. Each swap reverses one
-edit difference and leaves the denominator fixed. Dynamic programming counted sign assignments
-with an absolute sum at least as large as observed~\cite{exact}. The test assumes invariance
-under independent swaps, a stronger condition than equality of average error rates.
-
-We applied Holm's procedure~\cite{holm} at 5\% separately to 252 primary, 252 reserve and 252
-pooled comparisons. Only the first family was primary. The 45 English and 15 Portuguese word
-comparisons shared one exploratory Holm correction. We used 10,000 paired bootstrap draws with
-seed 1729 for unadjusted 95\% percentile intervals. Where identifiers allowed, we also swapped
-and resampled whole speakers~\cite{blocks}.
-
-\section{Results}
-
-\subsection{What survived the filter?}
-
-We ran the isolated Stanford pause in 30 fresh processes with seeds 0 through 29. All 30
-filtered text digests and decoder traces matched the corresponding original runs. We had
-initially described 29 outputs as silent. Figure~\ref{fig:pause} shows why that description
-overstated the recognizer's behavior.
-
-\input{figures/pause}
-
-Across the 30 calls, Turbo returned 468 normalized words. Two outputs contained no scoring
-words after normalization. The filter emptied 27 of the other 28, including all 100 words at
-seed 12. Seed 17 survived intact. Its 141 whitespace-delimited words included 16 contractions
-that expanded to two words each. The result was 157 scoring words.
-
-\begin{samepage}
-In the full address, Turbo made 24 edits in 29 passes and 181 in the remaining pass. The seed
-17 burst accounted for the entire difference. Its text digest matched the isolated Turbo
-result. TinyASR made 40 edits on every pass. Greedy decoding and a separate uncompiled sampler
-both produced empty kept text at that seed. These probes concern one recording and cannot
-explain the original unseeded run.
-\par\end{samepage}
-
-\subsection{Suppression on sounds and speech}
-
-The 30 new environmental sounds totaled 150 seconds. Turbo returned words on every recording.
-Small returned almost twice as many words overall, spread over fewer clips
-(Table~\ref{tab:sounds}).
-
-\input{tables/sounds}
-
-Turbo's filter emptied two of 109 English speech outputs covering 16 reference words. Across
-all English clips it reduced substitutions from 59 to 45 and increased deletions from 18 to 33.
-Insertions stayed at 50. The net change was one additional word error, from 127 to 128. The
-aggregate therefore obscures a change in the kinds of errors a reader sees.
-
-The separate speech detector used a probability threshold of 0.5 and a minimum speech duration
-of 250 ms. It rejected 29 of the 30 new sounds and accepted all 1,981 new speech recordings. In
-discovery it also rejected a quiet recording containing ten reference words. For Large v3 this
-replaced 127 errors with ten deletions. The score improved while the transcript disappeared.
-
-\subsection{The two primary differences}
-
-Only two of 252 primary comparisons passed Holm correction. Large v3 made 41 character edits to
-TinyASR's 82 in 4,436 Italian characters. Turbo made 71 to TinyASR's 154 in 4,148 Brazilian
-Portuguese characters. Figure~\ref{fig:effects} follows both comparisons into their disjoint
-reserve samples.
-
-\input{figures/effects}
-
-In the Italian reserve, Large v3 made 51 edits and TinyASR made 50. In the Portuguese reserve,
-Turbo made 47 and TinyASR made 89. Neither reserve difference passed correction. Of these two
-comparisons, only Portuguese passed when we pooled both halves. Pooling reuses the primary
-data.
-
-\subsection{An exact limit on resolution}
-
-With $k$ nonzero paired differences, at least two of the $2^k$ sign patterns are equally
-extreme for a unanimous result. At 12 clips, the smallest possible two-sided $p$ is
-$2/4{,}096$, about 0.000488. Even if all 19 larger comparisons passed first, the next Holm
-cutoff would be $0.05/233$, about 0.000215. Thus 233 primary tests could never reject.
-Non-rejection cannot establish that two systems are equivalent.
-
-\subsection{Stability across language panels}
-
-Of 252 pairs, 199 favored the same system in both halves, 52 reversed direction and one tied in
-the primary half. Table~\ref{tab:stability} shows how a similar total can hide changes in
-individual languages. TinyASR had lower CER than Large v3 on 43 primary panels and 54 reserve
-panels. The order changed in 17 of the 71 shared panels.
-
-\input{tables/stability}
-
-\begin{samepage}
-In the pooled analysis, 119 of 252 comparisons passed the adjusted threshold, 114 in favor of
-TinyASR. These exploratory tests reuse the two halves and do not independently confirm the
-primary results. Several assumptions limit this count. For example, just two speakers supplied
-all 24 Bashkir recordings. The unadjusted exact $p$ for Large v3 versus TinyASR rose from $1.19
-\times 10^{-7}$ with clip swaps to 0.5 with speaker swaps.
-\par\end{samepage}
-
-Giving each clip equal weight reversed seven pooled comparisons. Removing our filter reversed
-three, all between Large v3 and TinyASR, in Czech, Icelandic and Korean. Counting grapheme
-clusters produced no outright reversal. On Serbian, converting both texts to Latin script
-reduced Large v3 CER from 95.07\% to 4.14\% and TinyASR CER from 2.94\% to 2.48\%.
-Transliteration can merge distinctions. Both readings are relevant when a user expects a
-particular script.
-
-\subsection{Word accuracy and source mix}
-
-Parakeet v3 had the lowest median WER over 30 full passes of the address and the lowest pooled
-WER on the 72 other discovery clips in English. On 109 new English clips, Turbo made 128
-errors, Large v3 made 129, Kirinki Global made 133 and Parakeet v3 made 136.
-Table~\ref{tab:wer} reports all ten pipelines.
-
-\input{tables/wer}
-
-The English WER difference for Turbo minus Large v3 was $-0.05$ percentage points (95\%
-interval $-0.71$ to $+0.65$). On Portuguese speech, Turbo made 77 errors and Large v3 made 79, a
-difference of $-0.11$ points ($-0.71$ to $+0.50$). Both adjusted $p$ values were 1. TinyASR made
-194 English errors, 3.17 points more than Turbo ($+2.17$ to $+4.17$), and 128 Portuguese errors,
-2.88 points more ($+1.63$ to $+4.22$).
-
-FLEURS supplied 1,496 of 2,084 new English words. In a post hoc check we averaged the three
-source-specific WERs with equal weights. Parakeet v3 then had the lowest rate at 7.45\%,
-followed by Large v3 at 7.67\% and Turbo at 7.71\%. The same recordings therefore support
-different choices for different target mixtures.
-
-\subsection{Runtime and process state}
-
-We chose two clips per English discovery source by seeded hash. Each worker ran alone,
-initialized on the same first file and repeated a fixed shuffled order of 12 clips three times.
-We synchronized MLX before timing ended. Table~\ref{tab:speed} divides the 219.75 seconds of
-audio by elapsed time.
-
-\input{tables/speed}
-
-Keeping TinyASR loaded increased throughput from 41.3 to 98.0 times real time. The resident
-worker created a new native file session for each call. All 37 transcript digests matched the
-command-line version, including the first file. Kirinki 110M v2 had the highest throughput on
-these inputs.
-
-\begin{samepage}
-Process lifetime also affected the interpretation of repeated decoding. All 100 Turbo calls in
-one warm process had identical recorded decoder traces. In a separate probe with 64 equal
-logits, the stock compiled sampler gave one sequence of 16 draws across four seeds. Uncompiled
-sampling and compilation with explicit random state each gave four sequences. Identical warm
-calls therefore provide limited information about variation across fresh processes.
-\par\end{samepage}
-
-\section{Discussion}
-
-\subsection{What an empty transcript means}
-
-Two mechanisms produced the same visible result on the Stanford pause. Some returned strings
-normalized to zero scoring words. Other returns contained words that a subsequent rule
-rejected. Reporting only the last stage could attribute both outcomes to the recognizer. A
-paired record lets a reader locate the change and evaluate whether the added suppression is
-useful.
-
-The two English transcripts lost to filtering illustrate a second ambiguity. A benchmark can
-replace substitutions with deletions at little change in overall WER. For a transcript that
-will be searched by name, losing a whole passage may matter more than a small gain in average
-accuracy. We did not measure downstream costs.
-
-\subsection{Which comparison transfers?}
-
-The Portuguese character difference persisted in direction on the reserve. The Italian effect
-nearly vanished. Both were selected for discussion because they passed in the first half. The
-initial effect estimates can therefore overstate what a new sample will show. The two reserve
-estimates and the complete set of contrasts should accompany any account of those results.
-
-Several choices answer different questions. A character score penalizes the wrong alphabet even
-if the resulting words are intelligible to a bilingual reader. Pooling English words emphasizes
-the source that contributed the most material. A throughput measurement that reloads a small
-model on each call includes a cost that a resident application may rarely pay.
-
-\subsection{Practical implications}
-
-For a deployment evaluation, retain paired before-and-after counts, measure deletions on quiet
-speech, and report startup separately. Specify the target writing system and expected source
-mixture before ranking models. Repeating one convenient recording cannot establish how often
-another user will encounter the same failure.
-
-\section{Limitations}
-
-The pause was selected because it had already failed. Its 30 decodes characterize a particular
-waveform and software stack. ESC-50 categories can contain background voices. We did not
-independently transcribe the environmental sounds, so their word counts cannot estimate a field
-hallucination rate. Retrospective speech gating also cannot capture changes in later decoder
-state.
-
-All samples came from early archive positions. Hash ordering separated the two halves within a
-limited pool. Most panels lacked speaker identifiers. The 1,776 new FLEURS recordings shared
-373 prompt IDs across languages. Translated prompts and repeated speakers create dependencies.
-Panel totals have no interpretation as independent trials. Within panels, dependence can
-invalidate clip swaps and narrow bootstrap intervals. Multiple-testing correction cannot repair
-invalid individual tests.
-
-Training overlap is unknown. The address is widely available and the published text differs
-from the delivery. An alternate English normalization changed the Stanford denominator from
-2,305 to 2,313 words. The lowest median WER still belonged to Parakeet v3. Common chunk
-boundaries changed TinyASR's transcript digest while leaving its 40 word edits unchanged. No
-independent human review established a definitive reference.
-
-Forced language codes, automatic detection and built-in preprocessing differ across systems.
-Missing model-language combinations were excluded. The comparison applies to these
-implementations on this Mac. We measured neither power use nor performance on other devices.
-
-\section{Conclusion}
-
-An interpretable benchmark should make two decisions visible. One is which words reach the
-user. The other is which recordings determine the score. Here the first decision changed the
-apparent frequency of output on a selected pause from 28 of 30 trials to one. The second
-changed the leading English system. Future tests should specify these decisions in advance and
-sample enough independent speakers to resolve the differences of interest.
-
-\section{Research transparency}
-
-\paragraph{Protocol and deviations.}
-
-The discovery study informed the questions, software and confidence rule. We committed the
-\href{https://github.com/lschiavini/speech-in-the-gaps/blob/c9112cb/PLAN.md}{follow-up plan}
-and a \href{https://github.com/lschiavini/speech-in-the-gaps/blob/f006bcd/PLAN.md}{power
-addendum} before decoding the new sample. These constitute a timestamped internal plan. There
-was no external preregistration. The addendum fixed the size of the reserve. The combined
-analysis is exploratory. Only 13 eligible new TED speakers were available against a target of
-up to 24.
-
-The follow-up comprised 9,574 main calls including sound controls, plus 456 secondary mode
-checks. Two output views per main call yielded 19,148 score records. We discarded three
-concurrent GPU pilots and ran the final GPU workers one at a time from the first clip.
-Undefined log probabilities were exported as null. The
-\href{https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/CORRECTIONS.md}{correction
-log} records the earlier pause wording, scorer checks and a Portuguese word-count discrepancy
-that left WER unchanged.
-
-\paragraph{Data and code availability.}
-
-The
-\href{https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/REPRODUCIBILITY.md}{runbook}
-identifies software revisions, dataset partitions and reproduction commands. The
-\href{https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence}{public
-evidence} includes waveform and transcript digests, per-call edit counts, paired comparisons
-and timings. Audio and complete transcripts remain with their providers. To rebuild the
-summaries, check out
-\href{https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857}{\texttt{6a916dd}}
-and run \texttt{python3 verify\_release.py} with NumPy installed. Auditing the text requires
-the original inputs and local predictions.
-
-\paragraph{Assistance and review.}
-
-AI tools assisted with study design, coding, execution, analysis and manuscript preparation. An
-independent AI reviewer recomputed the differences and exact tests for all 756 panel and 60
-word comparisons. A second edit-distance implementation checked both output views using the
-same normalization rules. These checks address calculations. Neither independent human
-annotation nor journal peer review has taken place.
+A five-second pause in Steve Jobs's Stanford address once yielded 179 normalized words
+from Whisper Turbo. A later run displayed nothing~\cite{pilot}. The first run lacked a decoder trace,
+so we could not reconstruct the source of the 179 words. We could answer a narrower
+question. When the application displays nothing, did the recognizer return any text?
+
+This distinction matters on speech as well. An application that discards every answer
+emits no words on sound controls. It also deletes every word of a spoken reference.
+A useful evaluation must observe both outcomes on the same pipeline.
+
+\paragraph{Related work.}
+Whisper learns from large amounts of weakly supervised audio~\cite{whisper}.
+Barański et al.\ documented repeating phrases on non-speech audio~\cite{noise}
+and used human judgments to identify hallucinations in HALAS~\cite{halas}.
+Aparin et al.\ studied filtering with the same two confidence signals we examine
+here~\cite{steering}. We isolate the decisions made after the library returns and
+measure their edit cost on speech. Our sound endpoint is the presence of scoring words.
+Without listener judgments, their presence cannot establish that words were invented.
+
+Normalization can discard information in a writing system~\cite{norm}.
+Preference-ASR distinguishes output conventions such as currency formatting~\cite{preference}.
+Multiple references can capture different styles or distinguish speech from
+intent~\cite{multiref,dual}. We ask how much a comparison can change when the
+same reference must apply to both outputs. We also vary source weights, a choice
+the Open ASR Leaderboard makes explicitly~\cite{leader}.
+
+\printbreak
+\input{design}
+\input{measurements}
+\input{controls}
+\input{accounts}
+\input{partition}
+\input{comparison}
+\input{choices}
+\input{referencesensitivity}
+\input{shared}
+\input{discussion}
 
 \clearpage
 \phantomsection
 \addcontentsline{toc}{section}{References}
 \begingroup
-\small
+\let\originalbib\thebibliography
+\renewcommand{\thebibliography}[1]{\originalbib{#1}\setlength{\itemsep}{4.5pt plus 1pt minus 1pt}}
 \bibliographystyle{plain}
 \bibliography{references}
 \endgroup
 
 \clearpage
 \appendix
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\theHtable}{A\arabic{table}}
+\setcounter{table}{0}
 \input{appendix}
 \end{document}

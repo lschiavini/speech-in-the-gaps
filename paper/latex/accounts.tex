@@ -1,0 +1,47 @@
+\section{Three tests on new accounts}
+\label{sec:accounts}
+
+We specified Turbo against Parakeet v3 for English WER, Large v3 against
+TinyASR for Italian CER and Turbo against TinyASR for Portuguese CER. We chose
+the pairs after inspecting the earlier study. The English pair had led under
+different ways of weighting speech sources. The other two pairs were the
+original primary findings. We committed each validation input list before
+decoding that sample. All three tests use kept text, including blank predictions.
+
+\subsection{Assumptions and tests}
+
+Our target is the pooled edit gap on the selected recordings. That finite-sample
+quantity is observed directly. For an additional model of sampling variation,
+we treat client IDs as independent units. A client can be a poor proxy for a person.
+The exact paired test further assumes that the joint distribution is invariant
+to swapping the two systems independently within each pair~\cite{randomization,exact}.
+Two systems can have equal mean errors without satisfying this stronger null.
+
+For the $k$ nonzero $d_i$, we counted all sign assignments whose absolute
+total was at least the observed $|\sum_i d_i|$. Integer subset sums give the
+exact tail including ties. The denominator in Equation~\ref{eq:gap} is constant
+under swaps. We adjusted all three probabilities together by Holm's method at
+family level 0.05~\cite{holm}.
+
+\input{tables/estimates}
+
+\subsection{Uncertainty in the gap}
+
+We resampled paired accounts with replacement 50,000 times per contrast and
+recomputed both sums, resetting the generator to seed 31012027 for each pair. We report percentile intervals
+at 95\% and at $98\frac{1}{3}$\% per comparison. The latter use a Bonferroni allocation
+for approximate family coverage. They address a different question from exchangeability.
+They describe hypothetical repetitions of the empirical account mix. They omit
+uncertainty in corpus selection, training exposure and reference policy.
+
+\input{tables/probabilities}
+
+All three swap tests rejected after adjustment. On individual files, Parakeet v3
+made fewer English word errors on 801 and Turbo on 453. They tied on 2,842.
+Large v3 made fewer Italian character errors on 1,106 files and TinyASR on 412.
+In Portuguese the counts were 462 for Turbo and 183 for TinyASR.
+The planned pairs do not exhaust the alternatives. Parakeet v3 had the lowest
+observed Italian CER and Kirinki Global the lowest Portuguese CER among the
+eligible systems (Appendix~\ref{app:accounts}).
+
+\printbreak

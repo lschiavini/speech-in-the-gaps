@@ -1,28 +1,44 @@
 key	authors	title	venue	link
-whisper	A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey and I. Sutskever	Robust speech recognition via large-scale weak supervision	ICML, PMLR 202, 28492–28518, 2023	https://proceedings.mlr.press/v202/radford23a.html
-noise	M. Barański, J. Jasiński, J. Bartolewska, S. Kacprzak, M. Witkowski and K. Kowalczyk	Investigation of Whisper ASR hallucinations induced by non-speech audio	IEEE ICASSP, 1–5, 2025	https://doi.org/10.1109/ICASSP49660.2025.10890105
-halas	M. Barański, J. Jasiński, J. Bartolewska, M. Witkowski and K. Kowalczyk	HALAS: A human-annotated dataset of hallucinations of modern ASR systems	Interspeech, 6698–6702, 2026	https://doi.org/10.21437/Interspeech.2026-337
-leader	V. Srivastav et al.	Open ASR Leaderboard: Towards reproducible and transparent multilingual and long-form speech recognition evaluation	arXiv:2510.06961, 2025	https://arxiv.org/abs/2510.06961
-norm	K. Manohar and L. G. Pillai	What is lost in normalization? Exploring pitfalls in multilingual ASR model evaluations	EMNLP, 10864–10869, 2024	https://doi.org/10.18653/v1/2024.emnlp-main.607
-release	L. Schiavini	Speech in the Gaps. Local speech recognition experiments and per-call evidence	Research software and data, v2.0.0, commit 6a916dd, 2026	https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857
-jobs	S. Jobs	Commencement address at Stanford University	12 June 2005. Video recording, Internet Archive, item SteveJobsStanfordCollegeSpeech	https://archive.org/details/SteveJobsStanfordCollegeSpeech
-archive	S. Jobs	Commencement address at Stanford University	Make Something Wonderful, Steve Jobs Archive, 2023. Published text	https://book.stevejobsarchive.com/#sid-1136
-libri	V. Panayotov, G. Chen, D. Povey and S. Khudanpur	LibriSpeech: An ASR corpus based on public domain audio books	IEEE ICASSP, 5206–5210, 2015	https://doi.org/10.1109/ICASSP.2015.7178964
-ami	J. Carletta et al.	The AMI meeting corpus: A pre-announcement	Machine Learning for Multimodal Interaction, LNCS 3869, 28–39, 2006	https://doi.org/10.1007/11677482_3
-cv	R. Ardila et al.	Common Voice: A massively-multilingual speech corpus	LREC, 4218–4222, 2020. Corpus version 17 used here	https://aclanthology.org/2020.lrec-1.520/
-ted	A. Rousseau, P. Deléglise and Y. Estève	TED-LIUM: An automatic speech recognition dedicated corpus	LREC, 125–129, 2012	https://aclanthology.org/L12-1405/
-fleurs	A. Conneau et al.	FLEURS: Few-shot learning evaluation of universal representations of speech	IEEE Spoken Language Technology Workshop, 798–805, 2023	https://doi.org/10.1109/SLT54892.2023.10023141
-sinhala	Ransaka	SinhalaASR-test	Hugging Face Datasets, test partition, first shard. Accessed December 2026	https://huggingface.co/datasets/Ransaka/SinhalaASR-test
-esc	K. J. Piczak	ESC: Dataset for environmental sound classification	ACM Multimedia, 1015–1018, 2015. ESC-50 subset	https://doi.org/10.1145/2733373.2806390
-tiny	TinyASR contributors	TinyASR speech recognition library and quantized models	Software and model packs, revision c2e03f2, 2026	https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84
-kirinki	Feanor Labs	Kirinki speech-to-text SDK	Portable C++ backend, revision cafd419, 2026. Kirinki-110M v2 and Kirinki-Global	https://github.com/Feanor-Labs/kirinki/tree/cafd4191917b27dcaf65d9595231d7e828ff85bd
-sherpa	sherpa-onnx contributors	Pretrained speech recognition models	ASR model release, quantized ONNX exports. Accessed December 2026	https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
-parakeet	NVIDIA	Parakeet TDT 0.6B v3	Hugging Face model card. Accessed December 2026	https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
-moonshine	N. Jeffries, E. King, M. Kudlur, G. Nicholson, J. Wang and P. Warden	Moonshine: Speech recognition for live transcription and voice commands	arXiv:2410.15608, 2024	https://arxiv.org/abs/2410.15608
-mlx	MLX contributors	MLX Whisper	Python Package Index, version 0.4.3. Accessed December 2026	https://pypi.org/project/mlx-whisper/0.4.3/
-distil	S. Gandhi, P. von Platen and A. M. Rush	Distil-Whisper: Robust knowledge distillation via large-scale pseudo labelling	arXiv:2311.00430, 2023	https://arxiv.org/abs/2311.00430
-vad	Silero Team	Silero VAD. Pre-trained voice activity detector	Software and ONNX weights, package 6.3. Accessed December 2026	https://github.com/snakers4/silero-vad
-normalizer	Whisper Normalizer contributors	whisper-normalizer	Python Package Index, version 1.1.1. Accessed December 2026	https://pypi.org/project/whisper-normalizer/1.1.1/
-exact	R. Zmigrod, T. Vieira and R. Cotterell	Exact paired-permutation testing for structured test statistics	NAACL-HLT, 4894–4902, 2022	https://doi.org/10.18653/v1/2022.naacl-main.360
-holm	S. Holm	A simple sequentially rejective multiple test procedure	Scandinavian Journal of Statistics, 6(2), 65–70, 1979	https://www.jstor.org/stable/4615733
-blocks	Z. Liu and F. Peng	Statistical testing on ASR performance via blockwise bootstrap	Interspeech, 596–600, 2020	https://doi.org/10.21437/Interspeech.2020-1338
+steering	G. Aparin, V. Popov, T. Sadekova, and A. Yermekova	Whisper hallucination detection and mitigation via hidden representation steering and sparse autoencoders	In Interspeech, Long Track, pages 631–640, 2026.	https://doi.org/10.21437/Interspeech.2026-1989
+cv	R. Ardila et al	Common Voice: A massively-multilingual speech corpus	In LREC, pages 4218–4222, 2020. Corpus version 17 used here.	https://aclanthology.org/2020.lrec-1.520/
+noise	M. Barański, J. Jasiński, J. Bartolewska, S. Kacprzak, M. Witkowski, and K. Kowalczyk	Investigation of Whisper ASR hallucinations induced by non-speech audio	In IEEE ICASSP, pages 1–5, 2025.	https://doi.org/10.1109/ICASSP49660.2025.10890105
+halas	M. Barański, J. Jasiński, J. Bartolewska, M. Witkowski, and K. Kowalczyk	HALAS: A human-annotated dataset of hallucinations of modern ASR systems	In Interspeech, pages 6698–6702, 2026.	https://doi.org/10.21437/Interspeech.2026-337
+ami	J. Carletta et al	The AMI meeting corpus: A pre-announcement	In Machine Learning for Multimodal Interaction, LNCS 3869, pages 28–39, 2006.	https://doi.org/10.1007/11677482_3
+mozmeta	Common Voice contributors	Common Voice scripted speech corpus 17.0. Release metadata	15 March, repository revision 815421e, 2024.	https://github.com/common-voice/cv-dataset/blob/815421ee66e21d5f7a7e304329316c116721b4e2/datasets/scripted-speech/cv-corpus-17.0-2024-03-15.json
+fleurs	A. Conneau et al	FLEURS: Few-shot learning evaluation of universal representations of speech	In IEEE Spoken Language Technology Workshop, pages 798–805, 2023.	https://doi.org/10.1109/SLT54892.2023.10023141
+fractional	W. Dinkelbach	On nonlinear fractional programming	Management Science, 13(7):492–498, 1967.	https://doi.org/10.1287/mnsc.13.7.492
+distilcard	Distil-Whisper contributors	Distil-Whisper Large v3 model card. Training datasets	Hugging Face Models. Accessed December 2026.	https://huggingface.co/distil-whisper/distil-large-v3
+kirinki	Feanor Labs	Kirinki speech-to-text SDK	Portable C++ backend, revision cafd419, 2026. Kirinki-110M v2 and Kirinki-Global.	https://github.com/Feanor-Labs/kirinki/tree/cafd4191917b27dcaf65d9595231d7e828ff85bd
+fixie	Fixie AI	Common Voice 17.0. Portuguese Parquet distribution	Hugging Face Datasets, snapshot 34f78a4. Accessed December 2026.	https://huggingface.co/datasets/fixie-ai/common_voice_17_0/tree/34f78a43893414e7b6e271ba94c1d5e05f18b239/pt
+mirror	fsicoli	Common Voice 17.0 mirror. Portuguese transcript partitions	Hugging Face Datasets, snapshot 8262c16. Accessed December 2026.	https://huggingface.co/datasets/fsicoli/common_voice_17_0/tree/8262c16bf297c87a9cd88c51997c4758ed7a8ba2/transcript/pt
+distil	S. Gandhi, P. von Platen, and A. M. Rush	Distil-Whisper: Robust knowledge distillation via large-scale pseudo labelling	arXiv:2311.00430, 2023.	https://arxiv.org/abs/2311.00430
+significance	A. Gelman and H. Stern	The difference between “significant” and “not significant” is not itself statistically significant	The American Statistician, 60(4):328–331, 2006.	https://doi.org/10.1198/000313006X152649
+randomization	J. Hemerik and J. J. Goeman	Exact testing with random permutations	TEST, 27(4):811–825, 2018.	https://doi.org/10.1007/s11749-017-0571-1
+holm	S. Holm	A simple sequentially rejective multiple test procedure	Scandinavian Journal of Statistics, 6(2):65–70, 1979.	https://www.jstor.org/stable/4615733
+moonshine	N. Jeffries, E. King, M. Kudlur, G. Nicholson, J. Wang, and P. Warden	Moonshine: Speech recognition for live transcription and voice commands	arXiv:2410.15608, 2024.	https://arxiv.org/abs/2410.15608
+jobs	S. Jobs	Commencement address at Stanford University	Internet Archive, video recording, 12 June, 2005. Item SteveJobsStanfordCollegeSpeech.	https://archive.org/details/SteveJobsStanfordCollegeSpeech
+archive	S. Jobs	Commencement address at Stanford University	Make Something Wonderful, Steve Jobs Archive, 2023. Published text.	https://book.stevejobsarchive.com/#sid-1136
+preference	N. R. Koluguri, S. Meister, N. Karpov, P. Żelasko, D. Raj, J. Balam, and B. Ginsburg	Preference-ASR: A preference-aware test set for benchmarking ASR in the era of speech LLMs	In Interspeech, pages 6687–6691, 2026.	https://doi.org/10.21437/Interspeech.2026-728
+bench	T. Lebryk, D. Ayllon, A. Baird, J. P. Cłapa, J. Madsen, and P. Tzirakis	Towards quantifying benchmark optimization in ASR models	arXiv:2608.19936, 2026.	https://arxiv.org/abs/2608.19936
+blocks	Z. Liu and F. Peng	Statistical testing on ASR performance via blockwise bootstrap	In Interspeech, pages 596–600, 2020.	https://doi.org/10.21437/Interspeech.2020-1338
+buffer	A. Mafusalov and S. Uryasev	Buffered probability of exceedance: Mathematical properties and optimization	SIAM Journal on Optimization, 28(2):1077–1103, 2018.	https://doi.org/10.1137/15M1042644
+norm	K. Manohar and L. G. Pillai	What is lost in normalization? Exploring pitfalls in multilingual ASR model evaluations	In EMNLP, pages 10864–10869, 2024.	https://doi.org/10.18653/v1/2024.emnlp-main.607
+multiref	Q. McNamara, M. A. del Río Fernández, N. Bhandari, M. Ratajczak, D. Chen, C. Miller, and M. Jetté	Style-agnostic evaluation of ASR using multiple reference transcripts	arXiv:2412.07937, 2024.	https://arxiv.org/abs/2412.07937
+mlx	MLX contributors	MLX Whisper	Python Package Index, version 0.4.3. Accessed December 2026.	https://pypi.org/project/mlx-whisper/0.4.3/
+parakeet	NVIDIA	Parakeet TDT 0.6B v3	Hugging Face model card. Accessed December 2026.	https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+libri	V. Panayotov, G. Chen, D. Povey, and S. Khudanpur	LibriSpeech: An ASR corpus based on public domain audio books	In IEEE ICASSP, pages 5206–5210, 2015.	https://doi.org/10.1109/ICASSP.2015.7178964
+esc	K. J. Piczak	ESC: Dataset for environmental sound classification	In ACM Multimedia, pages 1015–1018, 2015. ESC-50 subset.	https://doi.org/10.1145/2733373.2806390
+whisper	A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever	Robust speech recognition via large-scale weak supervision	In ICML, PMLR 202, pages 28492–28518, 2023.	https://proceedings.mlr.press/v202/radford23a.html
+sinhala	Ransaka	SinhalaASR-test	Hugging Face Datasets, test partition, first shard. Accessed December 2026.	https://huggingface.co/datasets/Ransaka/SinhalaASR-test
+ted	A. Rousseau, P. Deléglise, and Y. Estève	TED-LIUM: An automatic speech recognition dedicated corpus	In LREC, pages 125–129, 2012.	https://aclanthology.org/L12-1405/
+protocol	L. Schiavini	Speech in the Gaps. Validation plan after review	Dated internal protocol, commit be0c1b4, 2026.	https://github.com/lschiavini/speech-in-the-gaps/blob/be0c1b463fd6a9abe82897948f4f7ec610f2856e/VALIDATION_PLAN.md
+release	L. Schiavini	Speech in the Gaps. Local speech recognition experiments and per-call evidence	Research software and data, v2.0.0, commit 6a916dd, 2026.	https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857
+data	L. Schiavini	Speech in the Gaps. Validation records and analysis software	Reproducibility archive, commit 974914e, 2026.	https://github.com/lschiavini/speech-in-the-gaps/tree/974914e0b4cc7be209d8c639d2baaf3ab8084f8e
+pilot	L. Schiavini	TinyASR vs Whisper on Steve Jobs’ Stanford speech	Pilot comparison, commit e311c9c, 2026.	https://github.com/lschiavini/tinyasr-vs-whisper/tree/e311c9c19159e08253a27a2ff2a1aa7b35f45837
+sherpa	sherpa-onnx contributors	Pretrained speech recognition models	ASR model release, quantized ONNX exports. Accessed December 2026.	https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+vad	Silero Team	Silero VAD. Pre-trained voice activity detector	Software and ONNX weights, package 6.3. Accessed December 2026.	https://github.com/snakers4/silero-vad
+leader	V. Srivastav, S. Zheng, E. Bezzam, E. Le Bihan, N. R. Koluguri, P. Żelasko, S. Majumdar, A. Moumen, and S. Gandhi	Open ASR Leaderboard: Towards reproducible and transparent multilingual and long-form speech recognition evaluation	In Interspeech, pages 6692–6697, 2026.	https://doi.org/10.21437/Interspeech.2026-1902
+tiny	TinyASR contributors	TinyASR speech recognition library and quantized models	Software and model packs, revision c2e03f2, 2026.	https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+dual	H. O. Toyin, S. Umesh, and H. Aldarmaki	What counts as an error? Dual-reference benchmarking for atypical ASR	In Interspeech, pages 4848–4852, 2026.	https://doi.org/10.21437/Interspeech.2026-750
+normalizer	Whisper Normalizer contributors	whisper-normalizer	Python Package Index, version 1.1.1. Accessed December 2026.	https://pypi.org/project/whisper-normalizer/1.1.1/
+exact	R. Zmigrod, T. Vieira, and R. Cotterell	Exact paired-permutation testing for structured test statistics	In NAACL-HLT, pages 4894–4902, 2022.	https://doi.org/10.18653/v1/2022.naacl-main.360

@@ -1,0 +1,74 @@
+\section{Where the words disappear}
+
+\subsection{The same pause in 30 fresh processes}
+
+We extracted seconds 332.46 to 337.64 of the recorded Stanford
+address~\cite{jobs}. Each of 30 fresh processes decoded the identical samples
+with a different seed. Each replay matched the saved filtered-text digest and
+decoder trace. Under the original word policy, Turbo returned words in 28 runs.
+The filter removed every scoring word in 27 of them. In the remaining run it
+kept all 157 words (Figure~\ref{fig:pause}). Every final no-speech score was at most 0.6. In 29 runs the final mean log probability fell below $-1$. These are
+repeated computations on one deliberately selected pause.
+
+\input{figures/pause}
+
+\subsection{Which condition removed text?}
+
+The two requirements acted differently on the new controls (Table~\ref{tab:sounds}).
+For Turbo, the log-probability rule alone reproduced the combined result on all
+70 files. The no-speech rule alone left every return unchanged. Large v3 showed
+the opposite pattern. In the earlier 30 controls, 14 of Turbo's 15 changed strings
+failed only the log-probability requirement, and one had undefined confidence.
+All 15 changes for Large v3 followed the no-speech requirement.
+
+\input{tables/sounds}
+
+A separate historical check used digital zeros for 1, 3, 5 and 10 seconds.
+Turbo and Distil each kept two scoring words at every duration. Large v3
+kept none. All ten systems kept 20 words on an eight-second speech control.
+These fixed probes verify behavior on known inputs without estimating a
+frequency of failure in the field.
+
+\printbreak
+\section{The cost of withholding an answer}
+\label{sec:cost}
+
+\subsection{Frequency and volume give different answers}
+
+Turbo kept
+words on only four of 26 typing recordings. Yet two of those recordings accounted
+for 249 of the 319 words it kept across all classes. Clapping yielded a very
+different pattern. Twenty of 22 clips still produced words, with only 40 words
+in total (Table~\ref{tab:classes}). Counting interruptions and counting words therefore describe different costs.
+
+\input{tables/classes}
+
+\subsection{An empty answer incurs one deletion per reference unit}
+
+A change in the displayed string need not remove all normalized words.
+For a previously nonempty output that becomes empty, the change in edits is
+exactly $n_i-E_{\mathrm{returned},i}$. If the expression is positive, blanking
+the output makes the score worse. Long, repetitive outputs can make it negative.
+This comparison does not require choosing among tied alignments.
+
+In the earlier English follow-up, the rule emptied two of 109 Turbo outputs.
+One had 12 edits in 12 words and no aligned matches. The other had three
+edits in four words and one aligned match on the chosen edit path. Their joint
+cost rose from 15 to 16 edits. On the full sample the new English scoring rule
+gave 93 edits before filtering and 94 after it. Counting the 16 reference words
+as correctly recognized text lost would overstate the damage.
+
+A separate Silero voice activity detector~\cite{vad} rejected none of the 109
+English follow-up inputs. Its decisions concern whole clips and cannot replace
+human judgments of speech presence.
+
+\input{tables/cost}
+
+Turbo emptied 28 English outputs in validation. Five became worse, thirteen
+tied and ten improved. In total, those 28 answers went from 417 edits to 254.
+On Italian and Portuguese recordings the same rule emptied 16 Turbo outputs.
+Fifteen became worse. The change added 65 Italian and 56 Portuguese character
+errors. A reduction in pooled English WER can coexist with a loss on individual
+recordings and a higher error rate in another language.
+
+\printbreak

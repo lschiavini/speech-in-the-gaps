@@ -1,0 +1,33 @@
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt,inner sep=0pt]
+\path[use as bounding box] (0,0) rectangle (388,160);
+\draw[line width=0.7pt] (23.000,138.000) -- (110.000,20.000);
+\draw[line width=0.7pt] (110.000,20.000) -- (197.000,138.000);
+\draw[line width=0.7pt] (23.000,138.000) -- (197.000,138.000);
+\draw[line width=1.15pt] (42.490,111.565) -- (164.301,93.650);
+\node[anchor=center,font={\sffamily\fontsize{8.5}{10}\selectfont\bfseries}] at (110.000,7.000) {Common Voice};
+\node[anchor=center,font={\sffamily\fontsize{8.5}{10}\selectfont\bfseries}] at (23.000,151.000) {FLEURS};
+\node[anchor=center,font={\sffamily\fontsize{8.5}{10}\selectfont\bfseries}] at (197.000,151.000) {TED};
+\node[anchor=center,font={\sffamily\fontsize{8.5}{10}\selectfont\bfseries}] at (110.000,65.000) {Parakeet v3};
+\node[anchor=center,font={\sffamily\fontsize{8.5}{10}\selectfont\bfseries}] at (145.000,119.000) {Turbo};
+\draw[line width=0.85pt,fill=white] (110.000,98.667) circle[radius=1.8pt];
+\draw[line width=0.85pt,fill=black] (62.210,125.693) circle[radius=2.2pt];
+\node[anchor=west,font={\sffamily\fontsize{9}{10}\selectfont\bfseries}] at (231.000,23.000) {WER on the same 109 files};
+\draw[line width=0.5pt] (230.000,33.000) -- (386.000,33.000);
+\draw[line width=0.85pt,fill=white] (234.000,49.000) circle[radius=1.8pt];
+\node[anchor=west,font={\sffamily\fontsize{9}{10}\selectfont\bfseries}] at (244.000,49.000) {Equal source weights};
+\node[anchor=west,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (244.000,64.000) {Parakeet v3};
+\node[anchor=east,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (385.000,64.000) {6.71\%};
+\node[anchor=west,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (244.000,76.000) {Turbo};
+\node[anchor=east,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (385.000,76.000) {6.79\%};
+\draw[line width=0.85pt,fill=black] (234.000,102.000) circle[radius=2.2pt];
+\node[anchor=west,font={\sffamily\fontsize{9}{10}\selectfont\bfseries}] at (244.000,102.000) {Pooled words};
+\node[anchor=west,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (244.000,117.000) {Parakeet v3};
+\node[anchor=east,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (385.000,117.000) {4.91\%};
+\node[anchor=west,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (244.000,129.000) {Turbo};
+\node[anchor=east,font={\sffamily\fontsize{8.5}{10}\selectfont}] at (385.000,129.000) {4.44\%};
+\end{tikzpicture}
+\caption{Each point assigns weights to the three sources, with all weight on one source at each vertex. The line marks a tie under the revised English word policy. Moving weight toward Common Voice changes the minimizing system.}
+\label{fig:mixture}
+\end{figure}

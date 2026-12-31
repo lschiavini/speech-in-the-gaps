@@ -1,0 +1,55 @@
+\readerbreak
+\subsection{How many comparisons can one file change at once?}
+\label{sec:shared}
+
+There are two ways to read a claim about a single bad reference. One can search
+for a different file for each comparison, or require the same file and the same
+correction for all systems. We added this distinction after the panel analysis.
+For the 25 reversals on new recordings, the answers are 24 and three respectively
+(Table~\ref{tab:shared}). This calculation concerns arbitrary replacements of
+one entire normalized sequence. It does not estimate the frequency of errors
+in the archive.
+
+\input{tables/shared}
+
+\paragraph{An upper bound using a common target.}
+Fix a file with original reference $R$, TinyASR output $T$ and rival outputs
+$A_j$. Let $E$ denote unit-cost edit distance and put
+$t=E(T,R)$, $e_j=E(A_j,R)$ and $c_j=E(A_j,T)$. Let $D_j$ be the rival's
+total edit count minus TinyASR's in the sample containing this file.
+Without the file the gap in edits is $B_j=D_j-e_j+t$. Omitting the
+file erases a strict lead exactly when $D_j B_j\leq 0$.
+
+With a replacement reference $X$, put $u_j=E(A_j,X)-E(T,X)$ and
+$y=E(X,R)-E(X,T)$. The gap becomes $B_j+u_j$.
+The triangle inequality gives
+\begin{equation}
+  |y|\leq t,\qquad |u_j|\leq c_j,\qquad |u_j-y|\leq e_j .
+\end{equation}
+The last inequality follows because $u_j-y=E(A_j,X)-E(R,X)$.
+Every rival faces the same value of $y$. For a positive original gap,
+erasing the lead requires $B_j\leq c_j$ and $y\leq e_j-B_j$.
+For a negative original gap it requires $B_j\geq -c_j$ and
+$y\geq -e_j-B_j$.
+
+These conditions give each feasible rival a closed interval inside $[-t,t]$.
+Count how many intervals contain each left endpoint and take the largest
+count across endpoints and files. This bounds the number of comparisons that
+can change together. For example, on one Polish file in the pooled follow-up,
+Kirinki Global requires $y\leq -5$ while Large v3 requires $y\geq 15$.
+Each lead is individually vulnerable. A single reference cannot erase both.
+
+\paragraph{An attainable lower bound.}
+An overlap need not correspond to any string. To establish attainability we
+also set $X=T$ on each candidate file in turn. This gives $u_j=c_j$ for
+all rivals at once. The best such count matched the upper bound for each
+of the three collections in Table~\ref{tab:shared}. This equality need
+not hold for other predictions.
+
+On one new Spanish file, choosing this common reference moves the total
+gaps for Kirinki Global, Parakeet v3 and Whisper Small from $-37,-22,-19$
+to $+29,+34,+47$ edits respectively. All three reversals disappear.
+The example certifies a mathematical bound. It provides no reason to
+prefer a model's output to the published transcription.
+
+\printbreak

@@ -1,5 +1,7 @@
 # Corrections to the first release
 
+> This document describes discovery and the original follow-up. For the later validation see the [revised paper](paper/README.md), [response to review](REVISION.md) and [new runbook](validation/README.md).
+
 The [original report](https://github.com/lschiavini/speech-in-the-gaps/tree/79b3639) described 29 silent runs. That wording was wrong. Two library returns had zero scoring words after normalization, even though each had a nonempty string. The project’s additional filter removed all scoring words from another 27. Only one retained words.
 
 ## Where the words went

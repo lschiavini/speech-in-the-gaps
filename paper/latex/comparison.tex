@@ -1,0 +1,62 @@
+\section{How often did the order change?}
+\label{sec:dependence}
+
+The original multilingual question paired each eligible rival with TinyASR.
+This yields 252 comparisons across 71 panels. Kurmanji, Sorani, Kyrgyz and Odia
+have only TinyASR observations. Each sign describes one pair in one panel.
+It says nothing about the order among TinyASR's rivals.
+
+\subsection{The limit imposed by twelve recordings}
+
+The original primary family used two-sided paired swaps with Holm correction.
+Of the 252 comparisons, 233 had just twelve files. Even unanimous nonzero
+differences give a minimum probability of $2/2^{12}=0.0004883$. After all
+19 larger comparisons were hypothetically rejected, the next threshold would
+still be $0.05/233=0.0002146$. Holm must stop at or before that step. Thus
+233 comparisons were incapable of rejection by design.
+
+Only the Italian and Brazilian Portuguese results passed in the primary half.
+Neither passed in the reserve. The Portuguese gap remained negative, at
+$-2.00$ and $-0.94$ points respectively. Its reserve probability was 0.00311
+before adjustment and 0.433 after it. A change in significance does not test
+whether the gaps differ~\cite{significance}. We make no claim of such a change.
+The Italian sign is sensitive to one formatting choice (Section~\ref{sec:labels}).
+
+\input{tables/stability}
+
+\subsection{How exceptional was the observed split?}
+
+The 52 reversals between halves occurred in 22 panels. Considering each pair
+separately, 37 could be erased by dropping one recording. A single common
+omission could erase at most four. For every reversal, at least one half's unadjusted
+95\% paired clip bootstrap interval included zero. We calculated the fraction
+of all balanced splits with opposite signs separately for each contrast
+(Appendix~\ref{app:proof}). Their sum gives 43.44 expected reversals. Across
+10,000 random splits, shared within each panel, the middle 95\% of totals ran
+from 34 to 53. This range describes repartitioning the same recordings.
+
+\subsection{What is independent?}
+
+The pooled follow-up had known speaker groups for just 15 contrasts. Swapping
+whole groups in those 15 and retaining file swaps in the other 237 reduced the
+exploratory Holm count from 119 to 106. All 13 previously rejected comparisons
+among the 15 lost that status. This sensitivity leaves the remaining dependence
+unresolved~\cite{blocks}.
+
+Of 373 FLEURS prompt IDs, 303 occurred in both original halves across languages.
+None repeated within a panel. The new panels used 398 prompt IDs, 349 of which
+also appeared in the original follow-up somewhere else. We report descriptive
+counts and avoid treating languages as independent trials.
+
+\paragraph{New recordings.}
+Against the pooled follow-up, 225 comparisons kept their direction and 25
+reversed across 19 panels. Fourteen switched in favor of a rival and eleven
+in favor of TinyASR. The other two had been ties. Sample size and prompt
+selection both changed, so the comparison cannot isolate either factor.
+
+For each reversal we took the smaller absolute gap across its two samples.
+The median was 0.24 points. Considering each pair separately, 16 of these
+25 reversals could be erased by one omission. Only two could be erased
+at once by a common omission (Section~\ref{sec:shared}).
+
+\printbreak

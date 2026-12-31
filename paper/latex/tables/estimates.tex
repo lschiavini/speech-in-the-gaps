@@ -1,0 +1,17 @@
+\begin{table}[!htb]
+\centering
+\caption{Prespecified kept-text comparisons. The counts A and B are edits by the first and second system respectively. English uses reference words, the other two rows characters. The signed gap is A minus B in percentage points.}
+\label{tab:estimates}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Locale & Comparison & Clients & Units & A & B & Gap \\
+\midrule
+English & Turbo vs. Parakeet v3 & 4,096 & 39,027 & 4,033 & 3,248 & +2.01 \\
+Italian & Large v3 vs. TinyASR & 3,770 & 203,555 & 4,538 & 6,320 & $-$0.88 \\
+Portuguese & Turbo vs. TinyASR & 1,968 & 71,897 & 2,047 & 2,837 & $-$1.10 \\
+\bottomrule
+\end{tabular*}
+\end{table}

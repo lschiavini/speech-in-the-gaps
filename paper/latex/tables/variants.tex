@@ -1,0 +1,17 @@
+\begin{table}[!htb]
+\centering
+\caption{Paired gaps in points. Equal gives every file the same weight. Returned uses the text before filtering. The last column uses an alternative scoring rule on kept text. The Portuguese comparison changes units.}
+\label{tab:variants}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrlr@{}}
+\toprule
+Locale & Kept & Equal & Returned & Alternative & Alt. gap \\
+\midrule
+English & +2.01 & +2.09 & +2.43 & Old word rule & +2.01 \\
+Italian & $-$0.88 & $-$0.99 & $-$0.86 & Expand dollars & $-$0.88 \\
+Portuguese & $-$1.10 & $-$0.88 & $-$1.18 & Word units & $-$3.31 \\
+\bottomrule
+\end{tabular*}
+\end{table}

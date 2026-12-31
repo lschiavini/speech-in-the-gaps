@@ -1,21 +1,17 @@
 \begin{table}[!htb]
 \centering
-\caption{Panels with lower CER for TinyASR in the primary half, reserve and pooled sample. The last two
-columns count pooled ties and panels favoring the rival. See Appendix~\ref{sec:panels} for
-individual rates.}
+\caption{Direction of 252 paired character comparisons. A reversal means opposite nonzero signs. A tie in either sample takes precedence. Pooled combines the original primary and reserve.}
 \label{tab:stability}
 \small
-\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
- & & \multicolumn{3}{c}{TinyASR lower} & \multicolumn{2}{c}{Pooled} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-7}
-Rival & Shared & Primary & Reserve & Pooled & Ties & Rival lower \\
+Samples & Same & Reversed & Tie \\
 \midrule
-Kirinki Global & 12 & 4 & 7 & 4 & 0 & 8 \\
-Parakeet v3 & 24 & 13 & 16 & 14 & 0 & 10 \\
-Whisper Small & 70 & 66 & 67 & 69 & 0 & 1 \\
-Whisper Turbo & 71 & 48 & 54 & 48 & 0 & 23 \\
-Whisper Large v3 & 71 & 43 & 54 & 46 & 2 & 23 \\
+Discovery to primary & 200 & 49 & 3 \\
+Primary to reserve & 199 & 52 & 1 \\
+Pooled to new panels & 225 & 25 & 2 \\
 \bottomrule
 \end{tabular*}
 \end{table}
