@@ -4,7 +4,7 @@ What does a speech recognizer hear when the speaker stops? This study began with
 
 **Correction.** We previously described 29 of 30 Whisper Turbo replays as silent. MLX actually returned normalized words in 28. An extra confidence filter in our code removed every scoring word in 27 of those 28 returns. [All 30 paired replays](evidence/filter-replay.jsonl) matched the original filtered text digests and decoder traces. This was a deliberately selected pause. It cannot estimate a failure rate on other recordings.
 
-**Scientific preprint** &nbsp; [PDF](paper/Speech-in-the-Gaps.pdf) · [Download HTML](https://github.com/lschiavini/speech-in-the-gaps/raw/refs/heads/main/paper/Speech-in-the-Gaps.html) · [References](paper/references.tsv) · [Build the manuscript](paper/README.md)
+**Scientific preprint** &nbsp; [LaTeX PDF](paper/Speech-in-the-Gaps.pdf) · [Source](paper/latex) · [Tablet PDF](paper/Speech-in-the-Gaps-tablet.pdf) · [Download HTML](https://github.com/lschiavini/speech-in-the-gaps/raw/refs/heads/main/paper/Speech-in-the-Gaps.html) · [References](paper/references.tsv) · [Build the manuscript](paper/README.md)
 
 [32-page reader edition](edition/Speech-in-the-Gaps.pdf) · [Results and limitations](FINDINGS.md) · [Corrections](CORRECTIONS.md) · [Frozen plan](PLAN.md) · [Methods](METHODOLOGY.md) · [Reproduction](REPRODUCIBILITY.md)
 

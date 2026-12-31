@@ -1,4 +1,4 @@
-"""Render the self-contained article and typeset the same source with Chromium."""
+"""Build the standalone HTML and the 20-page tablet PDF with Chromium."""
 
 import csv
 import json
@@ -541,7 +541,7 @@ def print_pdf(src):
         )
         if proc.returncode or not pdf.is_file():
             raise RuntimeError(proc.stderr[-800:])
-        finalize_pdf(pdf, src.with_suffix(".pdf"))
+        finalize_pdf(pdf, HERE / (STEM + "-tablet.pdf"))
 
 
 if __name__ == "__main__":

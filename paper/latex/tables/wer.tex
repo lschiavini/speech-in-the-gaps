@@ -1,0 +1,27 @@
+\begin{table}[!htb]
+\centering
+\caption{Word error rates (\%) after filtering where applicable. Stanford gives the median of 30 passes.
+Discovery English has 1,349 words. New English and Brazilian Portuguese have 2,084 and 1,771.
+Equal weight averages the three new English source rates. A dash marks an untested pair.}
+\label{tab:wer}
+\small
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Discovery} & \multicolumn{2}{c}{New English} & Brazilian \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Pipeline & Stanford & English & Pooled & Equal weight & Portuguese \\
+\midrule
+TinyASR & 1.74 & 8.01 & 9.31 & 10.99 & 7.23 \\
+Parakeet 110M & 1.13 & 6.15 & 8.21 & 9.79 & --- \\
+Moonshine Base & 5.90 & 7.34 & 15.88 & 18.07 & --- \\
+Kirinki 110M v2 & 2.17 & 5.93 & 8.35 & 10.26 & --- \\
+Kirinki Global & 1.17 & 5.41 & 6.38 & 8.22 & 5.53 \\
+Parakeet v3 & 0.91 & 4.23 & 6.53 & 7.45 & 5.19 \\
+\midrule
+Whisper Small & 1.65 & 6.89 & 7.58 & 9.02 & 8.58 \\
+Distil Large v3 & 1.21 & 5.04 & 7.87 & 8.80 & --- \\
+Whisper Turbo & 1.04 & 6.08 & 6.14 & 7.71 & 4.35 \\
+Whisper Large v3 & 1.21 & 13.71 & 6.19 & 7.67 & 4.46 \\
+\bottomrule
+\end{tabular*}
+\end{table}

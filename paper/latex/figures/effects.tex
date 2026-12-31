@@ -1,0 +1,37 @@
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\small]
+  \node[anchor=west,font=\sffamily\small\bfseries] at (0,152) {Italian (Large v3)};
+  \node[anchor=west,font=\sffamily\small\bfseries] at (0,79) {Brazilian Portuguese (Turbo)};
+  \node at (285,152) {$\Delta$ CER [95\% CI]};
+  \node[anchor=east] at (395,152) {Holm $p$};
+  \foreach \n in {-4,-3,-2,-1,0,1}{
+    \foreach \base in {20,93}
+      \draw[black!35,thin,densely dotted] ({193+32*\n},\base) -- ++(0,49);
+    \node at ({193+32*\n},10) {$\n$};
+  }
+  \foreach \base in {20,93} \draw (193,\base) -- ++(0,49);
+  % y, label, estimate, lower and upper limits, formatted estimate and CI, adjusted p.
+  \newcommand{\contrast}[7]{%
+    \node[anchor=west] at (0,#1) {#2};
+    \draw[thick] ({193+32*#4},#1) -- ({193+32*#5},#1);
+    \foreach \z in {#4,#5} \draw[semithick] ({193+32*\z},#1-3) -- ++(0,6);
+    \fill ({193+32*#3},#1) circle[radius=2.2pt];
+    \node at (285,#1) {$#6$};
+    \node[anchor=east] at (395,#1) {$#7$};
+  }
+  % Rows from evidence/contrasts.csv. Pooled is the expanded sample.
+  \contrast{134}{Primary}{-0.9243}{-1.2737}{-0.6033}{-0.92\;[-1.27,-0.60]}{0.00024}
+  \contrast{117}{Reserve}{0.0212}{-0.4629}{0.775}{+0.02\;[-0.46,+0.78]}{1}
+  \contrast{100}{Pooled}{-0.4374}{-0.7757}{0}{-0.44\;[-0.78,0.00]}{1}
+  \contrast{61}{Primary}{-2.001}{-3.9403}{-0.7445}{-2.00\;[-3.94,-0.74]}{0.0273}
+  \contrast{44}{Reserve}{-0.9392}{-1.5181}{-0.3917}{-0.94\;[-1.52,-0.39]}{0.433}
+  \contrast{27}{Pooled}{-1.4501}{-2.4106}{-0.7581}{-1.45\;[-2.41,-0.76]}{0.000082}
+  \node at (145,-6) {Difference from TinyASR (percentage points)};
+\end{tikzpicture}
+\caption{The two primary comparisons that passed Holm correction. Values left of zero
+favor the named Whisper model over TinyASR. Each half contains 36 recordings per language.
+The bars give unadjusted paired 95\% bootstrap intervals. We adjusted exact $p$ values
+separately across the 252 comparisons in each sample.}
+\label{fig:effects}
+\end{figure}

@@ -1,0 +1,28 @@
+\begin{table}[!htb]
+\centering
+\caption{Speech and sound controls. Positive clips contain at least one scoring word. The first four
+columns cover 30 sounds. The last counts nonempty transcripts reduced to zero normalized
+characters on 109 English speech clips. Only the final four pipelines use the additional
+filter.}
+\label{tab:sounds}
+\small
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Positive clips} & \multicolumn{2}{c}{Total words} & Speech clips \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Pipeline & Returned & Kept & Returned & Kept & emptied \\
+\midrule
+TinyASR & 0 & 0 & 0 & 0 & 0 \\
+Parakeet 110M & 0 & 0 & 0 & 0 & 0 \\
+Moonshine Base & 0 & 0 & 0 & 0 & 0 \\
+Kirinki 110M v2 & 0 & 0 & 0 & 0 & 0 \\
+Kirinki Global & 3 & 3 & 15 & 15 & 0 \\
+Parakeet v3 & 0 & 0 & 0 & 0 & 0 \\
+\midrule
+Whisper Small & 18 & 5 & 481 & 10 & 0 \\
+Distil Large v3 & 26 & 14 & 63 & 37 & 0 \\
+Whisper Turbo & 30 & 15 & 242 & 23 & 2 \\
+Whisper Large v3 & 19 & 4 & 256 & 7 & 1 \\
+\bottomrule
+\end{tabular*}
+\end{table}

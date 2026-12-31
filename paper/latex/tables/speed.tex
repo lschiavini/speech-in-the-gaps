@@ -1,0 +1,28 @@
+\begin{table}[!htb]
+\centering
+\caption{Single-worker timings. The first call includes construction and excludes Python startup,
+downloads and audio loading. Warm median and 95th percentile summarize 36 calls. Larger
+multiples of real time indicate faster throughput.}
+\label{tab:speed}
+\normalsize
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & First call & \multicolumn{2}{c}{Warm calls (ms)} & Throughput \\
+\cmidrule(lr){3-4}
+Pipeline & (ms) & Median & 95th pct. & (real time) \\
+\midrule
+TinyASR & 207 & 141.4 & 232.2 & 41.3$\times$ \\
+Parakeet 110M & 439 & 42.9 & 122.0 & 107.8$\times$ \\
+Moonshine Base & 599 & 64.0 & 289.7 & 53.1$\times$ \\
+Kirinki 110M v2 & 121 & 32.3 & 90.8 & 146.5$\times$ \\
+Kirinki Global & 260 & 110.0 & 320.1 & 40.3$\times$ \\
+Parakeet v3 & 1537 & 90.2 & 257.2 & 52.7$\times$ \\
+Whisper Small & 549 & 98.7 & 205.8 & 50.0$\times$ \\
+Distil Large v3 & 997 & 360.4 & 469.5 & 16.2$\times$ \\
+Whisper Turbo & 595 & 499.1 & 620.6 & 12.5$\times$ \\
+Whisper Large v3 & 1576 & 620.5 & 995.0 & 9.1$\times$ \\
+\midrule
+TinyASR resident & 463 & 55.4 & 145.1 & 98.0$\times$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
