@@ -10,7 +10,7 @@ import numpy as np
 
 from checks import NAMES, WHISPER
 
-from . import ablation
+from . import ablation, choices
 from .estimates import effect, tests
 from .retrospective import char_options
 from .tables import (
@@ -468,6 +468,7 @@ def build(arm, raw=BASE, out=OUT, old=BASE.parent):
     roster = manifest(arm, BASE if raw == OUT else raw, old)
     denoms = {}
     data, rates, costs, checks = {}, [], [], []
+    replays = {}
     modes = old_modes(old)
     partials = []
     main_count = diag_count = 0
@@ -480,6 +481,7 @@ def build(arm, raw=BASE, out=OUT, old=BASE.parent):
         main_count += len(main)
         diag_count += len(diag)
         data[name] = main
+        replays[name] = diag
     write_csv(out / (arm + "-ablation.csv"), partials)
     write_csv(out / (arm + "-scores.csv"), rates)
     write_csv(out / (arm + "-filter.csv"), costs)
@@ -488,6 +490,8 @@ def build(arm, raw=BASE, out=OUT, old=BASE.parent):
         account_effects(data, roster, out)
     if arm == "panels":
         panel_effects(data, roster, old, out)
+    if arm in ("accounts", "panels"):
+        choices.calculate(arm, data, replays, roster, out)
     result = {
         "arm": arm,
         "files": len(roster),

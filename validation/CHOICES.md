@@ -21,3 +21,7 @@ We also ask a narrower question about computational variability on the observed 
 For the three planned account comparisons and all 252 multilingual pairs, report how many files have diagnostics, how many offer a distinct edit difference, the observed total, the minimum and maximum possible totals, the number of distinct reachable totals and whether a tie or opposite sign is reachable. Retain pairs with no diagnostics and make the absence explicit. Use English word errors for the English account pair and character errors for all others.
 
 This construction allows different replays on different files. Some combinations may never occur in one decoder process. The range is exact for the specified set of choices. It cannot bound other seeds, untested positions, different hardware or unrestricted reruns. No replay replaces a main call. We do not put a probability distribution over the alternatives or recompute a significance test on a selected endpoint.
+
+## What the account replays show
+
+[Account replay bounds](../evidence/validation/accounts-replay-bounds.csv) cover 128 English, 120 Italian and 60 Portuguese files for the three planned pairs, respectively. Every repeat on those files produced the original number of edits in the tested unit. Four kept strings changed among the [1,052 reverse-versus-uncompiled comparisons](../evidence/validation/accounts-replays.csv) across all systems and locales. These came from Small on Italian and Portuguese, and Distil and Large v3 on English. None belonged to a planned pair for that locale.

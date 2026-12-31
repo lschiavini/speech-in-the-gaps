@@ -12,6 +12,7 @@ import numpy as np
 
 from validation import (
     ablation,
+    choices,
     estimates,
     grouped,
     mixture,
@@ -88,6 +89,72 @@ class Unobserved(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             list(unobserved.scale_curve([1, 1], [1, 0]))
+
+
+class MeasurementChoices(unittest.TestCase):
+    def test_scoring_uses_the_same_positive_denominators(self):
+        # Rate over all words and mean over recordings favor opposite systems.
+        left = [[2, 2, 0, 0, 1], [12, 12, 0, 0, 1]]
+        right = [[2, 2, 0, 0, 0], [12, 12, 0, 0, 4]]
+        pooled = choices.gap(left, right)
+        equal = choices.gap(left, right, "equal")
+        self.assertEqual((pooled, equal), (F(-100, 7), F(25, 2)))
+        self.assertEqual(choices.classify(pooled, equal), "reverse")
+        self.assertEqual(choices.classify(pooled, 0), "tie")
+        self.assertEqual(choices.classify(equal, F(1, 10**35)), "same")
+        self.assertEqual(choices.classify(equal, -F(1, 10**35)), "reverse")
+        with self.assertRaises(ValueError):
+            choices.gap(left, list(reversed(right)))
+        with self.assertRaises(ValueError):
+            choices.gap([], [])
+        with self.assertRaises(ValueError):
+            choices.gap([[0] * 5], [[0] * 5])
+
+    def test_observed_choices_include_both_ends_but_can_skip_zero(self):
+        cases = [
+            [{3, -2}, {1, 2}, {5}],
+            [{2, 4, 7}, {-3}],
+            [{0}],
+            [{-11, -1}, {4}],
+            [{-1, 1}, {-1, 1}],
+        ]
+        for opts in cases:
+            self.assertEqual(
+                choices.reachable(opts), {sum(row) for row in itertools.product(*opts)}
+            )
+        self.assertNotIn(0, choices.reachable([{-11, -1}, {4}]))
+        with self.assertRaises(ValueError):
+            choices.reachable([{1}, set()])
+
+    def test_partially_repeated_pair(self):
+        def call(i, e):
+            return {"id": i, "kept": {"cer": [7, 7, 0, 0, e]}}
+
+        data = {
+            "a": {"i": call("i", 1), "j": call("j", 4)},
+            "b": {"i": call("i", 3), "j": call("j", 5)},
+        }
+        diag = {
+            "a": {("reverse", "i"): call("i", 7), ("stream", "i"): call("i", 1)},
+            "b": {},
+        }
+
+        def result():
+            return choices.replay("fr", "a", "b", "cer", ["i", "j"], data, diag)
+
+        r = result()
+        self.assertEqual(
+            (r["with_diagnostics"], r["distinct_choices"], r["units"]), (1, 1, 14)
+        )
+        self.assertEqual(
+            (r["observed"], r["min"], r["max"], r["reachable"]), (-3, -3, 3, 2)
+        )
+        self.assertEqual((r["opposite_possible"], r["tie_possible"]), (1, 0))
+        diag["b"] = {("reverse", "i"): call("i", 6), ("stream", "i"): call("i", 0)}
+        self.assertEqual(result()["tie_possible"], 1)
+        del diag["a"]["stream", "i"]
+        with self.assertRaises(ValueError):
+            result()
 
 
 class GroupedAssignments(unittest.TestCase):
