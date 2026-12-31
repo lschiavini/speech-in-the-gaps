@@ -81,6 +81,7 @@ validation-inputs:
 	$(PY) -m validation.overlap
 	$(PY) -m validation.archive_audit
 	$(PY) -m validation.partitions --cached
+	$(PY) -m validation.fields --cached --verify-scorer
 validation-decode:
 	$(PY) -m validation.run cpu sounds accounts panels
 	$(PY) -m validation.run mlx sounds accounts panels

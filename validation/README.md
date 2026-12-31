@@ -15,7 +15,7 @@ uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.robus
 uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.results sounds
 ```
 
-The [archive audit](ARCHIVE.md) checks a discrepancy between two Portuguese distributions. Its first check uses only the Python standard library. Its second also uses PyArrow and Requests.
+The [field inventory](FIELDS.md) checks 204 FLEURS metadata files. The [archive audit](ARCHIVE.md) checks a discrepancy between two Portuguese distributions. Its first check uses only the Python standard library. Its second also uses PyArrow and Requests.
 
 The model-free scripts read [per-call evidence](../evidence/validation) and write summaries under `results/validation/`. They never invoke the recognizers. The local scoring code also checks each edit distance with a separate dynamic program. Both scorers share the normalization policy. The text alternatives test that policy separately.
 

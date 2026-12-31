@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from validation import ablation, estimates, mixture, robustness, unobserved
+from validation import ablation, estimates, mixture, recheck, robustness, unobserved
 from validation.results import check_call, manifest
 from validation.tables import (
     EMPTY,
@@ -83,6 +83,24 @@ class Unobserved(unittest.TestCase):
 
 
 class Enumeration(unittest.TestCase):
+    def test_signed_convolution_against_exhaustive_signs(self):
+        for n in range(6):
+            for v in itertools.combinations_with_replacement(range(-3, 4), n):
+                nonzero = [x for x in v if x]
+                tails = sum(
+                    abs(sum(t * x for t, x in zip(sign, nonzero, strict=True)))
+                    >= abs(sum(v))
+                    for sign in itertools.product((-1, 1), repeat=len(nonzero))
+                )
+                self.assertEqual(recheck.probability(v), (tails, 2 ** len(nonzero)))
+        self.assertEqual(recheck.probability([1] * 1400), (2, 2**1400))
+        self.assertEqual(
+            recheck.corrected([F(1, 20), F(1, 40), F(1, 40)]), [F(3, 40)] * 3
+        )
+        self.assertEqual(
+            recheck.corrected([F(1), F(1, 20), F(1, 50)]), [F(1), F(1, 10), F(3, 50)]
+        )
+
     def test_all_sign_flips(self):
         for v in [
             [],
@@ -397,6 +415,46 @@ class Audits(unittest.TestCase):
             (out / "overlap-records.json").write_text(json.dumps(overlap))
             with self.assertRaises(ValueError):
                 audit(out, out)
+
+    def test_field_inventory_coverage_and_bad_counts(self):
+        import shutil
+
+        from validation import fields
+        from validation.tables import BASE, write_csv
+
+        rows = fields.validate()
+        self.assertEqual(
+            sum(
+                int(r["readings"])
+                for (q, a, b), r in rows.items()
+                if a == "test" and b == "all"
+            ),
+            51920,
+        )
+        self.assertEqual(
+            sum(
+                int(r["character"])
+                for (q, a, b), r in rows.items()
+                if a == "test" and b == "all"
+            ),
+            2070,
+        )
+        self.assertEqual(
+            [
+                rows["en", "test", "all"][k]
+                for k in ("legacy", "lexical", "lexical_prompts")
+            ],
+            ["74", "2", "1"],
+        )
+        self.assertEqual(rows["en", "test", "study"]["lexical"], "0")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for name in ("source-audit.json", "panels.jsonl", "overlap-records.json"):
+                shutil.copy(BASE / name, out / name)
+            rows["sr", "test", "study"]["character"] = "0"
+            write_csv(out / "field-inventory.csv", rows.values())
+            with self.assertRaises(ValueError):
+                fields.validate(out)
 
     def test_second_distribution_requires_consistent_matches(self):
         import json

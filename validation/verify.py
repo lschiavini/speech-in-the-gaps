@@ -7,7 +7,7 @@ from pathlib import Path
 
 from checks import NAMES
 
-from . import anchors, exposure, results, retrospective, robustness, unobserved
+from . import anchors, exposure, fields, results, retrospective, robustness, unobserved
 from .tables import BASE, groups, json_lines, read_csv, require
 
 ARMS = ("sounds", "accounts", "panels")
@@ -40,6 +40,7 @@ def source_files(arms=ARMS):
     yield "model-files.csv"
     yield "archive-audit.json"
     yield "pt-partitions.json"
+    yield "field-inventory.csv"
     yield "overlap-records.json"
     yield "anchor-control.csv"
     yield "anchor-pause.jsonl"
@@ -153,6 +154,7 @@ def rebuild(raw, temp, arms=ARMS):
         "Decoder fingerprint differs from the validation run",
     )
     dependencies(raw, arms)
+    fields.validate(raw)
     retrospective.build(raw, temp)
     unobserved.sounds(raw, temp)
     anchors.build(raw, temp)
