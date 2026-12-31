@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from validation import ablation, estimates, mixture, robustness
+from validation import ablation, estimates, mixture, robustness, unobserved
 from validation.results import check_call, manifest
 from validation.tables import (
     EMPTY,
@@ -21,6 +21,65 @@ from validation.tables import (
     suppressed,
     totals,
 )
+
+
+class Unobserved(unittest.TestCase):
+    def test_control_subsets_against_all_bounded_removals(self):
+        for values in ([-2], [0, 1, 0, -1], [1, -1, 5, 3, -9, 2, 4], [5] * 5):
+            for k, n, lo, hi in unobserved.extrema(values):
+                means = [
+                    F(sum(subset), len(subset))
+                    for size in range(len(values) - k, len(values) + 1)
+                    for subset in itertools.combinations(values, size)
+                ]
+                self.assertEqual((F(lo, n), F(hi, n)), (min(means), max(means)))
+        with self.assertRaises(ValueError):
+            list(unobserved.extrema([]))
+
+    def test_group_maximum_against_all_set_partitions(self):
+        def partitions(values, cap):
+            if not values:
+                yield ()
+                return
+            # Fix the first member, enumerate its companions, then recurse.
+            for size in range(min(cap, len(values))):
+                for chosen in itertools.combinations(range(1, len(values)), size):
+                    rest = [x for j, x in enumerate(values) if j and j not in chosen]
+                    total = values[0] + sum(values[j] for j in chosen)
+                    for groups in partitions(rest, cap):
+                        yield (total, *groups)
+
+        for values in (
+            [0],
+            [1, -1],
+            [-7, 1, 0, 0, 3, 3],
+            [-2, 7, 5, -1, 5, -3, -2, -9],
+            [1, 3, 4, 8, 7, 2],
+        ):
+            for cap in range(1, len(values) + 1):
+                expected = max(
+                    sum(x * x for x in sums) for sums in partitions(values, cap)
+                )
+                self.assertEqual(unobserved.max_energy(values, cap), expected)
+        for cap in (0, -1, 2.5):
+            with self.assertRaises(ValueError):
+                unobserved.max_energy([0], cap)
+
+    def test_scale_normalization_and_zero(self):
+        d = [50, -5, 1, -7, 6, 0, 0, 6, 3]
+        n = [12, 27, 13, 9, 5, 27, 5, 50, 27]
+        rows = list(unobserved.scale_curve(d, n))
+        self.assertEqual([x["max_ids"] for x in rows], [1, 2, 4, 8, 9])
+        self.assertAlmostEqual(
+            rows[0]["maximum_scale"] * math.sqrt(9 / 8),
+            robustness.linearization(d, n, list(range(9)))["se"],
+        )
+        zero = list(unobserved.scale_curve([2, 4, 6], [1, 2, 3]))
+        self.assertTrue(
+            all(x["maximum_scale"] == 0 and x["max_factor"] == "" for x in zero)
+        )
+        with self.assertRaises(ValueError):
+            list(unobserved.scale_curve([1, 1], [1, 0]))
 
 
 class Enumeration(unittest.TestCase):

@@ -1,6 +1,6 @@
 # Validation after review
 
-The [original follow-up](../PLAN.md) and [the new validation](../VALIDATION_PLAN.md) have distinct endpoints. The [supplement](SENSITIVITY.md) describes sensitivity checks designed during collection. The old results are preserved.
+The [original follow-up](../PLAN.md) and [the new validation](../VALIDATION_PLAN.md) have distinct endpoints. The [supplement](SENSITIVITY.md) describes sensitivity checks designed during collection. The [conditional bounds](UNOBSERVED.md) explore missing speech labels and unobserved relationships among client IDs. The old results are preserved.
 
 The Git history records when choices were made. The [plan](https://github.com/lschiavini/speech-in-the-gaps/commit/be0c1b463fd6a9abe82897948f4f7ec610f2856e) preceded inference on any new input. The [account and sound lists](https://github.com/lschiavini/speech-in-the-gaps/commit/3bafd129451c8b25970e930beecbdb71534ad0fb) and [panel list](https://github.com/lschiavini/speech-in-the-gaps/commit/1f3c01bbc400b25013e7b1bb4c6fbea293b2135d) were committed before their respective decoding runs. These are internal records. No external registry reviewed the design.
 
@@ -15,7 +15,7 @@ uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.robus
 uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.results sounds
 ```
 
-The [archive audit](ARCHIVE.md) is also reproducible using Python alone.
+The [archive audit](ARCHIVE.md) checks a discrepancy between two Portuguese distributions. Its first check uses only the Python standard library. Its second also uses PyArrow and Requests.
 
 The model-free scripts read [per-call evidence](../evidence/validation) and write summaries under `results/validation/`. They never invoke the recognizers. The local scoring code also checks each edit distance with a separate dynamic program. Both scorers share the normalization policy. The text alternatives test that policy separately.
 
@@ -48,6 +48,7 @@ Private input tables, WAVs, raw text and segment confidences live under `work/va
 - English `wer` retains the content of round parentheses and drops normalized tokens that contain no letter or digit. English `legacy` reproduces the historical rule. Portuguese `wer` uses the local Portuguese word policy. `lexical` in the earlier English recount denotes the same rule as validation English `wer`.
 - The `-filter.csv` tables count changed strings and complete losses of normalized output separately. `hits_emptied` counts aligned matches on one minimum-edit path. `blank_worse` counts files where the original normalized text was strictly closer to the reference than a blank response. The latter does not depend on a tie-breaking alignment. Read blank comparisons only on speech.
 - `-replays.csv` reports paired differences on a fixed diagnostic subset. Every MLX batch has its first four eligible recordings, or all if fewer, replayed in reverse order and again in that order with the uncompiled seeded sampler. Replays never replace an endpoint.
+- `control-bounds.csv` gives sharp bounds on mean word counts, emission fractions and paired reductions for every possible upper limit on the number of controls containing speech. The paired columns use a common subset for both views. `account-groups.csv` reports the largest uncorrected residual scale compatible with different caps on IDs per person. See [the assumptions and proofs](UNOBSERVED.md).
 - `separation-*.jsonl.gz` records the scope, panel, first system, second system, metric, file, both text digests and inter-output edit distance. Use [the proof](SENSITIVITY.md) to read the `robustness-*.csv` tables. Empty cells mean undefined or impossible. The bounds do not assign probabilities to reference errors.
 
 ## Historical sensitivity checks

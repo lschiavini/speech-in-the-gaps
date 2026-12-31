@@ -88,6 +88,8 @@ validation-scores:
 	for arm in sounds accounts panels; do $(PY) -m validation.scoring $$arm && $(PY) -m validation.results $$arm --local || exit 1; done
 	for arm in accounts panels; do $(PY) -m validation.separation $$arm && $(PY) -m validation.robustness $$arm --local || exit 1; done
 	$(PY) -m validation.exposure --local
+	$(PY) -m validation.unobserved sounds --local
+	$(PY) -m validation.unobserved accounts --local
 validation-history:
 	$(PY) -m validation.anchors controls
 	$(PY) -m validation.anchors replays

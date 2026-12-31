@@ -104,11 +104,14 @@ def replays():
 
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+    ROOT.mkdir(parents=True, exist_ok=True)
     with (ROOT / "mlx.lock").open("a") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         dest = OUT / "anchor-pause.jsonl"
         if dest.is_file():
-            raise FileExistsError("Existing pause records preserved")
+            pause_summary(OUT)
+            print("Checked and preserved the existing pause records.")
+            return
         runs = []
         for seed in range(30):
             r = subprocess.run(

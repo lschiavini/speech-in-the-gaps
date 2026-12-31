@@ -7,7 +7,7 @@ from pathlib import Path
 
 from checks import NAMES
 
-from . import anchors, exposure, results, retrospective, robustness
+from . import anchors, exposure, results, retrospective, robustness, unobserved
 from .tables import BASE, groups, json_lines, read_csv, require
 
 ARMS = ("sounds", "accounts", "panels")
@@ -154,9 +154,11 @@ def rebuild(raw, temp, arms=ARMS):
     )
     dependencies(raw, arms)
     retrospective.build(raw, temp)
+    unobserved.sounds(raw, temp)
     anchors.build(raw, temp)
     if "accounts" in arms:
         exposure.build(raw, temp)
+        unobserved.accounts(raw, temp)
     else:
         exposure.audit(raw, temp)
     robustness.build("history", raw, temp)
@@ -167,7 +169,23 @@ def rebuild(raw, temp, arms=ARMS):
     if "accounts" in arms:
         tests = read_csv(temp / "account-tests.csv")
         budget = read_csv(temp / "robustness-accounts.csv")
+        scales = groups(read_csv(temp / "account-groups.csv"), "panel")
         for a, b in zip(tests, budget, strict=True):
+            curve = scales[a["panel"]]
+            r = curve[0]
+            count = int(a["observations"])
+            require(
+                r["gap_edits"] == a["edit_gap"]
+                and r["units"] == a["denominator"]
+                and r["max_ids"] == "1"
+                and int(curve[-1]["max_ids"]) == count
+                and abs(
+                    float(r["singleton_scale"]) * (count / (count - 1)) ** 0.5
+                    - float(b["se"])
+                )
+                < 1e-10,
+                "Account sensitivity baseline disagrees",
+            )
             require(
                 all(a[k] == b[k] for k in ("first", "second", "panel", "metric"))
                 and a["edit_gap"] == b["gap"]
