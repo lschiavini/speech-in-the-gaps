@@ -10,7 +10,15 @@ from pathlib import Path
 
 import numpy as np
 
-from validation import ablation, estimates, mixture, recheck, robustness, unobserved
+from validation import (
+    ablation,
+    estimates,
+    grouped,
+    mixture,
+    recheck,
+    robustness,
+    unobserved,
+)
 from validation.results import check_call, manifest
 from validation.tables import (
     EMPTY,
@@ -80,6 +88,83 @@ class Unobserved(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             list(unobserved.scale_curve([1, 1], [1, 0]))
+
+
+class GroupedAssignments(unittest.TestCase):
+    @staticmethod
+    def partitions(values, cap):
+        if not values:
+            yield []
+            return
+        for blocks in GroupedAssignments.partitions(values[1:], cap):
+            yield [[values[0]], *blocks]
+            for i, members in enumerate(blocks):
+                if len(members) < cap:
+                    yield [*blocks[:i], [*members, values[0]], *blocks[i + 1 :]]
+
+    @staticmethod
+    def magnitudes(sums):
+        return [abs(sum(a)) for a in itertools.product(*[(w, -w) for w in sums])]
+
+    def test_convex_envelope_for_every_partition_and_sign_assignment(self):
+        # Check the proof pointwise at EVERY integer q up to the full support.
+        from collections import Counter
+
+        for d in [
+            [0],
+            [1],
+            [-1, 1],
+            [2, 2, 2],
+            [-4, 1, 2, 3],
+            [4, -1, 2, 3, 0],
+            [-9, 0, -2, 6, 3, -2],
+            [8, -1, 2, 4, -2, 5],
+            [3, 7, 6, 9, 11, 13, -2],
+        ]:
+            T = abs(sum(d))
+            for cap, _, feasible, q, convex, witness, low, high in grouped.bounds(d):
+                target = grouped.blocks(d, cap)
+                ways = grouped.magnitudes(target)
+                xs = self.magnitudes(target)
+                self.assertEqual(ways, Counter(xs))
+                self.assertLessEqual(witness, cap)
+                self.assertEqual(feasible, F(sum(t >= T for t in xs), len(xs)))
+
+                def cost(v, c):
+                    return sum(max(0, x - c) for x in v)
+
+                self.assertEqual(
+                    convex,
+                    min([F(1)] + [F(cost(xs, k), len(xs) * (T - k)) for k in range(T)]),
+                )
+                if q is not None:
+                    self.assertEqual(convex, F(cost(xs, q), len(xs) * (T - q)))
+                knots = range(sum(map(abs, d)) + 1)
+                expected = [cost(xs, k) for k in knots]
+                maximum = F(0)
+                for part in self.partitions(d, cap):
+                    ys = self.magnitudes([sum(g) for g in part])
+                    for j, ceiling in enumerate(expected):
+                        self.assertLessEqual(cost(ys, j) * len(xs), ceiling * len(ys))
+                    maximum = max(maximum, F(sum(t >= T for t in ys), len(ys)))
+                self.assertLessEqual(low, maximum)
+                self.assertLessEqual(maximum, high)
+                self.assertLessEqual(high, convex)
+                self.assertGreaterEqual(
+                    F(grouped.decimal(high, grouped.ROUND_CEILING)), high
+                )
+                self.assertLessEqual(F(grouped.decimal(low, grouped.ROUND_FLOOR)), low)
+
+    def test_extreme_grouping_does_not_maximize_discontinuous_tail(self):
+        d = [-4, 1, 2, 3]
+        first, second, _ = grouped.bounds(d)
+        self.assertEqual(first[2], F(7, 8))
+        self.assertEqual(second[2], F(3, 4))
+        self.assertEqual(second[-1], F(1))
+        with self.assertRaises(ValueError):
+            grouped.blocks(d, 0)
+        with self.assertRaises(ValueError):
+            grouped.hinge({2: 1}, 1)
 
 
 class BlindPackets(unittest.TestCase):

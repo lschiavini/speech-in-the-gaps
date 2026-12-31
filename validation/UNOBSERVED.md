@@ -58,3 +58,18 @@ We minimize the right side. This positive-part construction is related to the [b
 Compute each distribution with integer counts and evaluate the bounds as rational numbers. Compare the singleton result with the planned exact calculation. On small synthetic data, enumerate the partitions and sign assignments and check both bounds. The resulting range concerns the **largest** tail fraction possible under this grouping constraint. The lower endpoint need not bound a particular unobserved partition from below. The upper endpoint applies to every permitted partition, but need not be sharp. With no cap one group may include every ID and its tail fraction equals one.
 
 These checks address a possible dependence within people. They cannot address dependence across people due to source, content or recording conditions. They are separate from the bootstrap and supply no replacement confidence intervals.
+
+### Results and reproduction
+
+[All 24 rows](../evidence/validation/account-swap-bounds.csv) include rational endpoints, decimals rounded outward, the feasible fraction for Q and the minimizing q when the convex bound is below one. At a cap of one the partition is known, so the lower and upper endpoints are the same exact singleton probability. At higher caps the lower endpoint is the largest feasible fraction seen up to that cap. The column named witness_cap records which partition supplied it. The upper endpoint uses the convex bound. The check uses the same nonzero signed pairs as the planned tests, with zero differences contributing nothing.
+
+For example, at a cap of eight the proportion of extreme sign assignments is at most 0.000427 in English, 0.0000402 in Italian and 0.01211 in Portuguese. At a cap of 32 a feasible arrangement already gives a Portuguese proportion above 0.165. We have no basis for preferring either cap. A bound here is not a probability that a speaker has multiple accounts.
+
+A small counterexample shows why the distinction matters. With edit differences −4, 1, 2 and 3 and a cap of two, Q gives the three block totals −4, 5 and 1. The two-sided fraction at a threshold of two is 3/4 for Q but 7/8 for singletons. Grouping 3 with 1 and leaving −4 and 2 as separate blocks gives probability 1. A grouping that maximizes the expected convex function need not maximize an indicator.
+
+Run these commands at the repository root with Python 3.14 and NumPy 2.5.5. The first rebuilds the table from per-call counts. The second enumerates all partitions and signed assignments for small examples, including the counterexample.
+
+~~~sh
+python -m validation.grouped
+python -m unittest test_validation.GroupedAssignments
+~~~

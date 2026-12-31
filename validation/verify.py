@@ -7,7 +7,16 @@ from pathlib import Path
 
 from checks import NAMES
 
-from . import anchors, exposure, fields, results, retrospective, robustness, unobserved
+from . import (
+    anchors,
+    exposure,
+    fields,
+    grouped,
+    results,
+    retrospective,
+    robustness,
+    unobserved,
+)
 from .tables import BASE, groups, json_lines, read_csv, require
 
 ARMS = ("sounds", "accounts", "panels")
@@ -169,6 +178,7 @@ def rebuild(raw, temp, arms=ARMS):
         if arm != "sounds":
             robustness.build(arm, raw, temp)
     if "accounts" in arms:
+        grouped.build(raw, temp, tests=temp)
         tests = read_csv(temp / "account-tests.csv")
         budget = read_csv(temp / "robustness-accounts.csv")
         scales = groups(read_csv(temp / "account-groups.csv"), "panel")
