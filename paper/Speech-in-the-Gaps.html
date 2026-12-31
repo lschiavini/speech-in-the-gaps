@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech in the Gaps: How filtering and sample selection affect local speech recognition benchmarks</title><meta name="author" content="Lucas Schiavini">
+<meta name="citation_title" content="Speech in the Gaps: How filtering and sample selection affect local speech recognition benchmarks"><meta name="citation_author" content="Schiavini, Lucas">
+<meta name="citation_publication_date" content="2026/12/31">
+<meta name="citation_pdf_url" content="https://raw.githubusercontent.com/lschiavini/speech-in-the-gaps/main/paper/Speech-in-the-Gaps.pdf">
+<style>:root {
+  --ink: var(--foreground, #1a1a18);
+  --quiet: var(--muted-foreground, #514e49);
+  --line: var(--border, #b7b5b1);
+  --book: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --label: var(--font-sans, "Helvetica Neue", Arial, sans-serif);
+  color-scheme: light dark;
+}
+html,body {margin:0; padding:0}
+body{color:var(--ink);font:18px/1.52 var(--book);font-variant-numeric:lining-nums; text-rendering:optimizeLegibility}
+main{max-width:40em;margin:auto}
+article{padding-top:1em}
+.mast,nav,.status,.guide,footer,.num,figcaption,.cite,.keywords,small{font-family:var(--label)}
+.mast {display:flex; justify-content:space-between;font-size:.67em;letter-spacing:.13em;text-transform:uppercase; border-top:2px solid; padding:.75em 0;border-bottom:.65px solid}
+h1,h2,h3,.subtitle,p{margin:0}
+h1,h2,.subtitle{font-weight:400;letter-spacing:-.025em;text-wrap:balance}
+h1{font:normal 2.85em/1.06 "Big Caslon",var(--book);margin:.55em 0 .18em}
+.subtitle{font-size:1.46em;line-height:1.16;max-width:27em;font-style:italic}
+.byline{font-size:1.1em;margin:1.3em 0 .15em}
+.status,.guide{font-size:.72em;color:var(--quiet)}
+header{border-bottom:1px solid;padding-bottom:1.1em;margin-bottom:1.25em}
+h2{font-size:1.75em;line-height:1.15;margin:0 0 .58em}
+h2 span,h3 span{margin-right:.38em;font-variant-numeric:lining-nums}
+h2 small {font-size:.45em;letter-spacing:.03em;font-weight:400;color:var(--quiet)}
+h3{font-size:1.125em;line-height:1.22;margin:1.05em 0 .45em;font-weight:600}
+.lead{margin-top:0;font-size:1.32em;letter-spacing:-.015em}
+.closing{margin-top:.8em}
+#abstract h2{font-size:1.25em;font-weight:bold}
+#abstract p{font-size:.98em}
+#abstract .keywords{font-size:.76em;border-top:.7px solid var(--line);padding-top:1em;margin-top:1.25em}
+p+p{margin-top:.64em}
+.leaf{margin-top:2em;padding-top:1.6em;border-top:1px solid var(--line)}
+p{text-wrap:pretty}
+section,:target{scroll-margin-top:1.2em}
+a{color:inherit;text-decoration-thickness:.65px;text-underline-offset:.16em}
+a:hover,a:focus{ text-decoration-thickness:2px }
+.cite {font-size:.75em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cite a,.num{text-decoration:none}
+.cite a:hover,.num:hover{text-decoration:underline}
+nav,footer {display:flex;gap:1em;flex-wrap:wrap;font-size:.78em;margin:1.6em 0}
+figure{margin:1.1em 0;font-size:.92em;break-inside:avoid}
+.scroll {overflow-x:auto;scrollbar-width:thin}
+table {width:100%;border-collapse:collapse;font-family:var(--label);font-size:.89em;line-height:1.25;font-variant-numeric:tabular-nums lining-nums}
+th,td{font-weight:400;text-align:right;padding:.45em .34em;white-space:nowrap}
+thead th{font-weight:600;vertical-align:bottom;border-bottom:.85px solid}
+th:first-child {text-align:left;padding-left:0}
+table{border-top:1.45px solid;border-bottom:1.45px solid}
+td:last-child,th:last-child{padding-right:0}
+tbody tr+tr{border-top:.6px solid var(--line)}
+.design td:last-child,.systems td:nth-child(2),.systems th:nth-child(2){text-align:left}
+.design td:last-child,.design th:last-child{text-align:left;padding-left:2.4em}
+#t3 tbody tr:nth-child(7),#t6 tbody tr:last-child,.design tbody tr:nth-child(3){border-top:1px solid}
+figcaption{font-size:.86em;line-height:1.38;margin-top:.65em}
+.plot svg{width:100%;display:block;min-width:520px}
+.plot{margin:1.1em 0 1.3em}
+.math {text-align:center; margin:.85em 0;font-size:1.15em}
+.fraction {display:inline-flex;vertical-align:middle;flex-direction:column;line-height:1.25; align-items:stretch}
+.fraction span+span{border-top:1px solid}
+.sep{display:inline-block;width:2em}
+sub,sup{font-size:.69em;line-height:0}
+code{font-size:.85em;overflow-wrap:anywhere}
+.refs ol {list-style:none;padding:0;margin:0}
+.refs li {position:relative;padding-left:2.65em;margin:0 0 .88em;font-size:.92em;line-height:1.36;break-inside:avoid}
+.num{position:absolute;left:0;top:.1em;font-size:.81em;font-variant-numeric:tabular-nums}
+.pub{text-decoration-color:var(--line)}
+.doi {font-size:.85em;word-break:break-word}
+.atlas{margin-top:.86em}
+.atlas tr:nth-child(5n+1):not(:first-child){border-top:.8px solid}
+.atlas tbody tr:not(:nth-child(5n+1)){border:0}
+.atlas th,.atlas td{padding-top:.34em;padding-bottom:.34em}
+@media screen and (prefers-color-scheme:dark){:root{--ink:var(--foreground,#edece6);--quiet:var(--muted-foreground,#c9c6c0);--line:var(--border,#777)}}
+@media screen and (max-width:720px){
+  body{font-size:17px}
+  main{width:95%}
+  h1{font-size:2.45em}
+  .mast{font-size:.6em}
+  nav{row-gap:.4em}
+  .math{font-size:.94em}
+  .sep{width:.6em}
+  .subtitle{font-size:1.28em}
+  tr>*:first-child{position:sticky;left:0;background:Canvas}
+  figcaption{font-size:.91em}
+  .refs li{padding-left:2.18em}
+}
+@page{
+  size: 504pt 672pt;
+  margin:49pt 42pt 45pt;
+  @top-left{content:'SPEECH IN THE GAPS';font:8pt Arial;letter-spacing:1.35pt}
+  @top-right{content:'SCHIAVINI     /     2026';font:8pt Arial;letter-spacing:1.1pt}
+  @bottom-center{content:counter(page);font:10pt Georgia}
+}
+@page:first{@top-left{content:none}@top-right{content:none}}
+@media print{
+  :root {color-scheme:only light;--ink:#000;--quiet:#000;--line:#aaa;--book:"STIX Two Text",Georgia,serif;--label:Arial,sans-serif}
+  body {font-size:12.3pt;line-height:1.37;color:#000}
+  main{max-width:none}
+  article{padding:0}
+  nav,footer{display:none}
+  .leaf{break-before:page;border:0;padding-top:0;margin-top:0}
+  h1{font-size:3.05em}
+  .subtitle{font-size:1.58em}
+  .scroll{overflow:visible}
+  .plot svg{min-width:0}
+  .refs li{font-size:11.6pt}
+  .pub{text-decoration:none}
+  .num{font-size:9.5pt}
+  a{text-decoration-thickness:.45pt}
+  table{font-size:9.9pt}
+  .atlas table{font-size:9.5pt}
+  .atlas th,.atlas td{padding-top:.305em;padding-bottom:.305em}
+  h2,h3{break-after:avoid}
+}
+@media print {
+  #systems,#sounds,#words,#timing,#limits {font-size:12pt;line-height:1.31}
+  #systems figure,#sounds figure,#words figure,#timing figure{margin:.85em 0}
+  th,td {padding-top:.36em;padding-bottom:.36em}
+  .atlas th,.atlas td{padding-top:.25em;padding-bottom:.25em}
+  .refs li{margin-bottom:1.06em}
+}
+@media screen and (max-width:530px){
+  .design td:last-child,.design th:last-child{display:none}
+  .scroll{scrollbar-width:auto}
+  figure:not(.design):not(.plot)::after{content:"Scroll tables sideways to see more columns.";display:block;font: .8em/1.4 var(--label);color:var(--quiet);margin:.45em 0}
+}
+.data-link{white-space:nowrap;font-weight:500;margin-left:.35em}
+@media print{.data-link{display:none}}
+@media print {code {white-space:nowrap}}
+</style></head>
+<body><main><article><header id="top">
+<div class="mast"><span>Research preprint</span><span>31 December 2026</span></div>
+<h1>Speech in the Gaps</h1>
+<p class="subtitle">How filtering and sample selection affect local speech recognition benchmarks</p>
+<p class="byline">Lucas Schiavini</p>
+<p class="status">Version 1.0 &nbsp; / &nbsp; Experimental release 2.0.0 &nbsp; / &nbsp; Not peer reviewed</p>
+</header>
+
+<section id="abstract" aria-labelledby="abstract-title">
+<h2 id="abstract-title">Abstract</h2>
+<p>A speech recognizer can return words during a pause even when the application displays an empty transcript. We studied suppression and accuracy across ten local speech recognition pipelines on one Apple M3 Max. In 30 fresh processes decoding the same selected 5.18-second pause, MLX Whisper Turbo returned normalized words in 28 runs. Our additional confidence filter retained words in one. On 30 new environmental sounds, it reduced Turbo’s total from 242 words to 23 but also erased two English speech transcripts. We then tested how model comparisons changed across disjoint samples. A planned follow-up used 1,981 speech recordings, including 1,944 across 75 language panels. Of 252 paired character-error comparisons against TinyASR, two passed Holm correction in the primary sample. Neither passed in the reserve. For 233 comparisons, the primary sample was too small to pass even with unanimous differences. Across the two halves, 52 comparisons reversed direction. We recommend reporting text before and after suppression, counting speech lost to filtering, and testing whether rankings survive a change of sample.</p>
+<p class="keywords"><b>Keywords</b> &ensp; Automatic speech recognition, non-speech output, multilingual evaluation, paired permutation tests, on-device inference</p>
+<nav aria-label="Contents"><a href="#intro">Introduction</a> <a href="#design">Methods</a> <a href="#pause">Results</a> <a href="#discussion">Discussion</a> <a href="#refs">References</a> <a href="#appendix">Language tables</a></nav>
+</section>
+
+<section class="leaf" id="intro">
+<h2><span>1</span> Introduction</h2>
+<p>During Steve Jobs’s 2005 Stanford commencement address, the speaker pauses between two stories. In an early transcription, a Whisper Turbo pipeline filled that gap with 179 normalized words. A second run left it blank. Without a seed or decoder trace, we could not attribute the 179 words to a particular random draw. We therefore replayed the pause under controlled conditions.</p>
+<p>The distinction between a recognizer’s return value and the words a reader sees matters for benchmarking. A system can improve a non-speech score by discarding text. The same decision can delete actual speech. A score on spoken sentences alone misses the first effect. Counting empty outputs on pauses misses the second.</p>
+<h3>1.1 &ensp; Related work</h3>
+<p>Whisper learns from large-scale, weakly supervised audio <span class="cite">[<a id="cited-whisper" href="#ref-whisper" aria-label="Reference 1">1</a>]</span>. Barański et al. documented recurring phrases and loops when Whisper received non-speech audio <span class="cite">[<a id="cited-noise" href="#ref-noise" aria-label="Reference 2">2</a>]</span>. Their subsequent HALAS study used human annotations to characterize hallucinations <span class="cite">[<a id="cited-halas" href="#ref-halas" aria-label="Reference 3">3</a>]</span>. Here we count normalized words on nominal sound controls. That observable measure does not establish that every word was invented.</p>
+<p>Standardized evaluation can put accuracy and throughput on a common footing <span class="cite">[<a id="cited-leader" href="#ref-leader" aria-label="Reference 4">4</a>]</span>. Yet normalizing the text can alter the distinction between a recognition error and a spelling difference. Manohar and Pillai showed how removing marks can erase information in Indic writing systems <span class="cite">[<a id="cited-norm" href="#ref-norm" aria-label="Reference 5">5</a>]</span>. We retain such marks and test sensitivity to the alphabet used for Serbian.</p>
+<h3>1.2 &ensp; Research questions</h3>
+<p>First, how much text does an application-level filter remove from the same decoding call, and what does it cost on speech? Second, how often does the ordering of two systems persist when the recordings change? We address the first question with paired outputs and the second with disjoint samples from the same archives. The code and per-call evidence are archived together <span class="cite">[<a id="cited-release" href="#ref-release" aria-label="Reference 6">6</a>]</span>.</p>
+</section>
+
+<section class="leaf" id="design">
+<h2><span>2</span> Materials and methods</h2>
+<h3>2.1 &ensp; Recordings and sampling</h3>
+<p>We decoded the Stanford video <span class="cite">[<a id="cited-jobs" href="#ref-jobs" aria-label="Reference 7">7</a>]</span> at 16 kHz in mono and scored it against the published address <span class="cite">[<a id="cited-archive" href="#ref-archive" aria-label="Reference 8">8</a>]</span>. We included segment starts in [23, 885) s to exclude announcements and initial thanks. The selected pause ran from 332.46 to 337.64 s. One AI listener reviewed the recording with access to predictions. Fourteen alternative reference edits were confined to a sensitivity analysis.</p>
+<p>The discovery sample combined read speech from LibriSpeech, meetings from AMI, Common Voice 17, TED-LIUM and FLEURS <span class="cite">[<a id="cited-libri" href="#ref-libri" aria-label="Reference 9">9</a>, <a id="cited-ami" href="#ref-ami" aria-label="Reference 10">10</a>, <a id="cited-cv" href="#ref-cv" aria-label="Reference 11">11</a>, <a id="cited-ted" href="#ref-ted" aria-label="Reference 12">12</a>, <a id="cited-fleurs" href="#ref-fleurs" aria-label="Reference 13">13</a>]</span>. Its word and character tests shared 24 recordings. Table 1 counts that overlap only once.</p>
+<figure id="t1" class="design"><div class="scroll" role="region" aria-label="Table 1" tabindex="0">
+<table aria-describedby="c1"><thead><tr><th scope="col">Collection</th><th scope="col">Discovery</th><th scope="col">Follow-up</th><th scope="col">Unit</th></tr></thead><tbody><tr><th scope="row">Multilingual sample</th><td>900</td><td>1,944</td><td>Recordings</td></tr>
+<tr><th scope="row">Other English speech</th><td>60</td><td>37</td><td>Recordings</td></tr>
+<tr><th scope="row">Unique short speech</th><td>960</td><td>1,981</td><td>Recordings</td></tr>
+<tr><th scope="row">ESC-50 controls</th><td>3</td><td>30</td><td>Sounds</td></tr>
+</tbody></table></div>
+<figcaption id="c1"><b>Table 1.</b> Distinct inputs by phase. The discovery word test included 60 additional clips and 24 FLEURS clips already in the multilingual sample. The address and all replays are separate. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/pool-manifest.json">Source data</a></figcaption></figure>
+<p>Of the 75 language panels, 68 used FLEURS, six used Common Voice and one used SinhalaASR-test <span class="cite">[<a id="cited-sinhala" href="#ref-sinhala" aria-label="Reference 14">14</a>]</span>. We excluded discovery audio and normalized sentences, and rejected duplicate references. We took the first 24 eligible new clips per panel, or 72 for English, Italian and Brazilian Portuguese. Each clip had a reference and lasted 1 to 29 seconds. We sorted by a hash of seed 1729, panel and source identifier, then split the list in half. The archive order still determined eligibility.</p>
+<p>We added 24 English Common Voice and 13 TED clips from distinct speakers within each source, excluding known discovery speakers there. For sound controls we selected ten examples each of keyboard typing, clapping and breathing from ESC-50 <span class="cite">[<a id="cited-esc" href="#ref-esc" aria-label="Reference 15">15</a>]</span>, using 30 distinct sources absent from discovery.</p>
+</section>
+
+<section class="leaf" id="systems">
+<h3 class="lead">2.2 &ensp; Recognition pipelines</h3>
+<p>We ran ten systems locally on an Apple M3 Max with 64 GiB memory and macOS 26.6.2. Each system received identical short clips where supported (Table 2).</p>
+<figure id="t2" class="systems"><div class="scroll" role="region" aria-label="Table 2" tabindex="0">
+<table aria-describedby="c2"><thead><tr><th scope="col">System family</th><th scope="col">Execution and decoding</th><th scope="col">Panels</th></tr></thead><tbody><tr><th scope="row">TinyASR <span class="cite">[<a id="cited-tiny" href="#ref-tiny" aria-label="Reference 16">16</a>]</span></th><td>Native, beam width 4, internal VAD</td><td>75</td></tr>
+<tr><th scope="row">Kirinki <span class="cite">[<a id="cited-kirinki" href="#ref-kirinki" aria-label="Reference 17">17</a>]</span></th><td>Portable C++, verbatim output</td><td>1 / 12</td></tr>
+<tr><th scope="row">Parakeet <span class="cite">[<a id="cited-sherpa" href="#ref-sherpa" aria-label="Reference 18">18</a>, <a id="cited-parakeet" href="#ref-parakeet" aria-label="Reference 19">19</a>]</span></th><td>ONNX INT8, greedy</td><td>1 / 24</td></tr>
+<tr><th scope="row">Moonshine Base <span class="cite">[<a id="cited-moonshine" href="#ref-moonshine" aria-label="Reference 20">20</a>]</span></th><td>ONNX INT8, greedy</td><td>1</td></tr>
+<tr><th scope="row">Whisper <span class="cite">[<a id="cited-mlx" href="#ref-mlx" aria-label="Reference 21">21</a>]</span></th><td>MLX FP16, language supplied</td><td>70 / 71 / 71</td></tr>
+<tr><th scope="row">Distil-Whisper <span class="cite">[<a id="cited-distil" href="#ref-distil" aria-label="Reference 22">22</a>]</span></th><td>MLX FP16, English</td><td>1</td></tr>
+</tbody></table></div>
+<figcaption id="c2"><b>Table 2.</b> Language coverage. Counts follow the order 110M v2 and Global for Kirinki, 110M and 0.6B v3 for Parakeet, and Small, Turbo and Large v3 for Whisper. Parakeet v3 selected its own language. VAD denotes voice activity detection. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/expanded-languages.csv">Source data</a></figcaption></figure>
+<p>TinyASR exposed 94 settings in 38 packs. We scored 75 panels, separating Kurmanji from Sorani and Bokmål from Nynorsk. The other 19 settings reused audio in 456 operational checks. These cannot establish dialect accuracy.</p>
+<h3>2.3 &ensp; Segmentation and filtering</h3>
+<p>Nine systems received the same 104 Stanford chunks. TinyASR used its own boundaries and repeated one pass with the common chunks. Each MLX address pass started a new process and reset the pass seed per chunk. Follow-up clips shared a worker per model except for TinyASR, which reloaded per clip. MLX used seed zero on each clip. We forced the MLX language, disabled text carryover and used fallback temperatures 0 to 1 in steps of 0.2. The software versions were MLX 0.33.0 and MLX Whisper 0.4.3.</p>
+<p>MLX <em>returned</em> segments after internal suppression. From that call we <em>kept</em> only segments with no-speech probability ≤ 0.6 and mean log probability ≥ −1. Undefined confidence failed the rule. For the six other systems both views coincide. Separately, we simulated empty output when Silero <span class="cite">[<a id="cited-vad" href="#ref-vad" aria-label="Reference 23">23</a>]</span> detected no speech.</p>
+</section>
+
+<section class="leaf" id="inference">
+<h3 class="lead">2.4 &ensp; Scoring and inference</h3>
+<p>For system <i>m</i> and recording <i>i</i>, let <i>E</i><sub>mi</sub> be the minimum sum of insertions, deletions and substitutions, and <i>N</i><sub>i</sub> the reference length. We pooled counts before division. The difference below is in percentage points. A negative value favors the comparison system <i>m</i> over TinyASR.</p>
+<div class="math" role="math" aria-label="Error rate is 100 times total edits divided by total reference length. Delta is the error rate of model m minus that of TinyASR."><i>R</i><sub>m</sub> = 100 <span class="fraction"><span>∑<sub>i</sub> <i>E</i><sub>mi</sub></span><span>∑<sub>i</sub> <i>N</i><sub>i</sub></span></span> <span class="sep"></span> Δ<sub>m</sub> = <i>R</i><sub>m</sub> − <i>R</i><sub>TinyASR</sub></div>
+<p>All comparisons and intervals used kept text unless specified. The primary outcome was character error rate (CER) within each panel. We case-folded, applied Unicode NFC normalization and retained letters, marks and numbers. This removes spacing errors. Insertions can raise CER above 100%. We also scored grapheme clusters and transliterated both sides of the Serbian comparison to Latin script.</p>
+<p>Word error rate (WER) used the default English settings of <i>whisper-normalizer</i> 1.1.1 <span class="cite">[<a id="cited-normalizer" href="#ref-normalizer" aria-label="Reference 24">24</a>]</span>. Brazilian Portuguese used lowercase NFC text and Unicode word runs. We counted all deletions from discarded speech. With no reference words, we reported output counts and clips containing at least one normalized word.</p>
+<h3>2.5 &ensp; Paired comparisons</h3>
+<p>Within a panel we exchanged the two outputs on each clip under the null. Each swap reverses one edit difference and leaves the denominator fixed. Dynamic programming counted sign assignments with an absolute sum at least as large as observed <span class="cite">[<a id="cited-exact" href="#ref-exact" aria-label="Reference 25">25</a>]</span>. The test assumes invariance under independent swaps, a stronger condition than equality of average error rates.</p>
+<p>We applied Holm’s procedure <span class="cite">[<a id="cited-holm" href="#ref-holm" aria-label="Reference 26">26</a>]</span> at 5% separately to 252 primary, 252 reserve and 252 pooled comparisons. Only the first family was primary. The 45 English and 15 Portuguese word comparisons shared one exploratory Holm correction. We used 10,000 paired bootstrap draws with seed 1729 for unadjusted 95% percentile intervals. Where identifiers allowed, we also swapped and resampled whole speakers <span class="cite">[<a id="cited-blocks" href="#ref-blocks" aria-label="Reference 27">27</a>]</span>.</p>
+</section>
+
+<section class="leaf" id="pause">
+<h2><span>3</span> Results</h2>
+<h3>3.1 &ensp; What survived the filter?</h3>
+<p>We ran the isolated Stanford pause in 30 fresh processes with seeds 0 through 29. All 30 filtered text digests and decoder traces matched the corresponding original runs. We had initially described 29 outputs as silent. Figure 1 shows why that description overstated the recognizer’s behavior.</p>
+<figure class="plot" id="f1"><div class="scroll" tabindex="0" role="region" aria-label="Word counts by process seed">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 240" role="img" aria-labelledby="ft1 fd1">
+<title id="ft1">Word counts by process seed</title><desc id="fd1">A single 157-word output survived. Two other large returns, 100 and 65 words, were removed.</desc>
+<g fill="currentColor" font-family="Arial, sans-serif" font-size="14"><text x="40" y="17" text-anchor="start" font-weight="700">Normalized words</text><text x="30" y="198" text-anchor="end" font-weight="400">0</text><path d="M40,194 L605,194" stroke="currentColor" stroke-width="1"/><text x="30" y="158" text-anchor="end" font-weight="400">40</text><path d="M40,154 L605,154" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".35"/><text x="30" y="118" text-anchor="end" font-weight="400">80</text><path d="M40,114 L605,114" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".35"/><text x="30" y="78" text-anchor="end" font-weight="400">120</text><path d="M40,74 L605,74" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".35"/><text x="30" y="38" text-anchor="end" font-weight="400">160</text><path d="M40,34 L605,34" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".35"/><rect x="44.5" y="192" width="11" height="2" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="50" y="213" text-anchor="middle" font-weight="400">0</text><rect x="63.3" y="191" width="11" height="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="82.1" y="193" width="11" height="1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="100.9" y="192" width="11" height="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="119.7" y="184" width="11" height="10" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="138.5" y="178" width="11" height="16" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="144" y="213" text-anchor="middle" font-weight="400">5</text><rect x="157.3" y="189" width="11" height="5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="176.1" y="186" width="11" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="194.9" y="186" width="11" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="213.7" y="188" width="11" height="6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="232.5" y="177" width="11" height="17" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="238" y="213" text-anchor="middle" font-weight="400">10</text><rect x="251.3" y="191" width="11" height="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="270.1" y="94" width="11" height="100" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="275.6" y="213" text-anchor="middle" font-weight="700">12</text><text x="275.6" y="87" text-anchor="middle" font-weight="700">100</text><rect x="288.9" y="192" width="11" height="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="307.7" y="182" width="11" height="12" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="326.5" y="188" width="11" height="6" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="332" y="213" text-anchor="middle" font-weight="400">15</text><rect x="345.3" y="183" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="364.1" y="37" width="11" height="157" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="364.6" y="37" width="10" height="157" fill="currentColor" stroke="currentColor" stroke-width="1.2"/><text x="369.6" y="213" text-anchor="middle" font-weight="700">17</text><text x="369.6" y="30" text-anchor="middle" font-weight="700">157</text><rect x="401.7" y="192" width="11" height="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="420.5" y="184" width="11" height="10" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="439.3" y="129" width="11" height="65" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="444.8" y="213" text-anchor="middle" font-weight="700">21</text><text x="444.8" y="122" text-anchor="middle" font-weight="700">65</text><rect x="458.1" y="193" width="11" height="1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="495.7" y="190" width="11" height="4" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="514.5" y="189" width="11" height="5" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="520" y="213" text-anchor="middle" font-weight="400">25</text><rect x="533.3" y="190" width="11" height="4" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="552.1" y="192" width="11" height="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="570.9" y="192" width="11" height="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="589.7" y="190" width="11" height="4" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="595.2" y="213" text-anchor="middle" font-weight="400">29</text><text x="322" y="235" text-anchor="middle" font-weight="400">Process seed</text><rect x="410" y="36" width="12" height="12" fill="none" stroke="currentColor"/><text x="430" y="47" text-anchor="start" font-weight="400">Library return</text><rect x="410" y="59" width="12" height="12"/><text x="430" y="70" text-anchor="start" font-weight="400">Kept by filter</text></g></svg></div>
+<figcaption><b>Figure 1.</b> Thirty fresh process starts on one 5.18-second pause. Open bars show normalized word counts from MLX Whisper Turbo. Black fill marks words retained by the additional filter. Only seed 17 produced retained words. The seeds index repeated decodes of the same input. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/filter-replay.jsonl">Source data</a></figcaption></figure>
+<p>Across the 30 calls, Turbo returned 468 normalized words. Two outputs contained no scoring words after normalization. The filter emptied 27 of the other 28, including all 100 words at seed 12. Seed 17 survived intact. Its 141 whitespace-delimited words included 16 contractions that expanded to two words each. The result was 157 scoring words.</p>
+<p>In the full address, Turbo made 24 edits in 29 passes and 181 in the remaining pass. The seed 17 burst accounted for the entire difference. TinyASR made 40 edits on every pass. Its text digest matched the isolated result. Greedy decoding and a separate uncompiled sampler both produced empty kept text at that seed. These probes concern one recording and cannot explain the original unseeded run.</p>
+</section>
+
+<section class="leaf" id="sounds">
+<h3 class="lead">3.2 &ensp; Suppression on sounds and speech</h3>
+<p>The 30 new environmental sounds totaled 150 seconds. Turbo returned words on every recording. Small returned almost twice as many words overall, spread over fewer clips (Table 3).</p>
+<figure id="t3" class=""><div class="scroll" role="region" aria-label="Table 3" tabindex="0">
+<table aria-describedby="c3"><thead><tr><th scope="col">Pipeline</th><th scope="col">Positive<br>before</th><th scope="col">Positive<br>kept</th><th scope="col">Words<br>before</th><th scope="col">Words<br>kept</th><th scope="col">Speech<br>emptied</th></tr></thead><tbody><tr><th scope="row">TinyASR</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Parakeet 110M</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Moonshine Base</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Kirinki 110M v2</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Kirinki Global</th><td>3</td><td>3</td><td>15</td><td>15</td><td>0</td></tr>
+<tr><th scope="row">Parakeet v3</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Whisper Small</th><td>18</td><td>5</td><td>481</td><td>10</td><td>0</td></tr>
+<tr><th scope="row">Distil Large v3</th><td>26</td><td>14</td><td>63</td><td>37</td><td>0</td></tr>
+<tr><th scope="row">Whisper Turbo</th><td>30</td><td>15</td><td>242</td><td>23</td><td>2</td></tr>
+<tr><th scope="row">Whisper Large v3</th><td>19</td><td>4</td><td>256</td><td>7</td><td>1</td></tr>
+</tbody></table></div>
+<figcaption id="c3"><b>Table 3.</b> Outputs on 30 ESC-50 clips before and after the project filter. The last column counts new English speech clips whose nonempty normalized character output became empty (out of 109). Only the last four pipelines use the filter. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/new-sounds.csv">Source data</a></figcaption></figure>
+<p>Turbo’s filter emptied two of 109 English speech outputs covering 16 reference words. Across all English clips it reduced substitutions from 59 to 45 and increased deletions from 18 to 33. Insertions stayed at 50. The net change was one additional word error, from 127 to 128. The aggregate therefore obscures a change in the kinds of errors a reader sees.</p>
+<p>The separate speech detector used a probability threshold of 0.5 and a minimum speech duration of 250 ms. It rejected 29 of the 30 new sounds and accepted all 1,981 new speech recordings. In discovery it also rejected a quiet recording containing ten reference words. For Large v3 this replaced 127 errors with ten deletions. The score improved while the transcript disappeared.</p>
+</section>
+
+<section class="leaf" id="comparison">
+<h3 class="lead">3.3 &ensp; The two primary differences</h3>
+<p>Only two of 252 primary comparisons passed Holm correction. Large v3 made 41 character edits to TinyASR’s 82 in 4,436 Italian characters. Turbo made 71 to TinyASR’s 154 in 4,148 Brazilian Portuguese characters. Figure 2 follows both comparisons into their disjoint reserve samples.</p>
+<figure class="plot" id="f2"><div class="scroll" tabindex="0" role="region" aria-label="Paired differences relative to TinyASR">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 273" role="img" aria-labelledby="ft2 fd2">
+<title id="ft2">Paired differences relative to TinyASR</title><desc id="fd2">The Italian gap reversed on the reserve. The Portuguese difference stayed negative. Only the pooled Portuguese contrast remained significant in the expanded sample.</desc>
+<g fill="currentColor" font-family="Arial, sans-serif" font-size="14"><text x="467" y="16" text-anchor="middle" font-weight="400">Δ CER [95% interval]</text><text x="608" y="16" text-anchor="end" font-weight="400">Holm p</text><path d="M137,42 L137,117" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><path d="M137,142 L137,221" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><text x="137" y="244" text-anchor="middle" font-weight="400">−4</text><path d="M186,42 L186,117" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><path d="M186,142 L186,221" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><text x="186" y="244" text-anchor="middle" font-weight="400">−3</text><path d="M235,42 L235,117" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><path d="M235,142 L235,221" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><text x="235" y="244" text-anchor="middle" font-weight="400">−2</text><path d="M284,42 L284,117" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><path d="M284,142 L284,221" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><text x="284" y="244" text-anchor="middle" font-weight="400">−1</text><path d="M333,42 L333,117" stroke="currentColor" stroke-width="1.15"/><path d="M333,142 L333,221" stroke="currentColor" stroke-width="1.15"/><text x="333" y="244" text-anchor="middle" font-weight="400">0</text><path d="M382,42 L382,117" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><path d="M382,142 L382,221" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 4" opacity=".35"/><text x="382" y="244" text-anchor="middle" font-weight="400">1</text><text x="2" y="35" text-anchor="start" font-weight="700">Italian · Large v3</text><text x="2" y="60" text-anchor="start" font-weight="400">Primary</text><path d="M270.589,55 L303.438,55" stroke="currentColor" stroke-width="2"/><path d="M270.589,51 L270.589,59" stroke="currentColor" stroke-width="1.3"/><path d="M303.438,51 L303.438,59" stroke="currentColor" stroke-width="1.3"/><circle cx="287.709" cy="55" r="4.5"/><text x="467" y="60" text-anchor="middle" font-weight="400">−0.92 [−1.27, −0.60]</text><text x="608" y="60" text-anchor="end" font-weight="400">0.00024</text><text x="2" y="86" text-anchor="start" font-weight="400">Reserve</text><path d="M310.318,81 L370.975,81" stroke="currentColor" stroke-width="2"/><path d="M310.318,77 L310.318,85" stroke="currentColor" stroke-width="1.3"/><path d="M370.975,77 L370.975,85" stroke="currentColor" stroke-width="1.3"/><circle cx="334.039" cy="81" r="4.5"/><text x="467" y="86" text-anchor="middle" font-weight="400">0.02 [−0.46, 0.78]</text><text x="608" y="86" text-anchor="end" font-weight="400">1</text><text x="2" y="112" text-anchor="start" font-weight="400">Pooled</text><path d="M294.991,107 L333,107" stroke="currentColor" stroke-width="2"/><path d="M294.991,103 L294.991,111" stroke="currentColor" stroke-width="1.3"/><path d="M333,103 L333,111" stroke="currentColor" stroke-width="1.3"/><circle cx="311.567" cy="107" r="4.5"/><text x="467" y="112" text-anchor="middle" font-weight="400">−0.44 [−0.78, 0.00]</text><text x="608" y="112" text-anchor="end" font-weight="400">1</text><text x="2" y="135" text-anchor="start" font-weight="700">Brazilian Portuguese · Turbo</text><text x="2" y="160" text-anchor="start" font-weight="400">Primary</text><path d="M139.925,155 L296.519,155" stroke="currentColor" stroke-width="2"/><path d="M139.925,151 L139.925,159" stroke="currentColor" stroke-width="1.3"/><path d="M296.519,151 L296.519,159" stroke="currentColor" stroke-width="1.3"/><circle cx="234.951" cy="155" r="4.5"/><text x="467" y="160" text-anchor="middle" font-weight="400">−2.00 [−3.94, −0.74]</text><text x="608" y="160" text-anchor="end" font-weight="400">0.0273</text><text x="2" y="186" text-anchor="start" font-weight="400">Reserve</text><path d="M258.613,181 L313.807,181" stroke="currentColor" stroke-width="2"/><path d="M258.613,177 L258.613,185" stroke="currentColor" stroke-width="1.3"/><path d="M313.807,177 L313.807,185" stroke="currentColor" stroke-width="1.3"/><circle cx="286.979" cy="181" r="4.5"/><text x="467" y="186" text-anchor="middle" font-weight="400">−0.94 [−1.52, −0.39]</text><text x="608" y="186" text-anchor="end" font-weight="400">0.433</text><text x="2" y="212" text-anchor="start" font-weight="400">Pooled</text><path d="M214.881,207 L295.853,207" stroke="currentColor" stroke-width="2"/><path d="M214.881,203 L214.881,211" stroke="currentColor" stroke-width="1.3"/><path d="M295.853,203 L295.853,211" stroke="currentColor" stroke-width="1.3"/><circle cx="261.945" cy="207" r="4.5"/><text x="467" y="212" text-anchor="middle" font-weight="400">−1.45 [−2.41, −0.76]</text><text x="608" y="212" text-anchor="end" font-weight="400">0.000082</text><text x="260" y="266" text-anchor="middle" font-weight="400">Difference in percentage points</text></g></svg></div>
+<figcaption><b>Figure 2.</b> The two comparisons selected by the primary Holm procedure. Left of zero favors the named Whisper model. Lines show unadjusted 95% paired bootstrap intervals. The exact tests adjust within each sample definition. Each half has 36 clips per language. The pooled row uses all 72. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/contrasts.csv">Source data</a></figcaption></figure>
+<p>In the Italian reserve, Large v3 made 51 edits and TinyASR made 50. In the Portuguese reserve, Turbo made 47 and TinyASR made 89. Neither reserve difference passed correction. Of these two comparisons, only Portuguese passed when we pooled both halves. Pooling reuses the primary data.</p>
+<h3>3.4 &ensp; An exact limit on resolution</h3>
+<p>With <i>k</i> nonzero paired differences, at least two of the 2<sup>k</sup> sign patterns are equally extreme for a unanimous result. At 12 clips, the smallest possible two-sided <i>p</i> is 2/4,096, about 0.000488. Even if all 19 larger comparisons passed first, the next Holm cutoff would be 0.05/233, about 0.000215. Thus 233 primary tests could never reject. Non-rejection cannot establish that two systems are equivalent.</p>
+</section>
+
+<section class="leaf" id="stability">
+<h3 class="lead">3.5 &ensp; Stability across language panels</h3>
+<p>Of 252 pairs, 199 favored the same system in both halves, 52 reversed direction and one tied in the primary half. Table 4 shows how a similar total can hide changes in individual languages. TinyASR had lower CER than Large v3 on 43 primary panels and 54 reserve panels. The order changed in 17 of the 71 shared panels.</p>
+<figure id="t4" class=""><div class="scroll" role="region" aria-label="Table 4" tabindex="0">
+<table aria-describedby="c4"><thead><tr><th scope="col">System</th><th scope="col">Shared</th><th scope="col">Primary</th><th scope="col">Reserve</th><th scope="col">Both</th><th scope="col">Ties</th><th scope="col">Rival</th></tr></thead><tbody><tr><th scope="row">Kirinki Global</th><td>12</td><td>4</td><td>7</td><td>4</td><td>0</td><td>8</td></tr>
+<tr><th scope="row">Parakeet v3</th><td>24</td><td>13</td><td>16</td><td>14</td><td>0</td><td>10</td></tr>
+<tr><th scope="row">Whisper Small</th><td>70</td><td>66</td><td>67</td><td>69</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">Whisper Turbo</th><td>71</td><td>48</td><td>54</td><td>48</td><td>0</td><td>23</td></tr>
+<tr><th scope="row">Whisper Large v3</th><td>71</td><td>43</td><td>54</td><td>46</td><td>2</td><td>23</td></tr>
+</tbody></table></div>
+<figcaption id="c4"><b>Table 4.</b> Panels with lower CER for TinyASR in the primary half, reserve and both halves pooled. The final two columns count pooled ties and panels favoring the rival. The five multilingual rivals have different coverage. See <a href="#appendix">Appendix A</a> for individual rates. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/replication-summary.csv">Source data</a></figcaption></figure>
+<p>In the pooled analysis, 119 of 252 comparisons passed the adjusted threshold, 114 in favor of TinyASR. These exploratory tests reuse the two halves and do not independently confirm the primary results. Several assumptions limit this count. For example, just two speakers supplied all 24 Bashkir recordings. The unadjusted exact <i>p</i> for Large v3 versus TinyASR rose from 1.19 × 10<sup>−7</sup> with clip swaps to 0.5 with speaker swaps.</p>
+<p>Giving each clip equal weight reversed seven pooled comparisons. Removing our filter reversed three, all between Large v3 and TinyASR, in Czech, Icelandic and Korean. Counting grapheme clusters produced no outright reversal. On Serbian, converting both texts to Latin script reduced Large v3 CER from 95.07% to 4.14% and TinyASR CER from 2.94% to 2.48%. Transliteration can merge distinctions. Both readings are relevant when a user expects a particular script.</p>
+</section>
+
+<section class="leaf" id="words">
+<h3 class="lead">3.6 &ensp; Word accuracy and source mix</h3>
+<p>Parakeet v3 had the lowest median WER over 30 full passes of the address and the lowest pooled WER on the 72 other discovery clips in English. On 109 new English clips, Turbo made 128 errors, Large v3 made 129, Kirinki Global made 133 and Parakeet v3 made 136. Table 5 reports all ten pipelines.</p>
+<figure id="t5" class=""><div class="scroll" role="region" aria-label="Table 5" tabindex="0">
+<table aria-describedby="c5"><thead><tr><th scope="col">Pipeline</th><th scope="col">Stanford</th><th scope="col">First<br>English</th><th scope="col">New<br>English</th><th scope="col">Equal<br>weight</th><th scope="col">Brazilian<br>Portuguese</th></tr></thead><tbody><tr><th scope="row">TinyASR</th><td>1.74</td><td>8.01</td><td>9.31</td><td>10.99</td><td>7.23</td></tr>
+<tr><th scope="row">Parakeet 110M</th><td>1.13</td><td>6.15</td><td>8.21</td><td>9.79</td><td>—</td></tr>
+<tr><th scope="row">Moonshine Base</th><td>5.90</td><td>7.34</td><td>15.88</td><td>18.07</td><td>—</td></tr>
+<tr><th scope="row">Kirinki 110M v2</th><td>2.17</td><td>5.93</td><td>8.35</td><td>10.26</td><td>—</td></tr>
+<tr><th scope="row">Kirinki Global</th><td>1.17</td><td>5.41</td><td>6.38</td><td>8.22</td><td>5.53</td></tr>
+<tr><th scope="row">Parakeet v3</th><td>0.91</td><td>4.23</td><td>6.53</td><td>7.45</td><td>5.19</td></tr>
+<tr><th scope="row">Whisper Small</th><td>1.65</td><td>6.89</td><td>7.58</td><td>9.02</td><td>8.58</td></tr>
+<tr><th scope="row">Distil Large v3</th><td>1.21</td><td>5.04</td><td>7.87</td><td>8.80</td><td>—</td></tr>
+<tr><th scope="row">Whisper Turbo</th><td>1.04</td><td>6.08</td><td>6.14</td><td>7.71</td><td>4.35</td></tr>
+<tr><th scope="row">Whisper Large v3</th><td>1.21</td><td>13.71</td><td>6.19</td><td>7.67</td><td>4.46</td></tr>
+</tbody></table></div>
+<figcaption id="c5"><b>Table 5.</b> WER (%) after filtering where applicable. Stanford gives the median of 30 passes. The first English set has 1,349 words. New English and Brazilian Portuguese have 2,084 and 1,771 words. The equal-weight column averages the three new English source rates. A dash denotes an untested pair. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/new-speech.csv">Source data</a></figcaption></figure>
+<p>The English WER difference for Turbo minus Large v3 was −0.05 percentage points (95% interval −0.71 to +0.65). On Portuguese speech, Turbo made 77 errors and Large v3 made 79, a difference of −0.11 points (−0.71 to +0.50). Both adjusted <i>p</i> values were 1. TinyASR made 194 English errors, 3.17 points more than Turbo (+2.17 to +4.17), and 128 Portuguese errors, 2.88 points more (+1.63 to +4.22).</p>
+<p>FLEURS supplied 1,496 of 2,084 new English words. In a post hoc check we averaged the three source-specific WERs with equal weights. Parakeet v3 then had the lowest rate at 7.45%, followed by Large v3 at 7.67% and Turbo at 7.71%. The same recordings therefore support different choices for different target mixtures.</p>
+</section>
+
+<section class="leaf" id="timing">
+<h3 class="lead">3.7 &ensp; Runtime and process state</h3>
+<p>We chose two clips per English discovery source by seeded hash. Each worker ran alone, initialized on the same first file and repeated a fixed shuffled order of 12 clips three times. We synchronized MLX before timing ended. Table 6 divides the 219.75 seconds of audio by elapsed time.</p>
+<figure id="t6" class=""><div class="scroll" role="region" aria-label="Table 6" tabindex="0">
+<table aria-describedby="c6"><thead><tr><th scope="col">Pipeline</th><th scope="col">First, ms</th><th scope="col">Median, ms</th><th scope="col">P95, ms</th><th scope="col">Speed</th></tr></thead><tbody><tr><th scope="row">TinyASR</th><td>207</td><td>141.4</td><td>232.2</td><td>41.3×</td></tr>
+<tr><th scope="row">Parakeet 110M</th><td>439</td><td>42.9</td><td>122.0</td><td>107.8×</td></tr>
+<tr><th scope="row">Moonshine Base</th><td>599</td><td>64.0</td><td>289.7</td><td>53.1×</td></tr>
+<tr><th scope="row">Kirinki 110M v2</th><td>121</td><td>32.3</td><td>90.8</td><td>146.5×</td></tr>
+<tr><th scope="row">Kirinki Global</th><td>260</td><td>110.0</td><td>320.1</td><td>40.3×</td></tr>
+<tr><th scope="row">Parakeet v3</th><td>1537</td><td>90.2</td><td>257.2</td><td>52.7×</td></tr>
+<tr><th scope="row">Whisper Small</th><td>549</td><td>98.7</td><td>205.8</td><td>50.0×</td></tr>
+<tr><th scope="row">Distil Large v3</th><td>997</td><td>360.4</td><td>469.5</td><td>16.2×</td></tr>
+<tr><th scope="row">Whisper Turbo</th><td>595</td><td>499.1</td><td>620.6</td><td>12.5×</td></tr>
+<tr><th scope="row">Whisper Large v3</th><td>1576</td><td>620.5</td><td>995.0</td><td>9.1×</td></tr>
+<tr><th scope="row">TinyASR resident</th><td>463</td><td>55.4</td><td>145.1</td><td>98.0×</td></tr>
+</tbody></table></div>
+<figcaption id="c6"><b>Table 6.</b> Single-worker timing on one Mac. The first call includes construction and excludes Python startup, downloads and audio loading. Warm median and 95th percentile summarize 36 calls. Larger multiples of real time indicate faster throughput. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/latency-summary.csv">Source data</a></figcaption></figure>
+<p>Keeping TinyASR loaded increased throughput from 41.3 to 98.0 times real time. The resident worker created a new native file session for each call. All 37 transcript digests matched the command-line version, including the first file. Kirinki 110M v2 had the highest throughput on these inputs.</p>
+<p>Process lifetime also affected the interpretation of repeated decoding. All 100 Turbo calls in one warm process had identical recorded decoder traces. In a separate probe with 64 equal logits, the stock compiled sampler gave one sequence of 16 draws across four seeds. Uncompiled sampling and compilation with explicit random state each gave four sequences. Identical warm calls therefore provide limited information about variation across fresh processes.</p>
+</section>
+
+<section class="leaf" id="discussion">
+<h2><span>4</span> Discussion</h2>
+<h3>4.1 &ensp; What an empty transcript means</h3>
+<p>Two mechanisms produced the same visible result on the Stanford pause. Some returned strings normalized to zero scoring words. Other returns contained words that a subsequent rule rejected. Reporting only the last stage could attribute both outcomes to the recognizer. A paired record lets a reader locate the change and evaluate whether the added suppression is useful.</p>
+<p>The two English transcripts lost to filtering illustrate a second ambiguity. A benchmark can replace substitutions with deletions at little change in overall WER. For a transcript that will be searched by name, losing a whole passage may matter more than a small gain in average accuracy. We did not measure downstream costs.</p>
+<h3>4.2 &ensp; Which comparison transfers?</h3>
+<p>The Portuguese character difference persisted in direction on the reserve. The Italian effect nearly vanished. Both were selected for discussion because they passed in the first half. The initial effect estimates can therefore overstate what a new sample will show. The two reserve estimates and the complete set of contrasts should accompany any account of those results.</p>
+<p>Several choices answer different questions. A character score penalizes the wrong alphabet even if the resulting words are intelligible to a bilingual reader. Pooling English words emphasizes the source that contributed the most material. A throughput measurement that reloads a small model on each call includes a cost that a resident application may rarely pay.</p>
+<h3>4.3 &ensp; Practical implications</h3>
+<p>For a deployment evaluation, retain paired before-and-after counts, measure deletions on quiet speech, and report startup separately. Specify the target writing system and expected source mixture before ranking models. Repeating one convenient recording cannot establish how often another user will encounter the same failure.</p>
+</section>
+
+<section class="leaf" id="limits">
+<h2><span>5</span> Limitations</h2>
+<p>The pause was selected because it had already failed. Its 30 decodes characterize a particular waveform and software stack. ESC-50 categories can contain background voices. We did not independently transcribe the environmental sounds, so their word counts cannot estimate a field hallucination rate. Retrospective speech gating also cannot capture changes in later decoder state.</p>
+<p>All samples came from early archive positions. Hash ordering separated the two halves within a limited pool. Most panels lacked speaker identifiers. The 1,776 new FLEURS recordings shared 373 prompt IDs across languages. Translated prompts and repeated speakers create dependencies. Panel totals have no interpretation as independent trials. Within panels, dependence can invalidate clip swaps and narrow bootstrap intervals. Multiple-testing correction cannot repair invalid individual tests.</p>
+<p>Training overlap is unknown. The address is widely available and the published text differs from the delivery. An alternate English normalization changed the Stanford denominator from 2,305 to 2,313 words. The lowest median WER still belonged to Parakeet v3. Common chunk boundaries changed TinyASR’s transcript digest while leaving its 40 word edits unchanged. No independent human review established a definitive reference.</p>
+<p>Forced language codes, automatic detection and built-in preprocessing differ across systems. Missing model-language combinations were excluded. The comparison applies to these implementations on this Mac. We measured neither power use nor performance on other devices.</p>
+<h2 class="closing"><span>6</span> Conclusion</h2>
+<p>An interpretable benchmark should make two decisions visible. One is which words reach the user. The other is which recordings determine the score. Here the first decision changed the apparent frequency of output on a selected pause from 28 of 30 trials to one. The second changed the leading English system. Future tests should specify these decisions in advance and sample enough independent speakers to resolve the differences of interest.</p>
+</section>
+
+<section class="leaf" id="transparency">
+<h2><span>7</span> Research transparency</h2>
+<h3>7.1 &ensp; Protocol and deviations</h3>
+<p>The discovery study informed the questions, software and confidence rule. We committed the <a href="https://github.com/lschiavini/speech-in-the-gaps/blob/c9112cb/PLAN.md">follow-up plan</a> and a <a href="https://github.com/lschiavini/speech-in-the-gaps/blob/f006bcd/PLAN.md">power addendum</a> before decoding the new sample. These constitute a timestamped internal plan. There was no external preregistration. The addendum fixed the size of the reserve. The combined analysis is exploratory. Only 13 eligible new TED speakers were available against a target of up to 24.</p>
+<p>The follow-up comprised 9,574 main calls including sound controls, plus 456 secondary mode checks. Two output views per main call yielded 19,148 score records. We discarded three concurrent GPU pilots and ran the final GPU workers one at a time from the first clip. Undefined log probabilities were exported as null. The <a href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/CORRECTIONS.md">correction log</a> records the earlier pause wording, scorer checks and a Portuguese word-count discrepancy that left WER unchanged.</p>
+<h3>7.2 &ensp; Data and code availability</h3>
+<p>The <a href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/REPRODUCIBILITY.md">runbook</a> identifies software revisions, dataset partitions and reproduction commands. The <a href="https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence">public evidence</a> includes waveform and transcript digests, per-call edit counts, paired comparisons and timings. Audio and complete transcripts remain with their providers. To rebuild the summaries, check out <a href="https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857"><code>6a916dd</code></a> and run <code>python3 verify_release.py</code> with NumPy installed. Auditing the text requires the original inputs and local predictions.</p>
+<h3>7.3 &ensp; Assistance and review</h3>
+<p>AI tools assisted with study design, coding, execution, analysis and manuscript preparation. An independent AI reviewer recomputed the differences and exact tests for all 756 panel and 60 word comparisons. A second edit-distance implementation checked both output views using the same normalization rules. These checks address calculations. Neither independent human annotation nor journal peer review has taken place.</p>
+</section>
+<section id="refs" class="leaf refs"><h2>References</h2><ol start="1"><li id="ref-whisper"><a class="num" href="#cited-whisper" aria-label="Back to citation 1">[1]</a>A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey and I. Sutskever. <a class="pub" href="https://proceedings.mlr.press/v202/radford23a.html">Robust speech recognition via large-scale weak supervision.</a> <em>ICML, PMLR 202, 28492–28518, 2023.</em></li>
+<li id="ref-noise"><a class="num" href="#cited-noise" aria-label="Back to citation 2">[2]</a>M. Barański, J. Jasiński, J. Bartolewska, S. Kacprzak, M. Witkowski and K. Kowalczyk. <a class="pub" href="https://doi.org/10.1109/ICASSP49660.2025.10890105">Investigation of Whisper ASR hallucinations induced by non-speech audio.</a> <em>IEEE ICASSP, 1–5, 2025.</em> <span class="doi">doi:10.1109/ICASSP49660.2025.10890105</span></li>
+<li id="ref-halas"><a class="num" href="#cited-halas" aria-label="Back to citation 3">[3]</a>M. Barański, J. Jasiński, J. Bartolewska, M. Witkowski and K. Kowalczyk. <a class="pub" href="https://doi.org/10.21437/Interspeech.2026-337">HALAS: A human-annotated dataset of hallucinations of modern ASR systems.</a> <em>Interspeech, 6698–6702, 2026.</em> <span class="doi">doi:10.21437/Interspeech.2026-337</span></li>
+<li id="ref-leader"><a class="num" href="#cited-leader" aria-label="Back to citation 4">[4]</a>V. Srivastav et al.. <a class="pub" href="https://arxiv.org/abs/2510.06961">Open ASR Leaderboard: Towards reproducible and transparent multilingual and long-form speech recognition evaluation.</a> <em>arXiv:2510.06961, 2025.</em></li>
+<li id="ref-norm"><a class="num" href="#cited-norm" aria-label="Back to citation 5">[5]</a>K. Manohar and L. G. Pillai. <a class="pub" href="https://doi.org/10.18653/v1/2024.emnlp-main.607">What is lost in normalization? Exploring pitfalls in multilingual ASR model evaluations.</a> <em>EMNLP, 10864–10869, 2024.</em> <span class="doi">doi:10.18653/v1/2024.emnlp-main.607</span></li>
+<li id="ref-release"><a class="num" href="#cited-release" aria-label="Back to citation 6">[6]</a>L. Schiavini. <a class="pub" href="https://github.com/lschiavini/speech-in-the-gaps/tree/6a916dd37eee89aa311cbaa4f16f0be9c0b31857">Speech in the Gaps. Local speech recognition experiments and per-call evidence.</a> <em>Research software and data, v2.0.0, commit 6a916dd, 2026.</em></li>
+<li id="ref-jobs"><a class="num" href="#cited-jobs" aria-label="Back to citation 7">[7]</a>S. Jobs. <a class="pub" href="https://archive.org/details/SteveJobsStanfordCollegeSpeech">Commencement address at Stanford University.</a> <em>12 June 2005. Video recording, Internet Archive, item SteveJobsStanfordCollegeSpeech.</em></li>
+<li id="ref-archive"><a class="num" href="#cited-archive" aria-label="Back to citation 8">[8]</a>S. Jobs. <a class="pub" href="https://book.stevejobsarchive.com/#sid-1136">Commencement address at Stanford University.</a> <em>Make Something Wonderful, Steve Jobs Archive, 2023. Published text.</em></li></ol></section>
+<section id="refs-2" class="leaf refs"><h2>References <small>continued</small></h2><ol start="9"><li id="ref-libri"><a class="num" href="#cited-libri" aria-label="Back to citation 9">[9]</a>V. Panayotov, G. Chen, D. Povey and S. Khudanpur. <a class="pub" href="https://doi.org/10.1109/ICASSP.2015.7178964">LibriSpeech: An ASR corpus based on public domain audio books.</a> <em>IEEE ICASSP, 5206–5210, 2015.</em> <span class="doi">doi:10.1109/ICASSP.2015.7178964</span></li>
+<li id="ref-ami"><a class="num" href="#cited-ami" aria-label="Back to citation 10">[10]</a>J. Carletta et al.. <a class="pub" href="https://doi.org/10.1007/11677482_3">The AMI meeting corpus: A pre-announcement.</a> <em>Machine Learning for Multimodal Interaction, LNCS 3869, 28–39, 2006.</em> <span class="doi">doi:10.1007/11677482_3</span></li>
+<li id="ref-cv"><a class="num" href="#cited-cv" aria-label="Back to citation 11">[11]</a>R. Ardila et al.. <a class="pub" href="https://aclanthology.org/2020.lrec-1.520/">Common Voice: A massively-multilingual speech corpus.</a> <em>LREC, 4218–4222, 2020. Corpus version 17 used here.</em></li>
+<li id="ref-ted"><a class="num" href="#cited-ted" aria-label="Back to citation 12">[12]</a>A. Rousseau, P. Deléglise and Y. Estève. <a class="pub" href="https://aclanthology.org/L12-1405/">TED-LIUM: An automatic speech recognition dedicated corpus.</a> <em>LREC, 125–129, 2012.</em></li>
+<li id="ref-fleurs"><a class="num" href="#cited-fleurs" aria-label="Back to citation 13">[13]</a>A. Conneau et al.. <a class="pub" href="https://doi.org/10.1109/SLT54892.2023.10023141">FLEURS: Few-shot learning evaluation of universal representations of speech.</a> <em>IEEE Spoken Language Technology Workshop, 798–805, 2023.</em> <span class="doi">doi:10.1109/SLT54892.2023.10023141</span></li>
+<li id="ref-sinhala"><a class="num" href="#cited-sinhala" aria-label="Back to citation 14">[14]</a>Ransaka. <a class="pub" href="https://huggingface.co/datasets/Ransaka/SinhalaASR-test">SinhalaASR-test.</a> <em>Hugging Face Datasets, test partition, first shard. Accessed December 2026.</em></li>
+<li id="ref-esc"><a class="num" href="#cited-esc" aria-label="Back to citation 15">[15]</a>K. J. Piczak. <a class="pub" href="https://doi.org/10.1145/2733373.2806390">ESC: Dataset for environmental sound classification.</a> <em>ACM Multimedia, 1015–1018, 2015. ESC-50 subset.</em> <span class="doi">doi:10.1145/2733373.2806390</span></li>
+<li id="ref-tiny"><a class="num" href="#cited-tiny" aria-label="Back to citation 16">[16]</a>TinyASR contributors. <a class="pub" href="https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84">TinyASR speech recognition library and quantized models.</a> <em>Software and model packs, revision c2e03f2, 2026.</em></li>
+<li id="ref-kirinki"><a class="num" href="#cited-kirinki" aria-label="Back to citation 17">[17]</a>Feanor Labs. <a class="pub" href="https://github.com/Feanor-Labs/kirinki/tree/cafd4191917b27dcaf65d9595231d7e828ff85bd">Kirinki speech-to-text SDK.</a> <em>Portable C++ backend, revision cafd419, 2026. Kirinki-110M v2 and Kirinki-Global.</em></li>
+<li id="ref-sherpa"><a class="num" href="#cited-sherpa" aria-label="Back to citation 18">[18]</a>sherpa-onnx contributors. <a class="pub" href="https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models">Pretrained speech recognition models.</a> <em>ASR model release, quantized ONNX exports. Accessed December 2026.</em></li></ol></section>
+<section id="refs-3" class="leaf refs"><h2>References <small>continued</small></h2><ol start="19"><li id="ref-parakeet"><a class="num" href="#cited-parakeet" aria-label="Back to citation 19">[19]</a>NVIDIA. <a class="pub" href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">Parakeet TDT 0.6B v3.</a> <em>Hugging Face model card. Accessed December 2026.</em></li>
+<li id="ref-moonshine"><a class="num" href="#cited-moonshine" aria-label="Back to citation 20">[20]</a>N. Jeffries, E. King, M. Kudlur, G. Nicholson, J. Wang and P. Warden. <a class="pub" href="https://arxiv.org/abs/2410.15608">Moonshine: Speech recognition for live transcription and voice commands.</a> <em>arXiv:2410.15608, 2024.</em></li>
+<li id="ref-mlx"><a class="num" href="#cited-mlx" aria-label="Back to citation 21">[21]</a>MLX contributors. <a class="pub" href="https://pypi.org/project/mlx-whisper/0.4.3/">MLX Whisper.</a> <em>Python Package Index, version 0.4.3. Accessed December 2026.</em></li>
+<li id="ref-distil"><a class="num" href="#cited-distil" aria-label="Back to citation 22">[22]</a>S. Gandhi, P. von Platen and A. M. Rush. <a class="pub" href="https://arxiv.org/abs/2311.00430">Distil-Whisper: Robust knowledge distillation via large-scale pseudo labelling.</a> <em>arXiv:2311.00430, 2023.</em></li>
+<li id="ref-vad"><a class="num" href="#cited-vad" aria-label="Back to citation 23">[23]</a>Silero Team. <a class="pub" href="https://github.com/snakers4/silero-vad">Silero VAD. Pre-trained voice activity detector.</a> <em>Software and ONNX weights, package 6.3. Accessed December 2026.</em></li>
+<li id="ref-normalizer"><a class="num" href="#cited-normalizer" aria-label="Back to citation 24">[24]</a>Whisper Normalizer contributors. <a class="pub" href="https://pypi.org/project/whisper-normalizer/1.1.1/">whisper-normalizer.</a> <em>Python Package Index, version 1.1.1. Accessed December 2026.</em></li>
+<li id="ref-exact"><a class="num" href="#cited-exact" aria-label="Back to citation 25">[25]</a>R. Zmigrod, T. Vieira and R. Cotterell. <a class="pub" href="https://doi.org/10.18653/v1/2022.naacl-main.360">Exact paired-permutation testing for structured test statistics.</a> <em>NAACL-HLT, 4894–4902, 2022.</em> <span class="doi">doi:10.18653/v1/2022.naacl-main.360</span></li>
+<li id="ref-holm"><a class="num" href="#cited-holm" aria-label="Back to citation 26">[26]</a>S. Holm. <a class="pub" href="https://www.jstor.org/stable/4615733">A simple sequentially rejective multiple test procedure.</a> <em>Scandinavian Journal of Statistics, 6(2), 65–70, 1979.</em></li>
+<li id="ref-blocks"><a class="num" href="#cited-blocks" aria-label="Back to citation 27">[27]</a>Z. Liu and F. Peng. <a class="pub" href="https://doi.org/10.21437/Interspeech.2020-1338">Statistical testing on ASR performance via blockwise bootstrap.</a> <em>Interspeech, 596–600, 2020.</em> <span class="doi">doi:10.21437/Interspeech.2020-1338</span></li></ol></section>
+<section class="leaf supplement" id="appendix">
+<h2><span>A1</span> Afrikaans to Greek</h2>
+<p class="guide">Expanded language panels &nbsp; / &nbsp; Kept text &nbsp; / &nbsp; <i>n</i> recordings per row</p><figure id="tA1" class="atlas"><div class="scroll" role="region" aria-label="Table A1" tabindex="0">
+<table aria-describedby="cA1"><thead><tr><th scope="col">Language</th><th scope="col">n</th><th scope="col">Tiny</th><th scope="col">Global</th><th scope="col">P. v3</th><th scope="col">Small</th><th scope="col">Turbo</th><th scope="col">Large</th></tr></thead><tbody><tr><th scope="row">Afrikaans</th><td>24</td><td>7.4</td><td>—</td><td>—</td><td>25.9</td><td>9.2</td><td>9.3</td></tr>
+<tr><th scope="row">Albanian</th><td>24</td><td>2.4</td><td>—</td><td>—</td><td>46.9</td><td>20.1</td><td>16.5</td></tr>
+<tr><th scope="row">Amharic</th><td>24</td><td>5.6</td><td>—</td><td>—</td><td>163.2</td><td>107.7</td><td>118.3</td></tr>
+<tr><th scope="row">Arabic</th><td>24</td><td>2.9</td><td>2.3</td><td>—</td><td>8.0</td><td>3.7</td><td>3.4</td></tr>
+<tr><th scope="row">Armenian</th><td>24</td><td>2.3</td><td>—</td><td>—</td><td>40.4</td><td>10.9</td><td>10.2</td></tr>
+<tr><th scope="row">Assamese</th><td>24</td><td>5.7</td><td>—</td><td>—</td><td>120.3</td><td>123.8</td><td>101.6</td></tr>
+<tr><th scope="row">Azerbaijani</th><td>24</td><td>3.4</td><td>—</td><td>—</td><td>15.2</td><td>6.2</td><td>5.3</td></tr>
+<tr><th scope="row">Bashkir</th><td>24</td><td>2.5</td><td>—</td><td>—</td><td>106.9</td><td>68.2</td><td>91.5</td></tr>
+<tr><th scope="row">Belarusian</th><td>24</td><td>6.2</td><td>—</td><td>—</td><td>22.7</td><td>14.1</td><td>12.1</td></tr>
+<tr><th scope="row">Bengali</th><td>24</td><td>2.6</td><td>—</td><td>—</td><td>180.1</td><td>41.8</td><td>36.9</td></tr>
+<tr><th scope="row">Bosnian</th><td>24</td><td>1.9</td><td>—</td><td>—</td><td>13.2</td><td>2.9</td><td>2.7</td></tr>
+<tr><th scope="row">Bulgarian</th><td>24</td><td>3.4</td><td>—</td><td>3.7</td><td>9.7</td><td>3.3</td><td>3.5</td></tr>
+<tr><th scope="row">Burmese</th><td>24</td><td>5.0</td><td>—</td><td>—</td><td>104.9</td><td>113.7</td><td>113.3</td></tr>
+<tr><th scope="row">Cantonese</th><td>24</td><td>9.6</td><td>—</td><td>—</td><td>—</td><td>31.0</td><td>10.0</td></tr>
+<tr><th scope="row">Croatian</th><td>24</td><td>2.5</td><td>—</td><td>3.1</td><td>7.8</td><td>2.7</td><td>2.5</td></tr>
+<tr><th scope="row">Czech</th><td>24</td><td>3.4</td><td>—</td><td>4.7</td><td>11.5</td><td>3.2</td><td>3.3</td></tr>
+<tr><th scope="row">Danish</th><td>24</td><td>10.9</td><td>—</td><td>7.7</td><td>11.6</td><td>5.8</td><td>5.5</td></tr>
+<tr><th scope="row">Dutch</th><td>24</td><td>2.7</td><td>—</td><td>2.5</td><td>4.3</td><td>1.6</td><td>1.7</td></tr>
+<tr><th scope="row">English</th><td>72</td><td>3.5</td><td>2.1</td><td>2.4</td><td>2.7</td><td>2.0</td><td>2.0</td></tr>
+<tr><th scope="row">Estonian</th><td>24</td><td>1.6</td><td>—</td><td>4.1</td><td>9.9</td><td>2.3</td><td>2.6</td></tr>
+<tr><th scope="row">Finnish</th><td>24</td><td>2.8</td><td>—</td><td>3.6</td><td>6.2</td><td>1.9</td><td>2.0</td></tr>
+<tr><th scope="row">French</th><td>24</td><td>3.5</td><td>2.0</td><td>2.3</td><td>5.1</td><td>2.3</td><td>1.8</td></tr>
+<tr><th scope="row">Georgian</th><td>24</td><td>2.9</td><td>—</td><td>—</td><td>128.3</td><td>100.3</td><td>41.6</td></tr>
+<tr><th scope="row">German</th><td>24</td><td>2.3</td><td>1.9</td><td>2.0</td><td>3.3</td><td>1.8</td><td>1.5</td></tr>
+<tr><th scope="row">Greek</th><td>24</td><td>10.7</td><td>—</td><td>16.9</td><td>12.8</td><td>5.2</td><td>4.9</td></tr>
+</tbody></table></div>
+<figcaption id="cA1"><b>Table A1.</b> Pooled CER (%). Columns give TinyASR, Kirinki Global, Parakeet v3, Whisper Small, Turbo and Large v3. A dash denotes an untested pair. Four systems ran only in English. Their rates were Parakeet 110M 6.0%, Moonshine Base 9.8%, Kirinki 110M v2 6.1%, Distil Large v3 2.8%. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/expanded-languages.csv">Source data</a></figcaption></figure></section>
+<section class="leaf supplement" id="appendix-2">
+<h2><span>A2</span> Gujarati to Norwegian Bokmål</h2>
+<p class="guide">Expanded language panels &nbsp; / &nbsp; Kept text &nbsp; / &nbsp; <i>n</i> recordings per row</p><figure id="tA2" class="atlas"><div class="scroll" role="region" aria-label="Table A2" tabindex="0">
+<table aria-describedby="cA2"><thead><tr><th scope="col">Language</th><th scope="col">n</th><th scope="col">Tiny</th><th scope="col">Global</th><th scope="col">P. v3</th><th scope="col">Small</th><th scope="col">Turbo</th><th scope="col">Large</th></tr></thead><tbody><tr><th scope="row">Gujarati</th><td>24</td><td>4.5</td><td>—</td><td>—</td><td>106.0</td><td>48.1</td><td>39.7</td></tr>
+<tr><th scope="row">Hebrew</th><td>24</td><td>11.8</td><td>—</td><td>—</td><td>21.2</td><td>13.3</td><td>14.1</td></tr>
+<tr><th scope="row">Hindi</th><td>24</td><td>6.7</td><td>—</td><td>—</td><td>34.2</td><td>13.8</td><td>11.3</td></tr>
+<tr><th scope="row">Hungarian</th><td>24</td><td>4.6</td><td>—</td><td>4.0</td><td>15.3</td><td>4.4</td><td>4.7</td></tr>
+<tr><th scope="row">Icelandic</th><td>24</td><td>9.4</td><td>—</td><td>—</td><td>29.9</td><td>7.7</td><td>11.4</td></tr>
+<tr><th scope="row">Indonesian</th><td>24</td><td>1.4</td><td>—</td><td>—</td><td>4.4</td><td>1.9</td><td>1.3</td></tr>
+<tr><th scope="row">Italian</th><td>72</td><td>1.4</td><td>1.8</td><td>1.8</td><td>2.4</td><td>1.3</td><td>1.0</td></tr>
+<tr><th scope="row">Japanese</th><td>24</td><td>5.6</td><td>5.2</td><td>—</td><td>12.6</td><td>3.8</td><td>4.1</td></tr>
+<tr><th scope="row">Kannada</th><td>24</td><td>3.6</td><td>—</td><td>—</td><td>100.0</td><td>26.5</td><td>24.1</td></tr>
+<tr><th scope="row">Kazakh</th><td>24</td><td>1.6</td><td>—</td><td>—</td><td>24.1</td><td>4.8</td><td>7.2</td></tr>
+<tr><th scope="row">Khmer</th><td>24</td><td>8.9</td><td>—</td><td>—</td><td>109.0</td><td>99.2</td><td>109.8</td></tr>
+<tr><th scope="row">Korean</th><td>24</td><td>4.2</td><td>2.8</td><td>—</td><td>7.1</td><td>3.0</td><td>2.8</td></tr>
+<tr><th scope="row">Kurdish, Kurmanji</th><td>24</td><td>1.5</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Kurdish, Sorani</th><td>24</td><td>5.0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Kyrgyz</th><td>24</td><td>3.5</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Lao</th><td>24</td><td>13.9</td><td>—</td><td>—</td><td>101.0</td><td>99.8</td><td>99.2</td></tr>
+<tr><th scope="row">Latvian</th><td>24</td><td>1.2</td><td>—</td><td>5.5</td><td>15.5</td><td>4.4</td><td>4.4</td></tr>
+<tr><th scope="row">Lithuanian</th><td>24</td><td>9.1</td><td>—</td><td>7.9</td><td>28.2</td><td>9.2</td><td>8.8</td></tr>
+<tr><th scope="row">Macedonian</th><td>24</td><td>3.6</td><td>—</td><td>—</td><td>30.8</td><td>6.1</td><td>5.0</td></tr>
+<tr><th scope="row">Malay</th><td>24</td><td>2.7</td><td>—</td><td>—</td><td>10.0</td><td>2.1</td><td>2.5</td></tr>
+<tr><th scope="row">Malayalam</th><td>24</td><td>6.4</td><td>—</td><td>—</td><td>119.3</td><td>61.8</td><td>98.1</td></tr>
+<tr><th scope="row">Mandarin</th><td>24</td><td>12.6</td><td>13.5</td><td>—</td><td>22.2</td><td>11.6</td><td>10.9</td></tr>
+<tr><th scope="row">Marathi</th><td>24</td><td>7.0</td><td>—</td><td>—</td><td>77.4</td><td>23.8</td><td>23.5</td></tr>
+<tr><th scope="row">Mongolian</th><td>24</td><td>4.4</td><td>—</td><td>—</td><td>133.7</td><td>42.6</td><td>35.5</td></tr>
+<tr><th scope="row">Norwegian Bokmål</th><td>24</td><td>4.3</td><td>—</td><td>—</td><td>7.3</td><td>3.6</td><td>3.3</td></tr>
+</tbody></table></div>
+<figcaption id="cA2"><b>Table A2.</b> Pooled CER (%). Columns give TinyASR, Kirinki Global, Parakeet v3, Whisper Small, Turbo and Large v3. A dash denotes an untested pair. Insertions can produce rates above 100%. The units are Unicode code points after normalization, including combining marks. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/expanded-languages.csv">Source data</a></figcaption></figure></section>
+<section class="leaf supplement" id="appendix-3">
+<h2><span>A3</span> Norwegian Nynorsk to Vietnamese</h2>
+<p class="guide">Expanded language panels &nbsp; / &nbsp; Kept text &nbsp; / &nbsp; <i>n</i> recordings per row</p><figure id="tA3" class="atlas"><div class="scroll" role="region" aria-label="Table A3" tabindex="0">
+<table aria-describedby="cA3"><thead><tr><th scope="col">Language</th><th scope="col">n</th><th scope="col">Tiny</th><th scope="col">Global</th><th scope="col">P. v3</th><th scope="col">Small</th><th scope="col">Turbo</th><th scope="col">Large</th></tr></thead><tbody><tr><th scope="row">Norwegian Nynorsk</th><td>24</td><td>5.8</td><td>—</td><td>—</td><td>157.8</td><td>16.6</td><td>6.5</td></tr>
+<tr><th scope="row">Odia</th><td>24</td><td>7.0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Persian</th><td>24</td><td>3.1</td><td>—</td><td>—</td><td>16.0</td><td>5.4</td><td>5.8</td></tr>
+<tr><th scope="row">Polish</th><td>24</td><td>3.6</td><td>4.1</td><td>3.1</td><td>5.9</td><td>2.4</td><td>2.3</td></tr>
+<tr><th scope="row">Portuguese</th><td>72</td><td>2.8</td><td>2.6</td><td>2.0</td><td>3.0</td><td>1.4</td><td>1.5</td></tr>
+<tr><th scope="row">Punjabi</th><td>24</td><td>7.4</td><td>—</td><td>—</td><td>185.5</td><td>50.4</td><td>38.2</td></tr>
+<tr><th scope="row">Romanian</th><td>24</td><td>3.8</td><td>—</td><td>4.3</td><td>9.8</td><td>3.6</td><td>3.8</td></tr>
+<tr><th scope="row">Russian</th><td>24</td><td>3.5</td><td>—</td><td>1.9</td><td>5.0</td><td>1.7</td><td>1.8</td></tr>
+<tr><th scope="row">Serbian</th><td>24</td><td>2.9</td><td>—</td><td>—</td><td>101.3</td><td>99.9</td><td>95.1</td></tr>
+<tr><th scope="row">Sinhala</th><td>24</td><td>4.5</td><td>—</td><td>—</td><td>387.2</td><td>400.9</td><td>129.2</td></tr>
+<tr><th scope="row">Slovak</th><td>24</td><td>1.5</td><td>—</td><td>3.5</td><td>10.9</td><td>3.4</td><td>3.2</td></tr>
+<tr><th scope="row">Slovenian</th><td>24</td><td>6.2</td><td>—</td><td>16.5</td><td>16.3</td><td>9.0</td><td>8.1</td></tr>
+<tr><th scope="row">Spanish</th><td>24</td><td>1.5</td><td>1.7</td><td>1.6</td><td>1.7</td><td>1.2</td><td>1.2</td></tr>
+<tr><th scope="row">Swedish</th><td>24</td><td>3.3</td><td>—</td><td>4.7</td><td>6.9</td><td>2.4</td><td>2.3</td></tr>
+<tr><th scope="row">Tajik</th><td>24</td><td>4.3</td><td>—</td><td>—</td><td>25.1</td><td>93.4</td><td>25.9</td></tr>
+<tr><th scope="row">Tamil</th><td>24</td><td>5.8</td><td>—</td><td>—</td><td>36.8</td><td>27.7</td><td>27.4</td></tr>
+<tr><th scope="row">Tatar</th><td>24</td><td>1.9</td><td>—</td><td>—</td><td>111.2</td><td>62.2</td><td>42.4</td></tr>
+<tr><th scope="row">Telugu</th><td>24</td><td>2.9</td><td>—</td><td>—</td><td>123.5</td><td>39.2</td><td>40.6</td></tr>
+<tr><th scope="row">Thai</th><td>24</td><td>9.1</td><td>—</td><td>—</td><td>26.4</td><td>18.6</td><td>13.6</td></tr>
+<tr><th scope="row">Turkish</th><td>24</td><td>1.2</td><td>—</td><td>—</td><td>3.4</td><td>1.7</td><td>1.6</td></tr>
+<tr><th scope="row">Turkmen</th><td>24</td><td>4.6</td><td>—</td><td>—</td><td>122.6</td><td>68.0</td><td>55.4</td></tr>
+<tr><th scope="row">Ukrainian</th><td>24</td><td>1.4</td><td>—</td><td>2.0</td><td>5.6</td><td>1.7</td><td>1.3</td></tr>
+<tr><th scope="row">Urdu</th><td>24</td><td>6.7</td><td>—</td><td>—</td><td>16.1</td><td>8.3</td><td>8.0</td></tr>
+<tr><th scope="row">Uzbek</th><td>24</td><td>11.9</td><td>—</td><td>—</td><td>56.2</td><td>93.7</td><td>42.9</td></tr>
+<tr><th scope="row">Vietnamese</th><td>24</td><td>4.3</td><td>3.6</td><td>—</td><td>11.7</td><td>5.0</td><td>3.7</td></tr>
+</tbody></table></div>
+<figcaption id="cA3"><b>Table A3.</b> Pooled CER (%). Columns give TinyASR, Kirinki Global, Parakeet v3, Whisper Small, Turbo and Large v3. A dash denotes an untested pair. Portuguese denotes Brazilian Portuguese. The Serbian row uses the reference alphabet, before transliteration. <a class="data-link" href="https://github.com/lschiavini/speech-in-the-gaps/blob/6a916dd37eee89aa311cbaa4f16f0be9c0b31857/evidence/expanded-languages.csv">Source data</a></figcaption></figure></section>
+</article><footer><a href="#top">Back to title</a> &nbsp; / &nbsp; <a href="https://github.com/lschiavini/speech-in-the-gaps">Data and code</a></footer></main></body></html>
