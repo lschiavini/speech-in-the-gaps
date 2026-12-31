@@ -142,8 +142,8 @@ def audit():
     save_json(OUT / "archive-audit.json", result)
 
 
-def check_one(q, cache=None):
-    """Repeat an archive audit without weights, audio or machine-learning libraries."""
+def restore(q, root, download):
+    """Restore and recheck the metadata needed for an independent audit."""
     source = json.loads((BASE / "archive-audit.json").read_text())
     ref = keyed(source["locales"], "locale")[q]
     arm = "accounts" if q in ACCOUNTS else "panels"
@@ -162,18 +162,24 @@ def check_one(q, cache=None):
                 archive[arm, q, part]["digest"],
             )
         )
+    for url, name, expected in tasks:
+        where = root / name
+        if download:
+            where.parent.mkdir(exist_ok=True, parents=True)
+            with (
+                urllib.request.urlopen(url, timeout=120) as f,
+                where.open("wb") as dest,
+            ):
+                shutil.copyfileobj(f, dest)
+        require(digest(where) == expected, "Changed metadata " + name)
+    return archive, ref
+
+
+def check_one(q, cache=None):
+    """Repeat an archive audit without weights, audio or machine-learning libraries."""
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder) if cache is None else cache
-        for url, name, expected in tasks:
-            where = root / name
-            if cache is None:
-                where.parent.mkdir(exist_ok=True, parents=True)
-                with (
-                    urllib.request.urlopen(url, timeout=120) as f,
-                    where.open("wb") as dest,
-                ):
-                    shutil.copyfileobj(f, dest)
-            require(digest(where) == expected, "Changed metadata " + name)
+        archive, ref = restore(q, root, cache is None)
         official = json.loads((root / "overlap/release.json").read_text())["locales"][
             q
         ]["buckets"]

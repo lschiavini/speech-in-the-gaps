@@ -39,6 +39,7 @@ def source_files(arms=ARMS):
     yield "source-audit.json"
     yield "model-files.csv"
     yield "archive-audit.json"
+    yield "pt-partitions.json"
     yield "overlap-records.json"
     yield "anchor-control.csv"
     yield "anchor-pause.jsonl"

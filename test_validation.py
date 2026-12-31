@@ -312,6 +312,8 @@ class Audits(unittest.TestCase):
             flags = audit(BASE, out)
             rows = keyed(read_csv(out / "archive-comparison.csv"), "locale")
             self.assertEqual(len(flags["accounts", "pt"]), 1895)
+            self.assertEqual(len(flags["fixie-ai", "pt"]), 17)
+            self.assertTrue(flags["fixie-ai", "pt"] < flags["accounts", "pt"])
             self.assertEqual(rows["pt"]["retained"], "73")
             self.assertEqual(rows["pt"]["shared_train_dev"], "9464")
             self.assertEqual(rows["pt"]["shared_train_test"], "0")
@@ -328,6 +330,7 @@ class Audits(unittest.TestCase):
                 "accounts-counts.json",
                 "panels-counts.json",
                 "archive-audit.json",
+                "pt-partitions.json",
             ):
                 shutil.copy(BASE / f, out / f)
             overlap = json.loads((BASE / "overlap-records.json").read_text())
@@ -335,6 +338,45 @@ class Audits(unittest.TestCase):
             (out / "overlap-records.json").write_text(json.dumps(overlap))
             with self.assertRaises(ValueError):
                 audit(out, out)
+
+    def test_second_distribution_requires_consistent_matches(self):
+        import json
+        import shutil
+
+        from validation.exposure import second_partition
+        from validation.tables import BASE
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            shutil.copy(BASE / "accounts.jsonl", out / "accounts.jsonl")
+            release = keyed(
+                json.loads((BASE / "archive-audit.json").read_text())["locales"],
+                "locale",
+            )["pt"]
+            source = keyed(
+                json.loads((BASE / "overlap-records.json").read_text()),
+                "arm",
+                "panel",
+                "split",
+            )
+            for key in (
+                "file",
+                "client",
+                "normalized",
+                "linked_sentence_id",
+                "literal",
+                "rows",
+                "same_three_fields",
+            ):
+                data = json.loads((BASE / "pt-partitions.json").read_text())
+                train = data["partitions"]["train"]
+                if key in train:
+                    train[key] += 1
+                else:
+                    train["matches"][key].append("outside")
+                (out / "pt-partitions.json").write_text(json.dumps(data))
+                with self.assertRaises(ValueError):
+                    second_partition(out, release, source)
 
     def test_exactly_one_held_out_client(self):
         from validation.tables import BASE, json_lines

@@ -1,27 +1,55 @@
 # Portuguese partition audit
 
-The pinned [Common Voice 17 mirror](https://huggingface.co/datasets/fsicoli/common_voice_17_0/tree/8262c16bf297c87a9cd88c51997c4758ed7a8ba2/transcript/pt) lists **143,180** rows in its Portuguese train file. The [publisher’s release metadata](https://github.com/common-voice/cv-dataset/blob/815421ee66e21d5f7a7e304329316c116721b4e2/datasets/scripted-speech/cv-corpus-17.0-2024-03-15.json) lists **21,968**. The development and test sizes agree, at 9,464 and 9,467. Those counts alone cannot establish equal membership. We refer to these as the mirror's partitions throughout the analysis.
+Two public distributions of Common Voice 17 contain the same Portuguese test metadata and different training partitions. A decision to exclude a test sentence that also occurs in training can therefore depend on where a researcher downloaded the dataset.
 
-The mirror's train file includes every development filename. The first four fields match on each of the 9,464 records. None of the 9,467 test filenames occurs in train or development. Together the mirror's partitions contain 152,647 distinct filenames, the same count the publisher reports for validated recordings. We have no official file-by-file assignment against which to check the mirror.
+## Which rows differ?
 
-Of 1,968 selected Portuguese readings, 1,883 have the same literal sentence in the mirror's train file. The normalized count is also 1,883. Client IDs recur for 631 and sentence IDs for 1,881. These groups overlap. Excluding the union over train and development leaves 73. We retain all 1,968 in the specified comparison. The reduced set answers a separate descriptive question and may differ systematically in content, difficulty or speakers.
+We compared the [fsicoli snapshot used for recognition](https://huggingface.co/datasets/fsicoli/common_voice_17_0/tree/8262c16bf297c87a9cd88c51997c4758ed7a8ba2/transcript/pt) and [a second distribution by Fixie](https://huggingface.co/datasets/fixie-ai/common_voice_17_0/tree/34f78a43893414e7b6e271ba94c1d5e05f18b239/pt) with [the publisher's summary](https://github.com/common-voice/cv-dataset/blob/815421ee66e21d5f7a7e304329316c116721b4e2/datasets/scripted-speech/cv-corpus-17.0-2024-03-15.json). We call the first distribution A and the second B. The second check followed discovery of the size discrepancy. Neither check changes the selected test files.
 
-This result concerns **metadata in a specified snapshot**. It cannot show that any evaluated model trained on a selected recording. The client comparisons are equality checks on opaque source identifiers.
+| Partition | Publisher | A | B | Same filename, client ID and literal sentence in A and B |
+|---|---:|---:|---:|---:|
+| Train | 21,968 | 143,180 | 21,968 | 21,968 |
+| Development | 9,464 | 9,464 | 9,464 | 9,464 |
+| Test | 9,467 | 9,467 | 9,467 | 9,467 |
 
-## Reproduce the check
+The train file in A consists of **all validated rows except test**. The set identity holds byte for byte on entire TSV data lines. The 143,180 train and 9,467 test rows partition the 152,647 validated records. Every development file also occurs in train, with matching client ID, filename, sentence ID and literal sentence. In B all three file lists are disjoint. There is no shared test filename with either of the other partitions in either distribution.
 
-From the root of this checkout with Python 3.11 or later, run
+The public release summary supplies counts. It cannot certify the membership of an individual file. We compared metadata across the two distributions. We did not decode the second distribution's audio. The numeric match with B does not establish that it is the publisher's original file assignment.
+
+## What happens to the 1,968 selected readings?
+
+| Match with a training record | A | B |
+|---|---:|---:|
+| Filename | 0 | 0 |
+| Client ID | 631 | 0 |
+| Literal sentence | 1,883 | 0 |
+| Normalized sentence | 1,883 | 15 |
+| Sentence ID | 1,881 | 0 |
+
+Sentence IDs are absent from B. We linked them from the corresponding records in A only after checking all three shared fields. Two further normalized sentences match development in both distributions. The match types overlap. Removing the union across train and development leaves 73 files using A and 1,951 using B. These are descriptive subsets with potentially different speakers and content. We retain all 1,968 in the specified comparison.
+
+These checks cannot identify which version a model developer used or establish that any model trained on a particular recording. Matching text can be read by another person. A filename comparison cannot detect re-encoded sound under another name.
+
+## Reproduce the checks
+
+The first command uses Python 3.11 or later and the standard library. It checks the publisher's summary and all three split files from A, reads four tab-separated fields independently of the original CSV parser and verifies the recorded counts and matches.
 
 ```sh
 python3 -m validation.archive_audit --check pt
 ```
 
-The command downloads four public metadata files to a temporary directory, checks all four digests, reads the first four tab-separated fields independently of the original CSV parser and verifies the reported results. It uses the standard library and downloads no audio or models. The temporary directory is removed on exit. With a prepared local cache, add `--cached` for an offline check. Use another locale code from [the comparison table](../evidence/validation/archive-comparison.csv) to verify any of the nine Common Voice locales.
+The second command also checks the validated file in A and all 24 Portuguese Parquet shards in B. The reader requests byte ranges for metadata and never decodes the audio column. It checks the digest of each ordered sequence of base filename, opaque client ID and sentence. The digest covers the length in eight big-endian bytes followed by the UTF-8 bytes of each field. Verification needs HTTP range support.
 
-## Scope
+```sh
+uv run --no-project --python 3.14 --with pyarrow==27.0.0 --with requests==2.34.2 python -m validation.partitions --check
+```
 
-The other eight Common Voice locales agree with the publisher's counts for all three splits. Among selected English and Italian recordings the train or development files share no filename, client ID or sentence ID. Applying the study's case-folded reference rule yields 65 English and 104 Italian string matches. A filename comparison cannot detect re-encoded audio under different names.
+The commands use temporary directories by default. Add `--cached` to use the study's local cache after `make validation-inputs`. The [second check](../evidence/validation/pt-partitions.json) contains only study row flags, counts, revision and digests. The first command also works with any other [Common Voice locale used here](../evidence/validation/archive-comparison.csv).
 
-[Full metadata checks](../evidence/validation/archive-overlap.csv) cover two partitions per locale for all nine Common Voice sources and 68 FLEURS panels. No new FLEURS selection matches its own locale's training or development filenames, prompt IDs or normalized strings. Two selected Common Voice panel strings match training strings, one each in Bashkir and Tatar. The Sinhala test shard has no corresponding partition check. The checked names, client IDs, prompts and references describe only the specified releases. Other editions and proprietary training sets remain outside this audit.
+## Other sources
 
-The [planned endpoints](../VALIDATION_PLAN.md) precede this [descriptive diagnostic](SENSITIVITY.md). [Row flags](../evidence/validation/overlap-records.json) contain only study row IDs and checksums. Reproducing those flags from scratch requires access to the public source metadata.
+The other eight Common Voice locales agree with the publisher's counts for all three splits. Among selected English and Italian recordings the train and development files share no filename, client ID or sentence ID with the sample. Applying the study's case-folded reference rule yields 65 English and 104 Italian string matches.
+
+[Full metadata checks](../evidence/validation/archive-overlap.csv) cover two partitions per locale for all nine Common Voice sources and 68 FLEURS panels. No new FLEURS selection matches its own locale's training or development filenames, prompt IDs or normalized strings. Two selected Common Voice panel strings match training strings, one each in Bashkir and Tatar. The Sinhala test shard has no corresponding partition check. Other editions and proprietary training sets remain outside this audit.
+
+The [planned endpoints](../VALIDATION_PLAN.md) precede these [descriptive diagnostics](SENSITIVITY.md). [Row flags for the first distribution](../evidence/validation/overlap-records.json) contain only study row IDs and checksums. Reproducing the flags from scratch requires the source metadata.
