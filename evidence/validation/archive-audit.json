@@ -1,0 +1,258 @@
+{
+  "locales": [
+    {
+      "distinct_names": 1133956,
+      "locale": "en",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 16393
+        },
+        "test": {
+          "rows": 16393
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 1101170
+        }
+      },
+      "official": {
+        "dev": 16393,
+        "test": 16393,
+        "train": 1101170,
+        "validated": 1799288
+      },
+      "test_dev_files": 0,
+      "test_digest": "b4d4db369413fcacacebee7de48e94c96c4f63383d6582e18a9b0856c5c8461a",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 200075,
+      "locale": "it",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 15149
+        },
+        "test": {
+          "rows": 15155
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 169771
+        }
+      },
+      "official": {
+        "dev": 15149,
+        "test": 15155,
+        "train": 169771,
+        "validated": 236777
+      },
+      "test_dev_files": 0,
+      "test_digest": "1973e409dc46710d170a15201718b6275ee7a2bc60f52aa31e4efc32329bb276",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 152647,
+      "locale": "pt",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 9464
+        },
+        "test": {
+          "rows": 9467
+        },
+        "train": {
+          "literal_text_matches": 1883,
+          "rows": 143180
+        }
+      },
+      "official": {
+        "dev": 9464,
+        "test": 9467,
+        "train": 21968,
+        "validated": 152647
+      },
+      "test_dev_files": 0,
+      "test_digest": "de4faf92d282fd0210659680adcdc14fbf82850e461888d16b98dc28b976d576",
+      "train_dev_files": 9464,
+      "train_dev_shared_four_fields": 9464,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 148188,
+      "locale": "ba",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 14495
+        },
+        "test": {
+          "rows": 14513
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 119180
+        }
+      },
+      "official": {
+        "dev": 14495,
+        "test": 14513,
+        "train": 119180,
+        "validated": 209653
+      },
+      "test_dev_files": 0,
+      "test_digest": "637c8b5dfe4c9b1c9ccc67378203fa8febe68e00d2a9fe78f6878d563f639194",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 12943,
+      "locale": "kmr",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 3891
+        },
+        "test": {
+          "rows": 3904
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 5148
+        }
+      },
+      "official": {
+        "dev": 3891,
+        "test": 3904,
+        "train": 5148,
+        "validated": 59791
+      },
+      "test_dev_files": 0,
+      "test_digest": "447a6fc4f88842c2602360c23a94346bf142b7485e659c50c7916e9380afa964",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 1168,
+      "locale": "nn-NO",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 283
+        },
+        "test": {
+          "rows": 370
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 515
+        }
+      },
+      "official": {
+        "dev": 283,
+        "test": 370,
+        "train": 515,
+        "validated": 1173
+      },
+      "test_dev_files": 0,
+      "test_digest": "b10996d97c75007a8a55b78f73a14e7cf9bc3da9428aa263c22f270f23a261eb",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 1520,
+      "locale": "sq",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 385
+        },
+        "test": {
+          "rows": 475
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 660
+        }
+      },
+      "official": {
+        "dev": 385,
+        "test": 475,
+        "train": 660,
+        "validated": 1524
+      },
+      "test_dev_files": 0,
+      "test_digest": "bdfc0441f02e23214a18e50441bb7c31b4134bbe92c505272f9dbb9f4bf7e54f",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 1676,
+      "locale": "tk",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 354
+        },
+        "test": {
+          "rows": 546
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 776
+        }
+      },
+      "official": {
+        "dev": 354,
+        "test": 546,
+        "train": 776,
+        "validated": 1822
+      },
+      "test_dev_files": 0,
+      "test_digest": "cd0afc9e661bc8ccfd850944b281c4a2bd9b348a626920abb387a0fc89247a5d",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    },
+    {
+      "distinct_names": 17970,
+      "locale": "tt",
+      "mirror": {
+        "dev": {
+          "literal_text_matches": 0,
+          "rows": 3691
+        },
+        "test": {
+          "rows": 4964
+        },
+        "train": {
+          "literal_text_matches": 0,
+          "rows": 9315
+        }
+      },
+      "official": {
+        "dev": 3691,
+        "test": 4964,
+        "train": 9315,
+        "validated": 29162
+      },
+      "test_dev_files": 0,
+      "test_digest": "5be296388601e8ceca569121bf887a46c144d5d5985cd610c65b6269972ff3d6",
+      "train_dev_files": 0,
+      "train_dev_shared_four_fields": 0,
+      "train_test_files": 0
+    }
+  ],
+  "release_digest": "d1c77b3672a3af20e06fa184e30b1d1dc0f9d613b4dcab35fd6a9b3101ac20d6",
+  "source": "https://raw.githubusercontent.com/common-voice/cv-dataset/815421ee66e21d5f7a7e304329316c116721b4e2/datasets/scripted-speech/cv-corpus-17.0-2024-03-15.json"
+}

@@ -1,0 +1,10 @@
+arm,locale,published_train,mirror_train,published_dev,mirror_dev,published_test,mirror_test,shared_train_dev,shared_train_test,literal_train_matches,selected,distinct_flagged,retained
+accounts,en,1101170,1101170,16393,16393,16393,16393,0,0,0,4096,65,4031
+accounts,it,169771,169771,15149,15149,15155,15155,0,0,0,3770,104,3666
+accounts,pt,21968,143180,9464,9464,9467,9467,9464,0,1883,1968,1895,73
+panels,ba,119180,119180,14495,14495,14513,14513,0,0,0,48,1,47
+panels,kmr,5148,5148,3891,3891,3904,3904,0,0,0,48,0,48
+panels,nn-NO,515,515,283,283,370,370,0,0,0,48,0,48
+panels,sq,660,660,385,385,475,475,0,0,0,48,0,48
+panels,tk,776,776,354,354,546,546,0,0,0,48,0,48
+panels,tt,9315,9315,3691,3691,4964,4964,0,0,0,48,1,47

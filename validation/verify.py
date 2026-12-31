@@ -7,7 +7,7 @@ from pathlib import Path
 
 from checks import NAMES
 
-from . import results, retrospective, robustness
+from . import anchors, exposure, results, retrospective, robustness
 from .tables import BASE, groups, json_lines, read_csv, require
 
 ARMS = ("sounds", "accounts", "panels")
@@ -37,6 +37,11 @@ def checksums(root=BASE):
 
 def source_files(arms=ARMS):
     yield "source-audit.json"
+    yield "model-files.csv"
+    yield "archive-audit.json"
+    yield "overlap-records.json"
+    yield "anchor-control.csv"
+    yield "anchor-pause.jsonl"
     yield "recount-english.jsonl.gz"
     yield "recount-panels.jsonl.gz"
     yield "separation-history.jsonl.gz"
@@ -52,6 +57,19 @@ def source_files(arms=ARMS):
 def dependencies(raw, arms=ARMS):
     """Check the public part of the source audit. Client matches require the archive."""
     info = json.loads((raw / "source-audit.json").read_text())
+    inventory = read_csv(raw / "model-files.csv")
+    require(
+        len(inventory) == 63
+        and set(groups(inventory, "model")) == set(NAMES)
+        and len({(r["model"], r["file"]) for r in inventory}) == len(inventory)
+        and all(
+            int(r["bytes"]) > 0
+            and results.HASH.fullmatch(r["sha256"])
+            and "/" not in r["file"]
+            for r in inventory
+        ),
+        "Changed model inventory",
+    )
     data = {arm: list(json_lines(raw / (arm + ".jsonl"))) for arm in ARMS}
     all_rows = [r for arm in data.values() for r in arm]
     speech = data["accounts"] + data["panels"]
@@ -135,6 +153,11 @@ def rebuild(raw, temp, arms=ARMS):
     )
     dependencies(raw, arms)
     retrospective.build(raw, temp)
+    anchors.build(raw, temp)
+    if "accounts" in arms:
+        exposure.build(raw, temp)
+    else:
+        exposure.audit(raw, temp)
     robustness.build("history", raw, temp)
     for arm in arms:
         results.build(arm, raw, temp)

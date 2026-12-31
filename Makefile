@@ -75,15 +75,22 @@ verify-release:
 # Additional study. The historical targets and the pinned inference code stay intact.
 .PHONY: validation-inputs validation-decode validation-scores validation-history verify-validation
 validation-inputs:
+	$(PY) -m validation.weights --check
 	for arm in accounts sounds panels; do $(PY) -m validation.select $$arm || exit 1; done
 	$(PY) -m validation.provenance
+	$(PY) -m validation.overlap
+	$(PY) -m validation.archive_audit
 validation-decode:
 	$(PY) -m validation.run cpu sounds accounts panels
 	$(PY) -m validation.run mlx sounds accounts panels
 validation-scores:
 	for arm in sounds accounts panels; do $(PY) -m validation.scoring $$arm && $(PY) -m validation.results $$arm --local || exit 1; done
 	for arm in accounts panels; do $(PY) -m validation.separation $$arm && $(PY) -m validation.robustness $$arm --local || exit 1; done
+	$(PY) -m validation.exposure --local
 validation-history:
+	$(PY) -m validation.anchors controls
+	$(PY) -m validation.anchors replays
+	$(PY) -m validation.anchors summary
 	$(PY) -m validation.rescore
 	$(PY) -m validation.retrospective --local
 	$(PY) -m validation.separation history

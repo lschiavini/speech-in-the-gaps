@@ -15,6 +15,8 @@ uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.robus
 uv run --no-project --python 3.14 --with numpy==2.5.5 python -m validation.results sounds
 ```
 
+The [archive audit](ARCHIVE.md) is also reproducible using Python alone.
+
 The model-free scripts read [per-call evidence](../evidence/validation) and write summaries under `results/validation/`. They never invoke the recognizers. The local scoring code also checks each edit distance with a separate dynamic program. Both scorers share the normalization policy. The text alternatives test that policy separately.
 
 ## Recreate the new calls on Apple Silicon
@@ -30,7 +32,7 @@ make validation-decode
 make validation-scores
 ```
 
-The first three steps restore the earlier recordings for exclusion. They can be skipped after a completed historical run in the same checkout. The new sample uses the pinned [Common Voice metadata and audio](https://huggingface.co/datasets/fsicoli/common_voice_17_0/tree/8262c16bf297c87a9cd88c51997c4758ed7a8ba2), [FLEURS](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd), the same first Sinhala test shard as the original release and [ESC-50](https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6). The selector checks the generated manifests against the frozen lists. FLEURS archives are released from the local cache after each panel. Set `KEEP_FLEURS_ARCHIVES=1` before selection to retain them.
+The first three steps restore the earlier recordings for exclusion. They can be skipped after a completed historical run in the same checkout. The input target first compares all 63 local weight, detector, configuration and token files with [the recorded sizes and digests](../evidence/validation/model-files.csv). It also downloads train and development metadata for the separate archive audit. Those tables are never passed to a model. The new sample uses the pinned [Common Voice metadata and audio](https://huggingface.co/datasets/fsicoli/common_voice_17_0/tree/8262c16bf297c87a9cd88c51997c4758ed7a8ba2), [FLEURS](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd), the same first Sinhala test shard as the original release and [ESC-50](https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6). The selector checks the generated manifests against the frozen lists. FLEURS archives are released from the local cache after each panel. Set `KEEP_FLEURS_ARCHIVES=1` before selection to retain them.
 
 Run the two lines in the `validation-decode` target separately to overlap one CPU worker and one MLX worker, as in our run. Never overlap two MLX workers. The worker starts a new process for each 128-file batch and restarts an unfinished batch at its beginning. Run the same command to resume. Completed batches are checked for model, input order, run type and the fingerprint of core inference files. Use a fresh directory if changing dependencies, model files or hardware. All measures of speed in the original release came from separate runs.
 
@@ -50,7 +52,7 @@ Private input tables, WAVs, raw text and segment confidences live under `work/va
 
 ## Historical sensitivity checks
 
-The original release is frozen. Rebuilding its private text alternatives with `make validation-history` requires the original private predictions and matching digests. A fresh `make reproduce` may yield different predictions on a different runtime. The recount deliberately stops on a digest mismatch, so a re-run cannot silently replace the published texts. Public count-only records support independent numerical reanalysis without those files.
+The original release is frozen. The [digital controls](../evidence/validation/anchor-control.csv) compare original and revised word counts on silent arrays and one eight-second speech input. The additional pause audit repeats all original 30 seeds once each in a new process. It preserves any divergence from the historical trace or count. Neither check adds an independent recording to the validation sample. Rebuilding its private text alternatives with `make validation-history` requires the original private predictions and matching digests. A fresh `make reproduce` may yield different predictions on a different runtime. The recount deliberately stops on a digest mismatch, so a re-run cannot silently replace the published texts. Public count-only records support independent numerical reanalysis without those files.
 
 `reference-choices.csv` gives all 512 assignments in the order of the nine file names in `retrospective.json`. The bit 0 uses the historical raw field, and 1 uses the dataset transcription field. The same choice applies to every system on a given file. `source-vertices.json` lists exact weights in FLEURS, Common Voice, TED order. A point or line may allow a tie without any strict win. `split-audit.csv` counts all labelled balanced partitions separately per contrast. The simulated total holds each panel split common across its rivals. These calculations do not require independent languages.
 

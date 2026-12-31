@@ -290,5 +290,64 @@ class Integrity(unittest.TestCase):
                     manifest("accounts", dest)
 
 
+class Audits(unittest.TestCase):
+    def test_disjoint_signals(self):
+        from validation.anchors import control_summary
+
+        stats = control_summary()
+        self.assertEqual(len(stats), 10)
+        self.assertEqual(stats["turbo"]["zero_words"], [2] * 4)
+        self.assertEqual(stats["large"]["zero_words"], [0] * 4)
+        self.assertEqual({x["speech_words"] for x in stats.values()}, {20})
+
+    def test_duplicate_release_and_archive_join(self):
+        import json
+        import shutil
+
+        from validation.exposure import audit
+        from validation.tables import BASE, read_csv
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            flags = audit(BASE, out)
+            rows = keyed(read_csv(out / "archive-comparison.csv"), "locale")
+            self.assertEqual(len(flags["accounts", "pt"]), 1895)
+            self.assertEqual(rows["pt"]["retained"], "73")
+            self.assertEqual(rows["pt"]["shared_train_dev"], "9464")
+            self.assertEqual(rows["pt"]["shared_train_test"], "0")
+            self.assertTrue(
+                all(
+                    x["published_train"] == x["mirror_train"]
+                    for k, x in rows.items()
+                    if k != "pt"
+                )
+            )
+            for f in (
+                "accounts.jsonl",
+                "panels.jsonl",
+                "accounts-counts.json",
+                "panels-counts.json",
+                "archive-audit.json",
+            ):
+                shutil.copy(BASE / f, out / f)
+            overlap = json.loads((BASE / "overlap-records.json").read_text())
+            overlap[0]["matches"]["file"].append("outside")
+            (out / "overlap-records.json").write_text(json.dumps(overlap))
+            with self.assertRaises(ValueError):
+                audit(out, out)
+
+    def test_exactly_one_held_out_client(self):
+        from validation.tables import BASE, json_lines
+
+        rows = list(json_lines(BASE / "accounts.jsonl"))
+        self.assertEqual(len(rows), 9834)
+        self.assertTrue(
+            all(
+                len({x[key] for x in rows}) == len(rows)
+                for key in ("block", "id", "normalized", "pcm")
+            )
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
