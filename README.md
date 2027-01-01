@@ -1,5 +1,28 @@
 # Speech in the Gaps
 
+## Outright wins across 71 language panels
+
+A system wins a panel if it alone has the lowest character error rate on the same recordings.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/panel-wins-compact.svg">
+  <img src="assets/panel-wins.svg" width="100%" alt="Outright wins out of panels tested with a rival. TinyASR won 44 of 71, Whisper Large v3 won 16 of 71, Whisper Turbo won 7 of 71, Parakeet v3 won 2 of 24, and Kirinki Global won 1 of 12.">
+</picture>
+
+Whisper Large v3 and Turbo tied for first in Brazilian Portuguese. We excluded four panels where only TinyASR ran. Five other systems had no outright wins.
+
+**TinyASR led our multilingual benchmark with 44 outright wins in 71 panels.** Each panel counts equally. Three systems ran on [all 71 panels with a rival](evidence/validation/panels-scores.csv).
+
+| System | Median character error rate ↓ |
+| --- | ---: |
+| **TinyASR** | **4.13%** |
+| Whisper Large v3 | 7.13% |
+| Whisper Turbo | 7.39% |
+
+TinyASR also produced **zero words** on all [70 environmental sound controls](evidence/validation/sounds-scores.csv).
+
+## The Stanford pause
+
 Whisper Turbo returned words in 28 of 30 fresh decodes of [one pause in Steve Jobs’s Stanford address](https://github.com/lschiavini/tinyasr-vs-whisper). A filter in the application left words in just one. We followed that observation through ten local speech recognition pipelines, 75 language panels and three rounds of evaluation on one Apple M3 Max.
 
 **Correction.** We previously described 29 of 30 Whisper Turbo replays as silent. MLX actually returned normalized words in 28. An extra confidence filter in our code removed every scoring word in 27 of those 28 returns. [All 30 paired replays](evidence/filter-replay.jsonl) matched the original filtered text digests and decoder traces. This was a deliberately selected pause. It cannot estimate a failure rate on other recordings.
@@ -23,6 +46,8 @@ These measurements concern the recorded inputs and configured pipelines. Counts 
 The [common-reference calculation](validation/SHARED.md) makes a similar distinction for changes to the text. Using a different worst-case reference for each pair could erase 24 of 25 reversals. One reference correction applied to all systems could erase at most three. The published example shows the bound can be attained. It makes no claim that the original label was wrong.
 
 ## Check the results without a model
+
+To rebuild the [opening chart](assets/panel_wins.py) and print the three medians, run `python3 assets/panel_wins.py`. It compares the unrounded character error rates of the text each application kept.
 
 From a checkout, run the following commands. The first requires only Python 3.11 or later. It recomputes the main gaps and all three exact probabilities from a complete distribution of signed sums. The second also reconstructs bootstrap intervals, sensitivity checks, release tables and digests. With Python 3.14 and NumPy 2.5.5 installed, the second command can run as `python -m validation.verify` offline.
 

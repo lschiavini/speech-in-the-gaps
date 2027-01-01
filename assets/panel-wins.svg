@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-labelledby="title desc">
+  <title id="title">Outright wins by system</title>
+  <desc id="desc">TinyASR won 44 of 71. Whisper Large v3 won 16 of 71. Whisper Turbo won 7 of 71. Parakeet v3 won 2 of 24. Kirinki Global won 1 of 12.</desc>
+  <style>
+    text { font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #1f2328 }
+    .canvas { fill: #fff }
+    .head { fill: #59636e; font-size: 15px; font-weight: 600 }
+    .bold { font-weight: 700 }
+    .first { fill: #2553e8 }
+    .other { fill: #06887e }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #0d1117 }
+      text { fill: #f0f6fc }
+      .head { fill: #b1bac4 }
+      .first { fill: #3b70f5 }
+      .other { fill: #2dd4bf }
+    }
+  </style>
+  <rect class="canvas" width="100%" height="100%"/>
+  <g text-anchor="end">
+    <text class="head" x="680" y="17">Wins</text>
+    <text class="head" x="757" y="17">Tested</text>
+  </g>
+  <g transform="translate(0 42)">
+    <text class="bold" x="1" y="5">TinyASR</text>
+    <rect class="first" x="152" y="-6" width="478.00" height="12"/>
+    <text class="bold" text-anchor="end" x="680" y="5">44</text>
+    <text text-anchor="end" x="757" y="5">71</text>
+  </g>
+  <g transform="translate(0 77)">
+    <text x="1" y="5">Whisper Large v3</text>
+    <rect class="other" x="152" y="-6" width="173.82" height="12"/>
+    <text class="bold" text-anchor="end" x="680" y="5">16</text>
+    <text text-anchor="end" x="757" y="5">71</text>
+  </g>
+  <g transform="translate(0 112)">
+    <text x="1" y="5">Whisper Turbo</text>
+    <rect class="other" x="152" y="-6" width="76.05" height="12"/>
+    <text class="bold" text-anchor="end" x="680" y="5">7</text>
+    <text text-anchor="end" x="757" y="5">71</text>
+  </g>
+  <g transform="translate(0 147)">
+    <text x="1" y="5">Parakeet v3</text>
+    <rect class="other" x="152" y="-6" width="21.73" height="12"/>
+    <text class="bold" text-anchor="end" x="680" y="5">2</text>
+    <text text-anchor="end" x="757" y="5">24</text>
+  </g>
+  <g transform="translate(0 182)">
+    <text x="1" y="5">Kirinki Global</text>
+    <rect class="other" x="152" y="-6" width="10.86" height="12"/>
+    <text class="bold" text-anchor="end" x="680" y="5">1</text>
+    <text text-anchor="end" x="757" y="5">12</text>
+  </g>
+</svg>
